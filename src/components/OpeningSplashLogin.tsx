@@ -81,12 +81,19 @@ export const OpeningSplashLogin: React.FC<OpeningSplashLoginProps> = ({
       }, 8500);
       return () => window.clearTimeout(autoTimer);
     }
+    const bootVideo = document.getElementById('meei-boot-video') as HTMLVideoElement | null;
+    if (bootVideo?.ended) {
+      bootVideo.parentElement?.remove();
+      setStage('login');
+      return;
+    }
     if (videoRef.current) {
-      videoRef.current.currentTime = 0;
+      videoRef.current.currentTime = bootVideo ? bootVideo.currentTime : 0;
       videoRef.current.play().catch(() => {
-        // If autoplay is blocked by device power-saver mode, allow user tap or transition smoothly
+        // Keep the opening screen available if device autoplay restrictions apply.
       });
     }
+    bootVideo?.parentElement?.remove();
   }, [stage, hasActivePaidAd, activeOpeningAd?.adId, activeOpeningAd?.mediaKind, adMediaUrl]);
 
   const handleContinueWithGmail = async () => {
