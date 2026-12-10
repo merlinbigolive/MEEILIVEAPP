@@ -232,26 +232,6 @@ export const OpeningSplashLogin: React.FC<OpeningSplashLoginProps> = ({
 
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/30 pointer-events-none" />
 
-        <div className="absolute bottom-8 inset-x-6 pb-safe flex items-center justify-between gap-4">
-          <button
-            type="button"
-            onClick={() => setMuted((prev) => !prev)}
-            aria-label={muted ? 'Unmute intro video' : 'Mute intro video'}
-            className="min-w-[44px] min-h-[44px] px-3.5 rounded-full bg-black/55 backdrop-blur-md border border-white/20 text-white flex items-center justify-center gap-2 text-xs font-medium hover:bg-black/75 transition-colors"
-          >
-            {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-            <span>{muted ? 'Sound off' : 'Sound on'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setStage('login')}
-            className="min-h-[44px] px-5 rounded-full bg-white text-stone-950 font-semibold text-xs inline-flex items-center gap-1.5 shadow-lg hover:bg-stone-100 transition-colors"
-          >
-            <span>Continue</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
       </div>
     );
   }
