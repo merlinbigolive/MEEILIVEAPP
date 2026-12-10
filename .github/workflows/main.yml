@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - backup/before-apk-crash-fix-2026-12-10
+      - fix/opening-video-to-login-2026-12-11
   workflow_dispatch:
 
 permissions:
