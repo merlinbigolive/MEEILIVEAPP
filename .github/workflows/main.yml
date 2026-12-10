@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - master
+      - backup/original-before-intro-controls-removal-2026-12-11
   workflow_dispatch:
 
 jobs:
