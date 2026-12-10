@@ -13,6 +13,7 @@ jobs:
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+      GRADLE_OPTS: "-Xmx3g -XX:MaxMetaspaceSize=768m -Dorg.gradle.daemon=false"
 
     steps:
       - name: Checkout repository
@@ -134,9 +135,18 @@ jobs:
         working-directory: ${{ steps.project.outputs.dir }}
         run: npx expo prebuild --platform android --no-install
 
+      - name: Configure Android SDK path and licenses
+        working-directory: ${{ steps.project.outputs.dir }}/android
+        run: |
+          echo "sdk.dir=/usr/local/lib/android/sdk" > local.properties
+          SDKMANAGER=$(find /usr/local/lib/android/sdk/cmdline-tools -name "sdkmanager" -type f 2>/dev/null | head -n 1)
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --sdk_root=/usr/local/lib/android/sdk --licenses >/dev/null 2>&1 || true
+          fi
+
       - name: Build Release APK with Gradle
         working-directory: ${{ steps.project.outputs.dir }}/android
-        run: chmod +x gradlew && ./gradlew assembleRelease --no-daemon
+        run: chmod +x gradlew && ./gradlew assembleRelease --no-daemon --stacktrace
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
