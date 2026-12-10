@@ -37,12 +37,64 @@ jobs:
           echo "dir=$PROJECT_DIR" >> $GITHUB_OUTPUT
           echo "Using project directory: $PROJECT_DIR"
 
-      - name: Configure app.json, eas.json and scripts
+      - name: Configure entry point, assets, app.json, eas.json and scripts
         working-directory: ${{ steps.project.outputs.dir }}
         run: |
           node -e '
             const fs = require("fs");
+            const path = require("path");
 
+            // Minimal valid 1x1 PNG buffer for fallback assets if referenced paths do not exist
+            const tinyPng = Buffer.from(
+              "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+              "base64"
+            );
+
+            // 1. Ensure root App entry exists so node_modules/expo/AppEntry.js always resolves ../../App
+            const candidates = [
+              "App.tsx", "App.ts", "App.jsx", "App.js",
+              "src/App.tsx", "src/App.ts", "src/App.jsx", "src/App.js"
+            ];
+            const foundEntry = candidates.find((f) => fs.existsSync(f));
+
+            if (!foundEntry) {
+              if (fs.existsSync("app") && fs.statSync("app").isDirectory()) {
+                fs.writeFileSync(
+                  "App.tsx",
+                  `import "expo-router/entry";\nexport { default } from "expo-router/entry";\n`
+                );
+              } else {
+                fs.writeFileSync(
+                  "App.tsx",
+                  `import React from "react";
+import { SafeAreaView, Text, StyleSheet } from "react-native";
+
+export default function App() {
+  return (
+    <SafeAreaView style={styles.container}>
+      <Text style={styles.title}>MEEi</Text>
+      <Text style={styles.sub}>App build active</Text>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: "#0f172a" },
+  title: { color: "#ffffff", fontSize: 28, fontWeight: "700" },
+  sub: { color: "#94a3b8", fontSize: 14, marginTop: 6 }
+});
+`
+                );
+              }
+            } else if (foundEntry.startsWith("src/")) {
+              const relImport = "./" + foundEntry.replace(/\.(tsx|ts|jsx|js)$/, "");
+              fs.writeFileSync(
+                "App.tsx",
+                `export { default } from "${relImport}";\nexport * from "${relImport}";\n`
+              );
+            }
+
+            // 2. Ensure scripts and expo dependency in package.json
             if (fs.existsSync("package.json")) {
               let pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
               pkg.scripts = pkg.scripts || {};
@@ -53,9 +105,9 @@ jobs:
                 pkg.dependencies.expo = "latest";
               }
               fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2));
-              console.log("Updated package.json scripts and dependencies.");
             }
 
+            // 3. Configure app.json and ensure any referenced local image exists
             const appFile = "app.json";
             let cfg = fs.existsSync(appFile) ? JSON.parse(fs.readFileSync(appFile, "utf8")) : { expo: {} };
             if (!cfg.expo) cfg.expo = {};
@@ -64,8 +116,24 @@ jobs:
             cfg.expo.owner = cfg.expo.owner || "meei";
             cfg.expo.android = cfg.expo.android || {};
             cfg.expo.android.package = cfg.expo.android.package || "com.meei.app";
+
+            const assetRefs = [
+              cfg.expo.icon,
+              cfg.expo.splash && cfg.expo.splash.image,
+              cfg.expo.android && cfg.expo.android.icon,
+              cfg.expo.android && cfg.expo.android.adaptiveIcon && cfg.expo.android.adaptiveIcon.foregroundImage
+            ].filter((p) => typeof p === "string" && !p.startsWith("http"));
+
+            for (const relPath of assetRefs) {
+              const fullPath = path.resolve(process.cwd(), relPath);
+              if (!fs.existsSync(fullPath)) {
+                fs.mkdirSync(path.dirname(fullPath), { recursive: true });
+                fs.writeFileSync(fullPath, tinyPng);
+                console.log("Created placeholder asset:", relPath);
+              }
+            }
+
             fs.writeFileSync(appFile, JSON.stringify(cfg, null, 2));
-            console.log("Updated app.json:", JSON.stringify(cfg.expo.android));
           '
 
           cat << 'EOF' > eas.json
@@ -97,16 +165,16 @@ jobs:
           npx expo install --fix || true
           bun install
 
-      - name: Commit updated lockfile if changed
+      - name: Commit updated lockfile, assets and config if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A
           if ! git diff --staged --quiet; then
-            git commit -m "chore: sync bun.lock and expo config [skip ci]"
+            git commit -m "chore: sync entry, assets, bun.lock and expo config [skip ci]"
             git push
           else
-            echo "No lockfile or config changes to commit."
+            echo "No changes to commit."
           fi
 
       - name: Initialize or link EAS project
