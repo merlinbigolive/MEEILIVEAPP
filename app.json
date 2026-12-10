@@ -1,0 +1,10 @@
+{
+  "expo": {
+    "name": "MEEi",
+    "slug": "meei-live-app",
+    "owner": "meei",
+    "android": {
+      "package": "com.meei.app"
+    }
+  }
+}
