@@ -18,12 +18,12 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: "22"
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: '1.4.4'
+          bun-version: "1.4.4"
 
       - name: Locate project directory
         id: project
@@ -34,7 +34,7 @@ jobs:
             exit 1
           fi
           PROJECT_DIR=$(dirname "$PKG_PATH")
-          echo "dir=$PROJECT_DIR" >> $GITHUB_OUTPUT
+          echo "dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
           echo "Using project directory: $PROJECT_DIR"
 
       - name: Configure entry point, assets, app.json, eas.json and scripts
@@ -44,13 +44,11 @@ jobs:
             const fs = require("fs");
             const path = require("path");
 
-            // Minimal valid 1x1 PNG buffer for fallback assets if referenced paths do not exist
             const tinyPng = Buffer.from(
               "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
               "base64"
             );
 
-            // 1. Ensure root App entry exists so node_modules/expo/AppEntry.js always resolves ../../App
             const candidates = [
               "App.tsx", "App.ts", "App.jsx", "App.js",
               "src/App.tsx", "src/App.ts", "src/App.jsx", "src/App.js"
@@ -94,7 +92,6 @@ const styles = StyleSheet.create({
               );
             }
 
-            // 2. Ensure scripts and expo dependency in package.json
             if (fs.existsSync("package.json")) {
               let pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
               pkg.scripts = pkg.scripts || {};
@@ -107,7 +104,6 @@ const styles = StyleSheet.create({
               fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2));
             }
 
-            // 3. Configure app.json and ensure any referenced local image exists
             const appFile = "app.json";
             let cfg = fs.existsSync(appFile) ? JSON.parse(fs.readFileSync(appFile, "utf8")) : { expo: {} };
             if (!cfg.expo) cfg.expo = {};
@@ -129,7 +125,6 @@ const styles = StyleSheet.create({
               if (!fs.existsSync(fullPath)) {
                 fs.mkdirSync(path.dirname(fullPath), { recursive: true });
                 fs.writeFileSync(fullPath, tinyPng);
-                console.log("Created placeholder asset:", relPath);
               }
             }
 
