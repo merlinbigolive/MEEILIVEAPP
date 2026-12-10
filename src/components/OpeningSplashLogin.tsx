@@ -232,6 +232,7 @@ export const OpeningSplashLogin: React.FC<OpeningSplashLoginProps> = ({
           muted={muted}
           playsInline
           preload="auto"
+          onPlaying={() => document.getElementById('meei-boot-splash')?.remove()}
           onEnded={() => setStage('login')}
           onError={() => setStage('login')}
           className="w-full h-full object-cover"
