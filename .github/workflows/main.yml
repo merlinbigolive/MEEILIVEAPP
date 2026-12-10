@@ -17,7 +17,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
 
       - name: Locate project directory
         id: project
@@ -36,7 +35,7 @@ jobs:
         run: |
           node -e '
             const fs = require("fs");
-            
+
             // 1. Ensure scripts and expo dependency in package.json
             if (fs.existsSync("package.json")) {
               let pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
@@ -88,6 +87,7 @@ jobs:
       - name: Install dependencies
         working-directory: ${{ steps.project.outputs.dir }}
         run: |
+          npm install --legacy-peer-deps --package-lock-only || true
           npm install --legacy-peer-deps
           npx expo install --fix || true
 
