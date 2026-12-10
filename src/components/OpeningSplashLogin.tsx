@@ -18,7 +18,7 @@ export const OpeningSplashLogin: React.FC<OpeningSplashLoginProps> = ({
   approvedOpeningAds = [],
 }) => {
   const [stage, setStage] = useState<'video' | 'login'>(initialStage);
-  const [muted] = useState(true);
+  const muted = true;
   const [signingIn, setSigningIn] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [skipSecondsLeft, setSkipSecondsLeft] = useState<number>(3);
@@ -148,6 +148,14 @@ export const OpeningSplashLogin: React.FC<OpeningSplashLoginProps> = ({
           )}
 
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/45 pointer-events-none" />
+
+          {isPhotoOpeningAd && (
+            <div className="absolute bottom-8 inset-x-6 pb-safe flex items-center justify-start gap-4">
+              <div className="px-3.5 py-2 rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-white text-[11px] font-semibold">
+                Full-Screen Banner · {activeOpeningAd.ownerName || 'MEEi Sponsor'}
+              </div>
+            </div>
+          )}
 
           {/* Top Sponsored & 3-Second Skip Bar (Paid Opening Ad only) */}
           <div className="absolute top-6 inset-x-5 pt-safe flex items-center justify-between gap-3">
