@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { signInWithPopup } from 'firebase/auth';
 import { ArrowRight, RotateCcw, Sparkles, Volume2, VolumeX } from 'lucide-react';
-import { INTRO_VIDEO_URL } from '../data/defaults';
 import { auth, googleProvider, OpeningAdRecord, syncUserProfile } from '../firebase';
 import { getCountryNameByCode } from '../data/countries';
 import { loadOpeningAdBlobUrl } from '../utils/openingAdMedia';
