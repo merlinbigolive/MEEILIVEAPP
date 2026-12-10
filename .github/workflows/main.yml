@@ -1,14 +1,14 @@
-name: Build Android APK
+name: Build MEEi Android APK
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
   build-apk:
+    name: Build Android APK via EAS
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -16,66 +16,20 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: 20
 
-      - name: Setup Java 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '17'
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps
 
-      - name: Verify Android SDK & Accept Licenses
-        run: |
-          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
-          echo "Using Android SDK at: $SDK_DIR"
-          ls -la "$SDK_DIR" || true
-          if command -v sdkmanager >/dev/null 2>&1; then
-            yes | sdkmanager --licenses >/dev/null 2>&1 || true
-          elif [ -d "$SDK_DIR/cmdline-tools" ]; then
-            CMD_BIN=$(find "$SDK_DIR/cmdline-tools" -name "sdkmanager" -type f | head -n 1)
-            [ -n "$CMD_BIN" ] && yes | "$CMD_BIN" --licenses >/dev/null 2>&1 || true
-          fi
+      - name: TypeScript check
+        run: npx tsc --noEmit
 
-      - name: Locate project root and install dependencies
-        id: project
-        run: |
-          PKG_PATH=$(find . -maxdepth 3 -name "package.json" -not -path "*/node_modules/*" | head -n 1)
-          if [ -z "$PKG_PATH" ]; then
-            echo "ERROR: package.json not found in repository!"
-            exit 1
-          fi
-          PROJECT_DIR=$(dirname "$PKG_PATH")
-          echo "dir=$PROJECT_DIR" >> $GITHUB_OUTPUT
-          cd "$PROJECT_DIR"
-          npm install --legacy-peer-deps
+      - name: Install EAS CLI
+        run: npm install -g eas-cli
 
-      - name: Prepare Android project & Build Debug APK
-        working-directory: ${{ steps.project.outputs.dir }}
-        run: |
-          if grep -q '"expo"' package.json; then
-            echo "Detected Expo project"
-            npx expo prebuild --platform android --non-interactive
-          elif [ -d "android" ]; then
-            echo "Detected existing Android directory"
-          else
-            echo "Detected Web/AI Studio app — wrapping with Capacitor for APK"
-            npm run build
-            BUILD_DIR="dist"
-            [ -d "build" ] && BUILD_DIR="build"
-            npm install @capacitor/core @capacitor/cli @capacitor/android --legacy-peer-deps
-            npx cap init "MEEi" "com.meei.app" --web-dir="$BUILD_DIR"
-            npx cap add android
-            npx cap sync android
-          fi
+      - name: Build Android APK
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: eas build --platform android --profile preview --non-interactive --no-wait
 
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
-
-      - name: Upload APK Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: MEEi-debug-apk
-          path: ${{ steps.project.outputs.dir }}/android/app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
-          
+        
