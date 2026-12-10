@@ -94,23 +94,43 @@ export const OpeningSplashLogin: React.FC<OpeningSplashLoginProps> = ({
     }
 
     bootSplash.style.display = 'block';
-    const handleEnded = () => {
+    let playbackStarted = false;
+    const advanceToLogin = () => {
       bootSplash.style.display = 'none';
       setStage('login');
+    };
+    const handlePlaying = () => {
+      playbackStarted = true;
+      bootSplash.classList.add('video-ready');
+    };
+    const handleEnded = () => {
+      advanceToLogin();
     };
     const handleError = () => {
-      bootSplash.style.display = 'none';
-      setStage('login');
+      advanceToLogin();
     };
 
+    // Never leave a black boot layer covering the app if Android WebView
+    // refuses or stalls autoplay. If playback has not begun promptly, show
+    // the normal opening screen instead of trapping the user on black.
+    const startupFallback = window.setTimeout(() => {
+      if (!playbackStarted) advanceToLogin();
+    }, 4500);
+
+    bootVideo.addEventListener('playing', handlePlaying);
     bootVideo.addEventListener('ended', handleEnded);
     bootVideo.addEventListener('error', handleError);
     if (bootVideo.ended) bootVideo.currentTime = 0;
+    bootVideo.muted = true;
+    bootVideo.playsInline = true;
     bootVideo.play().catch(() => {
-      // Keep the boot surface visible; the video error handler advances safely.
+      window.clearTimeout(startupFallback);
+      advanceToLogin();
     });
 
     return () => {
+      window.clearTimeout(startupFallback);
+      bootVideo.removeEventListener('playing', handlePlaying);
       bootVideo.removeEventListener('ended', handleEnded);
       bootVideo.removeEventListener('error', handleError);
     };
