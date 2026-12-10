@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { signInWithPopup } from 'firebase/auth';
-import { ArrowRight, RotateCcw, Sparkles, Volume2, VolumeX } from 'lucide-react';
+import { ArrowRight, RotateCcw, Sparkles } from 'lucide-react';
 import { INTRO_VIDEO_URL } from '../data/defaults';
 import { auth, googleProvider, OpeningAdRecord, syncUserProfile } from '../firebase';
 import { getCountryNameByCode } from '../data/countries';
@@ -18,7 +18,7 @@ export const OpeningSplashLogin: React.FC<OpeningSplashLoginProps> = ({
   approvedOpeningAds = [],
 }) => {
   const [stage, setStage] = useState<'video' | 'login'>(initialStage);
-  const [muted, setMuted] = useState(true);
+  const [muted] = useState(true);
   const [signingIn, setSigningIn] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [skipSecondsLeft, setSkipSecondsLeft] = useState<number>(3);
@@ -180,37 +180,7 @@ export const OpeningSplashLogin: React.FC<OpeningSplashLoginProps> = ({
             </button>
           </div>
 
-          <div className="absolute bottom-8 inset-x-6 pb-safe flex items-center justify-between gap-4">
-            {!isPhotoOpeningAd ? (
-              <button
-                type="button"
-                onClick={() => setMuted((prev) => !prev)}
-                aria-label={muted ? 'Unmute opening ad video' : 'Mute opening ad video'}
-                className="min-w-[44px] min-h-[44px] px-3.5 rounded-full bg-black/55 backdrop-blur-md border border-white/20 text-white flex items-center justify-center gap-2 text-xs font-medium hover:bg-black/75 transition-colors"
-              >
-                {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-                <span>{muted ? 'Sound off' : 'Sound on'}</span>
-              </button>
-            ) : (
-              <div className="px-3.5 py-2 rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-white text-[11px] font-semibold">
-                Full-Screen Banner · {activeOpeningAd.ownerName || 'MEEi Sponsor'}
-              </div>
-            )}
 
-            <button
-              type="button"
-              disabled={!canSkip}
-              onClick={() => canSkip && setStage('login')}
-              className={`min-h-[44px] px-5 rounded-full font-bold text-xs inline-flex items-center gap-1.5 shadow-lg transition-all ${
-                canSkip
-                  ? 'bg-white text-stone-950 hover:bg-stone-100'
-                  : 'bg-white/20 text-white/75 cursor-not-allowed backdrop-blur-md'
-              }`}
-            >
-              <span>{canSkip ? 'Continue' : `Wait ${skipSecondsLeft}s`}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
         </div>
       );
     }
@@ -232,26 +202,7 @@ export const OpeningSplashLogin: React.FC<OpeningSplashLoginProps> = ({
 
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/30 pointer-events-none" />
 
-        <div className="absolute bottom-8 inset-x-6 pb-safe flex items-center justify-between gap-4">
-          <button
-            type="button"
-            onClick={() => setMuted((prev) => !prev)}
-            aria-label={muted ? 'Unmute intro video' : 'Mute intro video'}
-            className="min-w-[44px] min-h-[44px] px-3.5 rounded-full bg-black/55 backdrop-blur-md border border-white/20 text-white flex items-center justify-center gap-2 text-xs font-medium hover:bg-black/75 transition-colors"
-          >
-            {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-            <span>{muted ? 'Sound off' : 'Sound on'}</span>
-          </button>
 
-          <button
-            type="button"
-            onClick={() => setStage('login')}
-            className="min-h-[44px] px-5 rounded-full bg-white text-stone-950 font-semibold text-xs inline-flex items-center gap-1.5 shadow-lg hover:bg-stone-100 transition-colors"
-          >
-            <span>Continue</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
       </div>
     );
   }
