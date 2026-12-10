@@ -9,7 +9,7 @@
       html,body,#root{margin:0;min-height:100%;background:#000}
       body{min-height:100vh}
       #meei-boot-splash{position:fixed;inset:0;z-index:99999;background:#000;overflow:hidden}
-      #meei-boot-splash video{display:block;width:100%;height:100%;object-fit:cover}
+      #meei-boot-splash video{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .12s ease-out}\n      #meei-boot-splash.video-ready video{opacity:1}
     </style>
     <title>CreatorKit Mobile Studio — iOS & Android Bio Storefront</title>
     <meta name="description" content="Clean and modern iOS & Android Creator Bio and Storefront Builder with live mobile device previews, PWA installability, and native code export." />
@@ -34,7 +34,7 @@
         <source src="/assets/aistudio/From_Klickpin.com-_From_beginner_to_obsessed_Bookmark_these_dreamy_mountain_escape_ideas_youll_want_to_recreate_this_weekend_for_a_polished_look_t_2_52cec1a2.mp4" type="video/mp4" />
       </video>
     </div>
-    <div id="root"></div>
+    <script>\n      (() => {\n        const splash = document.getElementById("meei-boot-splash");\n        const video = document.getElementById("meei-boot-video");\n        if (!splash || !video) return;\n        video.addEventListener("playing", () => splash.classList.add("video-ready"), { once: true });\n        video.addEventListener("error", () => { splash.style.display = "none"; }, { once: true });\n      })();\n    </script>\n    <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
