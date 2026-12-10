@@ -8,6 +8,8 @@ on:
 jobs:
   build-android:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -17,6 +19,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.4'
 
       - name: Locate project directory
         id: project
@@ -36,7 +43,6 @@ jobs:
           node -e '
             const fs = require("fs");
 
-            // 1. Ensure scripts and expo dependency in package.json
             if (fs.existsSync("package.json")) {
               let pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
               pkg.scripts = pkg.scripts || {};
@@ -50,7 +56,6 @@ jobs:
               console.log("Updated package.json scripts and dependencies.");
             }
 
-            // 2. Configure app.json
             const appFile = "app.json";
             let cfg = fs.existsSync(appFile) ? JSON.parse(fs.readFileSync(appFile, "utf8")) : { expo: {} };
             if (!cfg.expo) cfg.expo = {};
@@ -75,6 +80,9 @@ jobs:
                 "distribution": "internal"
               },
               "preview": {
+                "bun": {
+                  "version": "1.4.4"
+                },
                 "android": {
                   "buildType": "apk"
                 }
@@ -84,12 +92,24 @@ jobs:
           }
           EOF
 
-      - name: Install dependencies
+      - name: Sync bun.lock and install dependencies
         working-directory: ${{ steps.project.outputs.dir }}
         run: |
-          npm install --legacy-peer-deps --package-lock-only || true
-          npm install --legacy-peer-deps
+          bun install
           npx expo install --fix || true
+          bun install
+
+      - name: Commit updated lockfile if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: sync bun.lock and expo config [skip ci]"
+            git push
+          else
+            echo "No lockfile or config changes to commit."
+          fi
 
       - name: Initialize or link EAS project
         working-directory: ${{ steps.project.outputs.dir }}
