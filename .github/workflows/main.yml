@@ -2,7 +2,9 @@ name: EAS Android Build
 
 on:
   push:
-    branches: [ main, master ]
+    branches:
+      - main
+      - master
   workflow_dispatch:
 
 jobs:
@@ -37,7 +39,7 @@ jobs:
           echo "dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
           echo "Using project directory: $PROJECT_DIR"
 
-      - name: Configure entry point, assets, app.json, eas.json and scripts
+      - name: Configure entry point, assets, app.json and eas.json
         working-directory: ${{ steps.project.outputs.dir }}
         run: |
           node -e '
@@ -59,41 +61,41 @@ jobs:
               if (fs.existsSync("app") && fs.statSync("app").isDirectory()) {
                 fs.writeFileSync(
                   "App.tsx",
-                  `import "expo-router/entry";\nexport { default } from "expo-router/entry";\n`
+                  "import \"expo-router/entry\";\nexport { default } from \"expo-router/entry\";\n"
                 );
               } else {
-                fs.writeFileSync(
-                  "App.tsx",
-                  `import React from "react";
-import { SafeAreaView, Text, StyleSheet } from "react-native";
-
-export default function App() {
-  return (
-    <SafeAreaView style={styles.container}>
-      <Text style={styles.title}>MEEi</Text>
-      <Text style={styles.sub}>App build active</Text>
-    </SafeAreaView>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: "#0f172a" },
-  title: { color: "#ffffff", fontSize: 28, fontWeight: "700" },
-  sub: { color: "#94a3b8", fontSize: 14, marginTop: 6 }
-});
-`
-                );
+                const fallbackApp = [
+                  "import React from \"react\";",
+                  "import { SafeAreaView, Text, StyleSheet } from \"react-native\";",
+                  "",
+                  "export default function App() {",
+                  "  return (",
+                  "    <SafeAreaView style={styles.container}>",
+                  "      <Text style={styles.title}>MEEi</Text>",
+                  "      <Text style={styles.sub}>App build active</Text>",
+                  "    </SafeAreaView>",
+                  "  );",
+                  "}",
+                  "",
+                  "const styles = StyleSheet.create({",
+                  "  container: { flex: 1, justifyContent: \"center\", alignItems: \"center\", backgroundColor: \"#0f172a\" },",
+                  "  title: { color: \"#ffffff\", fontSize: 28, fontWeight: \"700\" },",
+                  "  sub: { color: \"#94a3b8\", fontSize: 14, marginTop: 6 }",
+                  "});",
+                  ""
+                ].join("\n");
+                fs.writeFileSync("App.tsx", fallbackApp);
               }
             } else if (foundEntry.startsWith("src/")) {
               const relImport = "./" + foundEntry.replace(/\.(tsx|ts|jsx|js)$/, "");
               fs.writeFileSync(
                 "App.tsx",
-                `export { default } from "${relImport}";\nexport * from "${relImport}";\n`
+                "export { default } from \"" + relImport + "\";\nexport * from \"" + relImport + "\";\n"
               );
             }
 
             if (fs.existsSync("package.json")) {
-              let pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+              const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
               pkg.scripts = pkg.scripts || {};
               pkg.scripts.expo = "expo";
               pkg.scripts.android = "expo run:android";
@@ -105,8 +107,8 @@ const styles = StyleSheet.create({
             }
 
             const appFile = "app.json";
-            let cfg = fs.existsSync(appFile) ? JSON.parse(fs.readFileSync(appFile, "utf8")) : { expo: {} };
-            if (!cfg.expo) cfg.expo = {};
+            const cfg = fs.existsSync(appFile) ? JSON.parse(fs.readFileSync(appFile, "utf8")) : { expo: {} };
+            cfg.expo = cfg.expo || {};
             cfg.expo.name = cfg.expo.name || "MEEi";
             cfg.expo.slug = cfg.expo.slug || "meei-live-app";
             cfg.expo.owner = cfg.expo.owner || "meei";
