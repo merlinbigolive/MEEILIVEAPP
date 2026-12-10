@@ -24,8 +24,17 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Verify Android SDK & Accept Licenses
+        run: |
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
+          echo "Using Android SDK at: $SDK_DIR"
+          ls -la "$SDK_DIR" || true
+          if command -v sdkmanager >/dev/null 2>&1; then
+            yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          elif [ -d "$SDK_DIR/cmdline-tools" ]; then
+            CMD_BIN=$(find "$SDK_DIR/cmdline-tools" -name "sdkmanager" -type f | head -n 1)
+            [ -n "$CMD_BIN" ] && yes | "$CMD_BIN" --licenses >/dev/null 2>&1 || true
+          fi
 
       - name: Locate project root and install dependencies
         id: project
