@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEEi Creator Center UI Kit — Interactive Android Preview</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    // Exact MEEi PRODUCT v6 EspressoGoldTheme tokens
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            espresso: {
+              950: '#100C0A',
+              900: '#171311', // canvasBase
+              850: '#1E1916',
+              800: '#241E1A', // cardSurface
+              750: '#2D2520', // cardSurfaceElevated
+              700: '#3B322C',
+            },
+            cream: {
+              50: '#FBF6EF',  // creamPrimary
+              200: '#D8CFC4', // creamSecondary
+              400: '#9E9387', // creamMuted
+            },
+            gold: {
+              light: '#FFF0B8',
+              mid: '#E6B84C',
+              rich: '#B8841E',
+              dark: '#69470A',
+            },
+            verified: '#2D8CFF',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Hide scrollbars inside mobile screen & tab rails while preserving smooth scroll */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Hairline border aligned with MEEi v6 cream tone */
+    .warm-border {
+      border: 1px solid rgba(247, 238, 226, 0.10);
+    }
+
+    .gold-border {
+      border: 1px solid rgba(230, 184, 76, 0.34);
+    }
+
+    .glass-pill {
+      background: rgba(28, 23, 20, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 248, 238, 0.14);
+    }
+
+    /* Animated gold shimmer sweep for VIP SHINE / SVIP GOLD / CTA */
+    @keyframes goldSweep {
+      0% { transform: translateX(-140%) rotate(22deg); }
+      55% { transform: translateX(240%) rotate(22deg); }
+      100% { transform: translateX(240%) rotate(22deg); }
+    }
+
+    .gold-shine-grad {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #F8E29C 0%, #D8A63E 45%, #9C6D16 78%, #E8BD56 100%);
+      color: #261704;
+      border: 1px solid rgba(255, 236, 173, 0.72);
+      box-shadow: 0 2px 8px rgba(230, 184, 76, 0.38);
+    }
+
+    .gold-shine-grad::after {
+      content: '';
+      position: absolute;
+      top: -14px;
+      bottom: -14px;
+      left: 0;
+      width: 34px;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 250, 224, 0.82) 50%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      animation: goldSweep 2.4s infinite ease-in-out;
+      pointer-events: none;
+    }
+
+    .gold-bar-fill {
+      background: linear-gradient(90deg, #F8E29C 0%, #D8A63E 48%, #9C6D16 82%, #E8BD56 100%);
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .screen-enter {
+      animation: fadeSlideUp 0.18s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-[#0B0807] text-cream-50 min-h-screen flex flex-col items-center justify-center py-3 px-2.5 sm:py-5 font-sans selection:bg-amber-500/30">
+
+  <!-- Outer Desktop/Mobile Preview Header -->
+  <header class="w-full max-w-[404px] mb-2.5 flex items-center justify-between px-1">
+    <div class="flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-gold-mid shadow-[0_0_8px_#E6B84C]"></span>
+      <span class="text-[11px] font-bold tracking-wider uppercase text-cream-200">
+        MEEi Creator Center · Android 5G Preview
+      </span>
+    </div>
+    <span class="px-2 py-0.5 rounded-full bg-espresso-800 warm-border text-[10px] font-bold text-gold-light">
+      Demo Preview · Read-Only
+    </span>
+  </header>
+
+  <!-- Android 5G Smartphone Frame -->
+  <main class="relative w-full max-w-[404px] h-[824px] rounded-[42px] bg-[#1C1816] p-[10px] shadow-[0_30px_80px_-15px_rgba(0,0,0,0.92),0_0_45px_-12px_rgba(230,184,76,0.22)] border-[2px] border-[#3B332E] flex flex-col overflow-hidden">
+    <div class="pointer-events-none absolute inset-0 rounded-[40px] border border-white/10 z-50"></div>
+
+    <!-- Inner Screen Viewport (#171311 canvasBase) -->
+    <div class="relative w-full h-full rounded-[32px] bg-espresso-900 overflow-hidden flex flex-col">
+
+      <!-- Toast Feedback Banner (No native alert()) -->
+      <div id="toastBanner" class="pointer-events-none opacity-0 -translate-y-3 transition-all duration-300 absolute top-11 left-3.5 right-3.5 z-50 flex justify-center">
+        <div class="px-3.5 py-2 rounded-full bg-cream-50 text-espresso-900 shadow-2xl flex items-center gap-2 text-[11px] font-bold max-w-full">
+          <i id="toastIcon" data-lucide="shield-check" class="w-3.5 h-3.5 text-amber-800 shrink-0"></i>
+          <span id="toastText" class="truncate">Read-only preview active</span>
+        </div>
+      </div>
+
+      <!-- Android 5G Status Bar -->
+      <div class="shrink-0 h-8 px-5 pt-1 bg-espresso-900 flex items-center justify-between text-[10.5px] font-semibold text-cream-50/95 select-none z-20">
+        <span>9:41</span>
+        <div class="w-3 h-3 rounded-full bg-black border border-white/15"></div>
+        <div class="flex items-center gap-1.5">
+          <span class="text-[9.5px] font-extrabold tracking-tight text-gold-light">5G</span>
+          <i data-lucide="wifi" class="w-3 h-3"></i>
+          <i data-lucide="battery-charging" class="w-3.5 h-3.5 text-cream-50"></i>
+        </div>
+      </div>
+
+      <!-- Screen Switcher Tab Strip (All 7 Creator Center Screens) -->
+      <nav aria-label="Creator Center Screens" class="shrink-0 px-3 py-2 bg-espresso-900 border-b border-cream-50/10 flex items-center gap-1.5 overflow-x-auto no-scrollbar z-20">
+        <div id="screenTabsContainer" class="flex items-center gap-1.5"></div>
+      </nav>
+
+      <!-- Scrollable Active Creator Center Screen Content -->
+      <div id="screenScrollContainer" class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3.5 screen-enter">
+        <!-- Dynamically rendered by renderActiveScreen() -->
+      </div>
+
+      <!-- Bottom Quick Screen Bar + Android Gesture Pill -->
+      <div class="shrink-0 bg-espresso-900 border-t border-cream-50/10 pt-1.5 pb-1.5 px-3 flex flex-col items-center gap-1.5 z-20">
+        <div class="w-full flex items-center justify-between gap-1">
+          <button
+            type="button"
+            onclick="navigateTo('HOME')"
+            id="bottomNav_HOME"
+            class="flex-1 py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[9.5px] font-bold transition"
+          >
+            <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+            <span>Home</span>
+          </button>
+          <button
+            type="button"
+            onclick="navigateTo('BEANS_HISTORY')"
+            id="bottomNav_BEANS_HISTORY"
+            class="flex-1 py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[9.5px] font-bold transition"
+          >
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>Beans</span>
+          </button>
+          <button
+            type="button"
+            onclick="navigateTo('LIVE_TARGETS')"
+            id="bottomNav_LIVE_TARGETS"
+            class="flex-1 py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[9.5px] font-bold transition"
+          >
+            <i data-lucide="video" class="w-3.5 h-3.5"></i>
+            <span>Live</span>
+          </button>
+          <button
+            type="button"
+            onclick="navigateTo('SALARY_REPORT')"
+            id="bottomNav_SALARY_REPORT"
+            class="flex-1 py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[9.5px] font-bold transition"
+          >
+            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+            <span>Salary</span>
+          </button>
+          <button
+            type="button"
+            onclick="navigateTo('SUBSCRIPTION_BENEFITS')"
+            id="bottomNav_SUBSCRIPTION_BENEFITS"
+            class="flex-1 py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[9.5px] font-bold transition"
+          >
+            <i data-lucide="crown" class="w-3.5 h-3.5"></i>
+            <span>Perks</span>
+          </button>
+        </div>
+        <div class="w-24 h-1 rounded-full bg-white/30"></div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // DEMO PREVIEW DATA & STRICT ACCOUNTING / SECURITY STATE
+    // =========================================================================
+    const APPROVED_BEAN_REFERENCE_RATE_INR = 0.5;
+
+    const SCREENS = [
+      { id: 'HOME', label: '1. Home', shortLabel: 'Home' },
+      { id: 'BEANS_HISTORY', label: '2. Beans', shortLabel: 'Beans' },
+      { id: 'LIVE_TARGETS', label: '3. Live Targets', shortLabel: 'Live' },
+      { id: 'PREMIUM_ELIGIBILITY', label: '4. Premium', shortLabel: 'Premium' },
+      { id: 'SALARY_REPORT', label: '5. Salary', shortLabel: 'Salary' },
+      { id: 'WITHDRAWAL_HISTORY', label: '6. Withdrawals', shortLabel: 'Payouts' },
+      { id: 'SUBSCRIPTION_BENEFITS', label: '7. Subscription', shortLabel: 'Benefits' },
+      { id: 'REFERRAL_COMMISSION', label: '8. Referral Center', shortLabel: 'Referral' },
+    ];
+
+    const DEMO_DATA = {
+      account: {
+        publicUserId: '88492014',
+        countryCode: 'IN',
+        name: 'Maya Johnson',
+        handle: '@mayajohnson',
+        tagline: 'TRAVEL · LIFESTYLE · CONTENT CREATOR',
+        avatarUri: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=512&q=85',
+        verified: false, // Read-only backend state; never fabricated on client
+        accountStatusLabel: 'Demo Preview · Read-Only Account',
+        accountAgeDays: 42,
+        subscriptionTier: 'VIP', // 'FREE' | 'VIP' | 'SVIP'
+        subscriptionValidUntilLabel: 'Demo Preview · Valid till 31 Dec 2026',
+      },
+      beans: {
+        availableBeans: 0,
+        pendingSettlementBeans: 0,
+        lifetimeEarnedBeans: 0,
+        approvedReferenceRateInr: APPROVED_BEAN_REFERENCE_RATE_INR,
+        referenceRateDisclaimer:
+          'Approved reference rate: ₹0.50 per Bean. Actual balances and salary figures are server-authoritative and read-only on client.',
+        ledger: [
+          {
+            id: 'bean_01',
+            title: 'Live Room Gift Settlement (Sample)',
+            sourceLabel: 'Viewer LIVE Room · Demo Row',
+            beansAmount: 0,
+            referenceRateInr: APPROVED_BEAN_REFERENCE_RATE_INR,
+            recordedAtLabel: 'Demo Placeholder · 05 Dec 2026',
+            status: 'PENDING',
+            note: 'Awaiting authoritative backend ledger sync',
+          },
+          {
+            id: 'bean_02',
+            title: 'PK Battle Gift Pool (Sample)',
+            sourceLabel: 'Creator LIVE Studio · Demo Row',
+            beansAmount: 0,
+            referenceRateInr: APPROVED_BEAN_REFERENCE_RATE_INR,
+            recordedAtLabel: 'Demo Placeholder · 28 Nov 2026',
+            status: 'APPROVED',
+            note: 'Sample approved gift ledger entry (separate from salary)',
+          },
+          {
+            id: 'bean_03',
+            title: 'Audio Room Gift Conversion (Sample)',
+            sourceLabel: '10-Seat Audio Room · Demo Row',
+            beansAmount: 0,
+            referenceRateInr: APPROVED_BEAN_REFERENCE_RATE_INR,
+            recordedAtLabel: 'Demo Placeholder · 14 Nov 2026',
+            status: 'PAID',
+            note: 'Sample settled Beans entry',
+          },
+          {
+            id: 'bean_04',
+            title: 'Audit Adjustment Entry (Sample)',
+            sourceLabel: 'Compliance Review · Demo Row',
+            beansAmount: 0,
+            referenceRateInr: APPROVED_BEAN_REFERENCE_RATE_INR,
+            recordedAtLabel: 'Demo Placeholder · 29 Oct 2026',
+            status: 'REJECTED',
+            note: 'Sample rejected entry · Read-only audit view',
+          },
+        ],
+      },
+      liveTargets: {
+        cycleLabel: 'December 2026 Cycle (Demo Preview)',
+        liveDaysCompleted: 14,
+        liveDaysTarget: 20,
+        eligibleHoursCompleted: 26.5,
+        eligibleHoursTarget: 40,
+        monthlyBeansCompleted: 0,
+        monthlyBeansTarget: 10000,
+        minDailyMinutesRule: 60,
+        recentSessions: [
+          {
+            id: 'sess_1',
+            dateLabel: '05 Dec 2026',
+            durationMinutes: 125,
+            validForSalary: true,
+            roomTypeLabel: 'Video LIVE Room',
+            beansReceived: 0,
+          },
+          {
+            id: 'sess_2',
+            dateLabel: '04 Dec 2026',
+            durationMinutes: 95,
+            validForSalary: true,
+            roomTypeLabel: 'PK LIVE Studio',
+            beansReceived: 0,
+          },
+          {
+            id: 'sess_3',
+            dateLabel: '02 Dec 2026',
+            durationMinutes: 35,
+            validForSalary: false,
+            roomTypeLabel: 'Audio Room (< 60m)',
+            beansReceived: 0,
+          },
+        ],
+      },
+      premium: {
+        status: 'ELIGIBLE_TO_APPLY',
+        statusNote:
+          'Demo preview shows Eligible state so you can test the application request form. Final eligibility & approval are controlled exclusively by MEEi Admin.',
+        lastUpdatedLabel: 'Demo Preview · Dec 2026',
+        canSubmitApplication: true,
+        criteria: [
+          {
+            id: 'c_age',
+            label: '18+ Age & Account Age (≥ 13 days)',
+            currentValueLabel: '42 days (Demo)',
+            requiredValueLabel: '≥ 13 days',
+            met: true,
+          },
+          {
+            id: 'c_days',
+            label: 'Valid Streaming Days This Cycle',
+            currentValueLabel: '14 days (Demo)',
+            requiredValueLabel: '≥ 12 days',
+            met: true,
+          },
+          {
+            id: 'c_hours',
+            label: 'Eligible Broadcast Hours',
+            currentValueLabel: '26.5 hrs (Demo)',
+            requiredValueLabel: '≥ 20.0 hrs',
+            met: true,
+          },
+          {
+            id: 'c_policy',
+            label: 'Zero Community Guideline Strikes',
+            currentValueLabel: 'Clean (Demo)',
+            requiredValueLabel: '0 strikes',
+            met: true,
+          },
+        ],
+      },
+      salaryReports: [
+        {
+          id: 'sal_dec_2026',
+          monthLabel: 'December 2026 (Current Cycle)',
+          eligibleDays: 14,
+          eligibleHours: 26.5,
+          qualifiedBeans: 0,
+          referenceRateInr: APPROVED_BEAN_REFERENCE_RATE_INR,
+          authoritativeNetSalaryInr: null, // Never auto-calculated or approved on client
+          status: 'PENDING',
+          reviewedByNote: 'Pending Backend Calculation & Admin salary finalization',
+        },
+        {
+          id: 'sal_nov_2026',
+          monthLabel: 'November 2026 (Sample)',
+          eligibleDays: 21,
+          eligibleHours: 44.0,
+          qualifiedBeans: 0,
+          referenceRateInr: APPROVED_BEAN_REFERENCE_RATE_INR,
+          authoritativeNetSalaryInr: 0,
+          status: 'APPROVED',
+          reviewedByNote: 'Sample Approved statement · Separate from gift Beans & subscriptions',
+        },
+        {
+          id: 'sal_oct_2026',
+          monthLabel: 'October 2026 (Sample)',
+          eligibleDays: 22,
+          eligibleHours: 48.5,
+          qualifiedBeans: 0,
+          referenceRateInr: APPROVED_BEAN_REFERENCE_RATE_INR,
+          authoritativeNetSalaryInr: 0,
+          status: 'PAID',
+          reviewedByNote: 'Sample Paid statement · Disbursed by backend finance batch',
+          settledDateLabel: '05 Nov 2026',
+        },
+        {
+          id: 'sal_sep_2026',
+          monthLabel: 'September 2026 (Sample)',
+          eligibleDays: 6,
+          eligibleHours: 9.0,
+          qualifiedBeans: 0,
+          referenceRateInr: APPROVED_BEAN_REFERENCE_RATE_INR,
+          authoritativeNetSalaryInr: 0,
+          status: 'REJECTED',
+          reviewedByNote: 'Sample Rejected statement · Monthly hours below threshold',
+        },
+      ],
+      withdrawals: [
+        {
+          id: 'wd_01',
+          referenceCode: 'WD-DEMO-9041',
+          requestedAtLabel: '02 Dec 2026 · Demo Row',
+          beansDebited: 0,
+          referenceInrValue: 0,
+          payoutMethodLabel: 'Bank Transfer (IMPS/NEFT)',
+          maskedDestination: '•••• 4821',
+          status: 'PENDING',
+          remarks: 'Awaiting backend finance & admin review',
+        },
+        {
+          id: 'wd_02',
+          referenceCode: 'WD-DEMO-8819',
+          requestedAtLabel: '18 Nov 2026 · Demo Row',
+          beansDebited: 0,
+          referenceInrValue: 0,
+          payoutMethodLabel: 'UPI Payout',
+          maskedDestination: 'maya••••@upi',
+          status: 'APPROVED',
+          remarks: 'Approved by Admin · Queued for settlement',
+        },
+        {
+          id: 'wd_03',
+          referenceCode: 'WD-DEMO-8410',
+          requestedAtLabel: '04 Nov 2026 · Demo Row',
+          beansDebited: 0,
+          referenceInrValue: 0,
+          payoutMethodLabel: 'Bank Transfer (IMPS/NEFT)',
+          maskedDestination: '•••• 4821',
+          status: 'PAID',
+          remarks: 'Sample completed payout',
+        },
+        {
+          id: 'wd_04',
+          referenceCode: 'WD-DEMO-7992',
+          requestedAtLabel: '19 Oct 2026 · Demo Row',
+          beansDebited: 0,
+          referenceInrValue: 0,
+          payoutMethodLabel: 'UPI Payout',
+          maskedDestination: 'maya••••@upi',
+          status: 'REJECTED',
+          remarks: 'Sample rejected payout · Verification mismatch',
+        },
+      ],
+      subscriptionBenefits: {
+        currentTier: 'VIP',
+        validityLabel: 'Demo Preview · VIP Shine Active',
+        accountingSeparationNotice:
+          'Subscription memberships (VIP / SVIP), Gift Beans (₹0.50/Bean reference rate), and Monthly Live Salary are strictly separated in MEEi accounting.',
+        benefits: [
+          {
+            id: 'b_1',
+            title: 'Creator Center Performance View',
+            description: 'Read-only view of valid live days, eligible broadcast hours, and server-audited reports.',
+            icon: 'bar-chart-3',
+            unlocked: true,
+            requirement: 'Active Creator Account',
+          },
+          {
+            id: 'b_2',
+            title: 'VIP Golden Shine Badge',
+            description: 'Displays Golden Shine badge when enabled by backend subscription configuration.',
+            icon: 'crown',
+            unlocked: true,
+            requirement: 'VIP / SVIP Membership',
+          },
+          {
+            id: 'b_3',
+            title: 'LIVE Room & PK Broadcast Tools',
+            description: 'Access live streaming studio features subject to age (18+) and account age (≥ 13 days) rules.',
+            icon: 'video',
+            unlocked: true,
+            requirement: '18+ & ≥ 13 Days Age',
+          },
+          {
+            id: 'b_4',
+            title: 'Monthly Live Salary Program',
+            description: 'Eligible for backend salary review when live days & eligible hours meet cycle rules.',
+            icon: 'wallet',
+            unlocked: true,
+            requirement: 'Cycle Targets & Admin Audit',
+          },
+          {
+            id: 'b_5',
+            title: 'Premium Creator Tier & Priority Review',
+            description: 'Enhanced creator operations review after Admin approval of Premium application.',
+            icon: 'award',
+            unlocked: false,
+            requirement: 'Requires Admin Approval',
+          },
+          {
+            id: 'b_6',
+            title: 'Anti-Tamper Read-Only Ledger',
+            description: 'Beans, salary, withdrawal status, and verification flags cannot be altered on client.',
+            icon: 'lock',
+            unlocked: true,
+            requirement: 'Backend RLS Enforced',
+          },
+        ],
+      },
+
+      referral: {
+        summary: {
+          directReferredCount: 2,
+          totalCommissionBeans: 2760,
+          totalCommissionInr: 1380.0,
+          pendingCommissionBeans: 920,
+          pendingCommissionInr: 460.0,
+          payableCommissionBeans: 1840,
+          payableCommissionInr: 920.0,
+          lastServerSyncIso: '2026-12-06T16:30:00Z',
+          serverAuthoritative: true,
+          userEditable: false,
+        },
+        directCreators: [
+          {
+            creatorId: 'dir_101',
+            displayName: 'Aarav Verma',
+            handle: '@aarav.live',
+            referralOrigin: 'DIRECT_INVITE',
+            joinedDateIso: '2026-11-12',
+            referredCreatorBeansEarned: 18400,
+            milestoneTargetBeans: 25000,
+            commissionProgressPct: 73.6,
+            serverComputedCommissionBeans: 1840,
+            serverComputedCommissionInr: 920.0,
+            payoutStatus: 'PAYABLE_READY',
+          },
+          {
+            creatorId: 'dir_102',
+            displayName: 'Meera Nair',
+            handle: '@meera.streams',
+            referralOrigin: 'DIRECT_INVITE',
+            joinedDateIso: '2026-11-24',
+            referredCreatorBeansEarned: 9200,
+            milestoneTargetBeans: 20000,
+            commissionProgressPct: 46.0,
+            serverComputedCommissionBeans: 920,
+            serverComputedCommissionInr: 460.0,
+            payoutStatus: 'PENDING_CLEARANCE',
+          },
+        ],
+      },
+    };
+
+    const uiState = {
+      activeScreen: 'HOME',
+      beansFilter: 'ALL',
+      withdrawalFilter: 'ALL',
+      premiumCategory: 'Travel & Lifestyle',
+      premiumNote: '',
+      submittedTicket: null,
+      adminReferralOverrides: {},
+      adminReferralFilter: 'ALL',
+      adminReferralAuditStamps: {},
+    };
+
+    // =========================================================================
+    // RENDER HELPERS
+    // =========================================================================
+    function refreshIcons() {
+      try {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      } catch (err) {
+        console.warn('Lucide render warning:', err);
+      }
+    }
+
+    function statusPillHtml(status) {
+      const stylesMap = {
+        PENDING: {
+          bg: 'bg-amber-500/15 border-amber-400/40 text-gold-light',
+          icon: 'clock',
+        },
+        APPROVED: {
+          bg: 'bg-verified/15 border-verified/40 text-sky-300',
+          icon: 'check-circle-2',
+        },
+        PAID: {
+          bg: 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300',
+          icon: 'shield-check',
+        },
+        REJECTED: {
+          bg: 'bg-rose-500/15 border-rose-400/40 text-rose-300',
+          icon: 'x-circle',
+        },
+      };
+      const cfg = stylesMap[status] || stylesMap.PENDING;
+      return `
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[9.5px] font-extrabold tracking-wide ${cfg.bg}">
+          <i data-lucide="${cfg.icon}" class="w-2.5 h-2.5"></i>
+          <span>${status}</span>
+        </span>
+      `;
+    }
+
+    function goldenBadgeHtml(tier, compact = false) {
+      if (tier === 'FREE') {
+        return `
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-espresso-750 warm-border text-[9.5px] font-bold text-cream-200">
+            <i data-lucide="user" class="w-2.5 h-2.5"></i>
+            <span>STANDARD</span>
+          </span>
+        `;
+      }
+      const label = tier === 'SVIP' ? 'SVIP GOLD' : 'VIP SHINE';
+      const pad = compact ? 'px-2 py-0.5' : 'px-2.5 py-1';
+      return `
+        <span class="gold-shine-grad inline-flex items-center gap-1 ${pad} rounded-full text-[9.5px] font-extrabold tracking-wider uppercase">
+          <i data-lucide="crown" class="w-2.5 h-2.5 fill-[#261704]"></i>
+          <span>${label}</span>
+        </span>
+      `;
+    }
+
+    function progressBarHtml(label, current, target, unit, helper = '') {
+      const safeTarget = target > 0 ? target : 1;
+      const pct = Math.min(100, Math.max(0, Math.round((current / safeTarget) * 100)));
+      return `
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-cream-50">${label}</span>
+            <span class="text-[11px] font-bold text-gold-light">${current} / ${target} ${unit} (${pct}%)</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-espresso-900 warm-border overflow-hidden">
+            <div class="h-full rounded-full gold-bar-fill transition-all duration-300" style="width: ${pct}%"></div>
+          </div>
+          ${helper ? `<p class="text-[10px] text-cream-400">${helper}</p>` : ''}
+        </div>
+      `;
+    }
+
+    function topModuleHeaderHtml(title, subtitle) {
+      return `
+        <div class="flex items-center justify-between gap-2 pb-1">
+          <div class="flex items-center gap-2.5 min-w-0">
+            ${
+              uiState.activeScreen !== 'HOME'
+                ? `<button type="button" onclick="navigateTo('HOME')" aria-label="Back to Home" class="w-8 h-8 rounded-full glass-pill flex items-center justify-center text-cream-50 active:scale-95 transition shrink-0">
+                     <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                   </button>`
+                : `<div class="w-8 h-8 rounded-full bg-espresso-750 gold-border flex items-center justify-center text-gold-light shrink-0">
+                     <i data-lucide="sparkles" class="w-4 h-4"></i>
+                   </div>`
+            }
+            <div class="min-w-0">
+              <h1 class="text-[17px] font-bold text-cream-50 leading-tight truncate">${title}</h1>
+              <p class="text-[10.5px] text-cream-400 truncate">${subtitle}</p>
+            </div>
+          </div>
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full glass-pill text-[9px] font-bold tracking-wider text-cream-200 shrink-0">
+            <i data-lucide="lock" class="w-2.5 h-2.5 text-gold-light"></i>
+            <span>READ-ONLY</span>
+          </span>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // SCREEN RENDERERS (ALL 7 SCREENS)
+    // =========================================================================
+    function renderHomeScreen() {
+      const { account, beans, liveTargets, premium, salaryReports, withdrawals } = DEMO_DATA;
+      const latestSalary = salaryReports[0];
+      const latestWithdrawal = withdrawals[0];
+      const refInrEstimate = (beans.availableBeans * beans.approvedReferenceRateInr).toFixed(2);
+
+      const modules = [
+        {
+          id: 'BEANS_HISTORY',
+          title: 'Beans & Earnings History',
+          sub: `Separate gift Beans ledger · Ref rate ₹${beans.approvedReferenceRateInr.toFixed(2)}/Bean`,
+          icon: 'sparkles',
+          badge: `${beans.availableBeans} Beans`,
+        },
+        {
+          id: 'LIVE_TARGETS',
+          title: 'Live Activity & Monthly Targets',
+          sub: `${liveTargets.liveDaysCompleted}/${liveTargets.liveDaysTarget} days · ${liveTargets.eligibleHoursCompleted}/${liveTargets.eligibleHoursTarget} hrs`,
+          icon: 'video',
+          badge: null,
+        },
+        {
+          id: 'PREMIUM_ELIGIBILITY',
+          title: 'Premium Eligibility & Application',
+          sub: premium.canSubmitApplication
+            ? 'Eligible to submit preview application for Admin review'
+            : premium.statusNote,
+          icon: 'award',
+          badge: premium.canSubmitApplication ? 'APPLY' : null,
+        },
+        {
+          id: 'SALARY_REPORT',
+          title: 'Monthly Live Salary Report',
+          sub: 'Server-audited monthly salary statements (separate from Beans)',
+          icon: 'file-spreadsheet',
+          badge: latestSalary.status,
+        },
+        {
+          id: 'WITHDRAWAL_HISTORY',
+          title: 'Withdrawal History',
+          sub: 'Pending, Approved, Paid & Rejected payout audit log',
+          icon: 'wallet',
+          badge: latestWithdrawal.status,
+        },
+        {
+          id: 'SUBSCRIPTION_BENEFITS',
+          title: 'Subscription & Creator Benefits',
+          sub: `${account.subscriptionTier} tier · Separate from gift & salary accounting`,
+          icon: 'shield-check',
+          badge: null,
+        },
+      ];
+
+      return `
+        ${topModuleHeaderHtml('Creator Center', 'MEEi Creator Operations & Earnings')}
+
+        <!-- Demo Preview Disclaimer -->
+        <div class="p-2.5 rounded-2xl bg-espresso-750 gold-border flex items-start gap-2">
+          <i data-lucide="info" class="w-4 h-4 text-gold-light shrink-0 mt-0.5"></i>
+          <p class="text-[10.5px] leading-[14.5px] text-cream-200">
+            <strong class="text-cream-50">Demo Preview Data:</strong> Sample placeholders only. Beans, salary, withdrawal status, VIP/SVIP, and verification are controlled exclusively by MEEi backend.
+          </p>
+        </div>
+
+        <!-- 1. Creator Profile Summary + Subscription Validity -->
+        <section class="p-3.5 rounded-2xl bg-espresso-750 warm-border space-y-3">
+          <div class="flex items-center gap-3">
+            <img
+              src="${account.avatarUri}"
+              onerror="this.src='https://placehold.co/160x160/241E1A/FBF6EF?text=MJ'"
+              alt="${account.name}"
+              class="w-14 h-14 rounded-full object-cover border-[1.5px] border-gold-mid shrink-0"
+            />
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <h2 class="text-[16px] font-bold text-cream-50 truncate">${account.name}</h2>
+                ${
+                  account.verified
+                    ? `<i data-lucide="badge-check" class="w-4 h-4 text-verified shrink-0"></i>`
+                    : `<span class="px-1.5 py-0.5 rounded bg-espresso-900 warm-border text-[9px] font-bold text-cream-400">UNVERIFIED (DEMO)</span>`
+                }
+              </div>
+              <p class="text-[10.5px] text-cream-400 truncate">${account.handle} · ID #${account.publicUserId} · ${account.countryCode}</p>
+              <div class="flex items-center gap-1.5 flex-wrap mt-1.5">
+                ${goldenBadgeHtml(account.subscriptionTier, true)}
+                <span class="px-2 py-0.5 rounded-full bg-espresso-900 warm-border text-[9.5px] font-semibold text-cream-200">
+                  ${account.accountStatusLabel}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="h-[1px] bg-cream-50/10"></div>
+
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-[9.5px] font-semibold uppercase tracking-wider text-cream-400">Subscription Validity</p>
+              <p class="text-xs font-bold text-cream-50 truncate">${account.subscriptionValidUntilLabel}</p>
+            </div>
+            <button
+              type="button"
+              onclick="navigateTo('SUBSCRIPTION_BENEFITS')"
+              class="glass-pill px-3 py-1.5 rounded-full inline-flex items-center gap-1 text-[11px] font-semibold text-cream-50 active:scale-95 transition shrink-0"
+            >
+              <span>Benefits</span>
+              <i data-lucide="arrow-right" class="w-3 h-3"></i>
+            </button>
+          </div>
+        </section>
+
+        <!-- 2. Separate KPI Tiles: Beans vs Live Days vs Eligible Live Hours vs Monthly Salary -->
+        <section class="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onclick="navigateTo('BEANS_HISTORY')"
+            class="p-3 rounded-2xl bg-espresso-800 gold-border text-left flex flex-col justify-between min-h-[112px] active:opacity-85 transition"
+          >
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="w-6 h-6 rounded-full bg-espresso-950/70 flex items-center justify-center text-gold-light">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              </span>
+              <i data-lucide="arrow-right" class="w-3 h-3 text-cream-400"></i>
+            </div>
+            <p class="text-[10.5px] font-semibold text-cream-200">Beans Balance</p>
+            <p class="text-base font-extrabold text-gold-light mt-0.5">${beans.availableBeans} Beans</p>
+            <p class="text-[9.5px] leading-[13px] text-cream-400 mt-1">
+              Ref ₹${refInrEstimate} (@ ₹${beans.approvedReferenceRateInr.toFixed(2)}/Bean)
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onclick="navigateTo('LIVE_TARGETS')"
+            class="p-3 rounded-2xl bg-espresso-800 warm-border text-left flex flex-col justify-between min-h-[112px] active:opacity-85 transition"
+          >
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="w-6 h-6 rounded-full bg-espresso-950/70 flex items-center justify-center text-cream-50">
+                <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+              </span>
+              <i data-lucide="arrow-right" class="w-3 h-3 text-cream-400"></i>
+            </div>
+            <p class="text-[10.5px] font-semibold text-cream-200">Live Streaming Days</p>
+            <p class="text-base font-extrabold text-cream-50 mt-0.5">${liveTargets.liveDaysCompleted} / ${liveTargets.liveDaysTarget} Days</p>
+            <p class="text-[9.5px] leading-[13px] text-cream-400 mt-1">
+              Min ${liveTargets.minDailyMinutesRule}m/day required
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onclick="navigateTo('LIVE_TARGETS')"
+            class="p-3 rounded-2xl bg-espresso-800 warm-border text-left flex flex-col justify-between min-h-[112px] active:opacity-85 transition"
+          >
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="w-6 h-6 rounded-full bg-espresso-950/70 flex items-center justify-center text-cream-50">
+                <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+              </span>
+              <i data-lucide="arrow-right" class="w-3 h-3 text-cream-400"></i>
+            </div>
+            <p class="text-[10.5px] font-semibold text-cream-200">Eligible Live Hours</p>
+            <p class="text-base font-extrabold text-cream-50 mt-0.5">${liveTargets.eligibleHoursCompleted} hrs</p>
+            <p class="text-[9.5px] leading-[13px] text-cream-400 mt-1">
+              Target: ${liveTargets.eligibleHoursTarget} hrs cycle
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onclick="navigateTo('SALARY_REPORT')"
+            class="p-3 rounded-2xl bg-espresso-800 warm-border text-left flex flex-col justify-between min-h-[112px] active:opacity-85 transition"
+          >
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="w-6 h-6 rounded-full bg-espresso-950/70 flex items-center justify-center text-cream-50">
+                <i data-lucide="banknote" class="w-3.5 h-3.5"></i>
+              </span>
+              <i data-lucide="arrow-right" class="w-3 h-3 text-cream-400"></i>
+            </div>
+            <p class="text-[10.5px] font-semibold text-cream-200">Monthly Live Salary</p>
+            <p class="text-[14px] font-extrabold text-cream-50 mt-0.5">
+              ${latestSalary.authoritativeNetSalaryInr === null ? 'Pending Audit' : '₹' + latestSalary.authoritativeNetSalaryInr.toFixed(2)}
+            </p>
+            <p class="text-[9.5px] leading-[13px] text-cream-400 mt-1">
+              Separate from Beans & Subs
+            </p>
+          </button>
+        </section>
+
+        <!-- 3. Monthly Target & Activity Progress -->
+        <section class="p-3.5 rounded-2xl bg-espresso-800 warm-border space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-[9px] font-bold tracking-widest uppercase text-gold-light">MONTHLY TARGETS</p>
+              <h3 class="text-sm font-bold text-cream-50">${liveTargets.cycleLabel}</h3>
+            </div>
+            <button type="button" onclick="navigateTo('LIVE_TARGETS')" class="inline-flex items-center gap-1 text-[11px] text-cream-200">
+              <span>Details</span>
+              <i data-lucide="arrow-right" class="w-3 h-3"></i>
+            </button>
+          </div>
+          ${progressBarHtml('Valid Streaming Days', liveTargets.liveDaysCompleted, liveTargets.liveDaysTarget, 'days')}
+          ${progressBarHtml('Eligible Live Hours', liveTargets.eligibleHoursCompleted, liveTargets.eligibleHoursTarget, 'hrs')}
+          ${progressBarHtml('Monthly Gift Beans Milestone', liveTargets.monthlyBeansCompleted, liveTargets.monthlyBeansTarget, 'Beans', 'Synced only from backend gift records')}
+        </section>
+
+        <!-- 4. Premium Eligibility & Apply CTA -->
+        <section class="p-3.5 rounded-2xl bg-espresso-750 warm-border space-y-2.5">
+          <p class="text-[9px] font-bold tracking-widest uppercase text-gold-light">PREMIUM CREATOR PROGRAM</p>
+          <h3 class="text-sm font-bold text-cream-50">Premium Eligibility Status</h3>
+          <p class="text-[11px] leading-[16px] text-cream-200">${premium.statusNote}</p>
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-espresso-900 warm-border text-[10px] font-bold text-gold-light">
+              <i data-lucide="award" class="w-3 h-3"></i>
+              <span>${premium.status.replace(/_/g, ' ')}</span>
+            </span>
+            <button
+              type="button"
+              onclick="navigateTo('PREMIUM_ELIGIBILITY')"
+              class="gold-shine-grad px-3.5 py-1.5 rounded-full text-[11px] font-extrabold active:scale-95 transition"
+            >
+              ${premium.canSubmitApplication ? 'Review & Apply' : 'View Status'}
+            </button>
+          </div>
+        </section>
+
+        <!-- 5. Latest Salary & Withdrawal Snapshot -->
+        <section class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="navigateTo('SALARY_REPORT')" class="p-3 rounded-2xl bg-espresso-800 warm-border text-left space-y-1.5 active:opacity-85">
+            <p class="text-[9px] font-bold tracking-wider uppercase text-cream-400">MONTHLY SALARY</p>
+            <p class="text-xs font-bold text-cream-50 truncate">${latestSalary.monthLabel}</p>
+            <div>${statusPillHtml(latestSalary.status)}</div>
+          </button>
+          <button type="button" onclick="navigateTo('WITHDRAWAL_HISTORY')" class="p-3 rounded-2xl bg-espresso-800 warm-border text-left space-y-1.5 active:opacity-85">
+            <p class="text-[9px] font-bold tracking-wider uppercase text-cream-400">LATEST WITHDRAWAL</p>
+            <p class="text-xs font-bold text-cream-50 truncate">${latestWithdrawal.referenceCode}</p>
+            <div>${statusPillHtml(latestWithdrawal.status)}</div>
+          </button>
+        </section>
+
+        <!-- 6. All Creator Center Modules Directory -->
+        <section class="space-y-2">
+          <h3 class="text-sm font-bold text-cream-50">All Creator Center Modules</h3>
+          ${modules.map((m) => `
+            <button
+              type="button"
+              onclick="navigateTo('${m.id}')"
+              class="w-full p-3 rounded-2xl bg-espresso-800 hover:bg-espresso-750 warm-border flex items-center gap-3 text-left transition active:scale-[0.99]"
+            >
+              <span class="w-9 h-9 rounded-full bg-espresso-750 warm-border flex items-center justify-center text-gold-light shrink-0">
+                <i data-lucide="${m.icon}" class="w-4 h-4"></i>
+              </span>
+              <div class="min-w-0 flex-1">
+                <p class="text-xs font-bold text-cream-50">${m.title}</p>
+                <p class="text-[10.5px] text-cream-400 line-clamp-1 mt-0.5">${m.sub}</p>
+              </div>
+              ${
+                m.badge
+                  ? `<span class="px-2 py-0.5 rounded-full bg-espresso-950/80 gold-border text-[9.5px] font-bold text-gold-light shrink-0">${m.badge}</span>`
+                  : ''
+              }
+              <i data-lucide="chevron-right" class="w-4 h-4 text-cream-400 shrink-0"></i>
+            </button>
+          `).join('')}
+        </section>
+      `;
+    }
+
+    function renderBeansScreen() {
+      const { beans } = DEMO_DATA;
+      const filtered = uiState.beansFilter === 'ALL'
+        ? beans.ledger
+        : beans.ledger.filter((item) => item.status === uiState.beansFilter);
+      const refWalletInr = (beans.availableBeans * beans.approvedReferenceRateInr).toFixed(2);
+
+      return `
+        ${topModuleHeaderHtml('Beans & Earnings History', 'Gift Beans Ledger (Separate from Salary)')}
+
+        <section class="p-3.5 rounded-2xl bg-espresso-750 warm-border space-y-3">
+          <div>
+            <p class="text-[9px] font-bold tracking-widest uppercase text-gold-light">BEANS WALLET SUMMARY (DEMO)</p>
+            <h2 class="text-xl font-extrabold text-cream-50 mt-0.5">${beans.availableBeans} Beans</h2>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div class="p-2.5 rounded-xl bg-espresso-900 warm-border">
+              <p class="text-[9.5px] text-cream-400">Pending Settlement</p>
+              <p class="text-xs font-bold text-cream-50 mt-0.5">${beans.pendingSettlementBeans} Beans</p>
+            </div>
+            <div class="p-2.5 rounded-xl bg-espresso-900 warm-border">
+              <p class="text-[9.5px] text-cream-400">Lifetime Earned</p>
+              <p class="text-xs font-bold text-cream-50 mt-0.5">${beans.lifetimeEarnedBeans} Beans</p>
+            </div>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-espresso-950/70 gold-border space-y-1">
+            <div class="flex items-center gap-1.5 text-gold-light">
+              <i data-lucide="tag" class="w-3.5 h-3.5"></i>
+              <span class="text-[11px] font-bold">Approved Reference Rate: ₹${beans.approvedReferenceRateInr.toFixed(2)} / Bean</span>
+            </div>
+            <p class="text-[10px] leading-[14px] text-cream-200">
+              Reference Value: ₹${refWalletInr} · ${beans.referenceRateDisclaimer}
+            </p>
+          </div>
+        </section>
+
+        <!-- Status Filter Pills -->
+        <div class="flex items-center gap-1.5 flex-wrap">
+          ${['ALL', 'PENDING', 'APPROVED', 'PAID', 'REJECTED'].map((st) => {
+            const active = uiState.beansFilter === st;
+            return `
+              <button
+                type="button"
+                onclick="setBeansFilter('${st}')"
+                class="px-2.5 py-1 rounded-full text-[10px] font-bold border transition ${
+                  active
+                    ? 'bg-espresso-750 border-gold-mid text-gold-light'
+                    : 'bg-espresso-800 border-cream-50/10 text-cream-400'
+                }"
+              >${st}</button>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- Ledger Rows -->
+        <div class="space-y-2.5">
+          ${filtered.map((item) => {
+            const itemRefInr = (item.beansAmount * item.referenceRateInr).toFixed(2);
+            return `
+              <div class="p-3 rounded-2xl bg-espresso-800 warm-border space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <p class="text-xs font-bold text-cream-50">${item.title}</p>
+                    <p class="text-[10px] text-cream-400 mt-0.5">${item.sourceLabel} · ${item.recordedAtLabel}</p>
+                  </div>
+                  ${statusPillHtml(item.status)}
+                </div>
+                <div class="pt-1.5 border-t border-cream-50/10 flex items-center justify-between text-[11px]">
+                  <span class="font-extrabold text-gold-light">+${item.beansAmount} Beans</span>
+                  <span class="text-cream-200">Ref: ₹${itemRefInr} (@ ₹${item.referenceRateInr.toFixed(2)})</span>
+                </div>
+                ${item.note ? `<p class="text-[10px] text-cream-400">${item.note}</p>` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderLiveTargetsScreen() {
+      const { liveTargets } = DEMO_DATA;
+      return `
+        ${topModuleHeaderHtml('Live Activity & Targets', liveTargets.cycleLabel)}
+
+        <section class="p-3.5 rounded-2xl bg-espresso-750 warm-border space-y-3">
+          <div>
+            <p class="text-[9px] font-bold tracking-widest uppercase text-gold-light">MONTHLY PROGRESS (DEMO)</p>
+            <h2 class="text-sm font-bold text-cream-50">Broadcast Qualification Rules</h2>
+          </div>
+          ${progressBarHtml('Valid Streaming Days', liveTargets.liveDaysCompleted, liveTargets.liveDaysTarget, 'days', `Only days with ≥ ${liveTargets.minDailyMinutesRule} valid broadcast minutes qualify`)}
+          ${progressBarHtml('Eligible Live Hours', liveTargets.eligibleHoursCompleted, liveTargets.eligibleHoursTarget, 'hrs')}
+          ${progressBarHtml('Monthly Gift Beans Milestone', liveTargets.monthlyBeansCompleted, liveTargets.monthlyBeansTarget, 'Beans')}
+        </section>
+
+        <section class="space-y-2.5">
+          <h3 class="text-sm font-bold text-cream-50">Recent Broadcast Sessions</h3>
+          ${liveTargets.recentSessions.map((s) => {
+            const hrs = (s.durationMinutes / 60).toFixed(2);
+            const badgeStyle = s.validForSalary
+              ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300'
+              : 'bg-rose-500/15 border-rose-400/40 text-rose-300';
+            return `
+              <div class="p-3 rounded-2xl bg-espresso-800 warm-border space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <p class="text-xs font-bold text-cream-50">${s.dateLabel}</p>
+                    <p class="text-[10px] text-cream-400">${s.roomTypeLabel}</p>
+                  </div>
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[9.5px] font-extrabold ${badgeStyle}">
+                    <i data-lucide="${s.validForSalary ? 'check-circle-2' : 'alert-circle'}" class="w-2.5 h-2.5"></i>
+                    <span>${s.validForSalary ? 'ELIGIBLE (≥ 60M)' : 'BELOW MIN (< 60M)'}</span>
+                  </span>
+                </div>
+                <div class="pt-1.5 border-t border-cream-50/10 flex items-center justify-between text-[11px]">
+                  <span class="text-cream-200">Duration: ${s.durationMinutes} mins (${hrs} hrs)</span>
+                  <span class="font-bold text-gold-light">Gifts: ${s.beansReceived} Beans</span>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </section>
+      `;
+    }
+
+    function renderPremiumScreen() {
+      const { account, premium } = DEMO_DATA;
+      return `
+        ${topModuleHeaderHtml('Premium Eligibility', 'Creator Verification & Agency Review')}
+
+        <section class="p-3.5 rounded-2xl bg-espresso-750 warm-border space-y-2">
+          <p class="text-[9px] font-bold tracking-widest uppercase text-gold-light">ELIGIBILITY STATUS (DEMO)</p>
+          <h2 class="text-sm font-bold text-cream-50">${premium.status.replace(/_/g, ' ')}</h2>
+          <p class="text-[11px] leading-[16px] text-cream-200">${premium.statusNote}</p>
+          <p class="text-[10px] text-cream-400">Last Synced: ${premium.lastUpdatedLabel}</p>
+        </section>
+
+        <section class="p-3.5 rounded-2xl bg-espresso-800 warm-border space-y-2.5">
+          <p class="text-[9px] font-bold tracking-widest uppercase text-gold-light">QUALIFICATION CHECKLIST</p>
+          <h3 class="text-sm font-bold text-cream-50">Server-Verified Criteria</h3>
+          <div class="space-y-2.5 pt-1">
+            ${premium.criteria.map((c) => `
+              <div class="flex items-start gap-2.5 pb-2 border-b border-cream-50/10 last:border-b-0 last:pb-0">
+                <i data-lucide="${c.met ? 'check-circle-2' : 'x-circle'}" class="w-4 h-4 ${c.met ? 'text-emerald-400' : 'text-rose-400'} shrink-0 mt-0.5"></i>
+                <div class="min-w-0 flex-1">
+                  <p class="text-xs font-bold text-cream-50">${c.label}</p>
+                  <p class="text-[10px] text-cream-400 mt-0.5">Current: ${c.currentValueLabel} · Required: ${c.requiredValueLabel}</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <section class="p-3.5 rounded-2xl bg-espresso-750 warm-border space-y-2.5">
+          <p class="text-[9px] font-bold tracking-widest uppercase text-gold-light">PREMIUM APPLICATION (PREVIEW)</p>
+          <h3 class="text-sm font-bold text-cream-50">Submit Request for Admin Review</h3>
+
+          <div>
+            <label class="block text-[10.5px] font-bold text-cream-200 mb-1">Primary Live Category</label>
+            <input
+              type="text"
+              id="premiumCategoryInput"
+              value="${escapeAttr(uiState.premiumCategory)}"
+              ${uiState.submittedTicket ? 'disabled' : ''}
+              oninput="uiState.premiumCategory = this.value"
+              class="w-full px-3 py-2 rounded-xl bg-espresso-900 warm-border text-xs text-cream-50 focus:outline-none focus:border-gold-mid"
+            />
+          </div>
+
+          <div>
+            <label class="block text-[10.5px] font-bold text-cream-200 mb-1">Optional Note for Creator Operations</label>
+            <textarea
+              rows="2"
+              id="premiumNoteInput"
+              ${uiState.submittedTicket ? 'disabled' : ''}
+              oninput="uiState.premiumNote = this.value"
+              placeholder="Share schedule or content highlights..."
+              class="w-full px-3 py-2 rounded-xl bg-espresso-900 warm-border text-xs text-cream-50 focus:outline-none focus:border-gold-mid"
+            >${escapeHtml(uiState.premiumNote)}</textarea>
+          </div>
+
+          ${
+            uiState.submittedTicket
+              ? `<div class="p-2.5 rounded-xl bg-espresso-900 gold-border flex items-center gap-2 text-[11px] font-bold text-gold-light">
+                   <i data-lucide="clock" class="w-4 h-4 shrink-0"></i>
+                   <span>Queued (${uiState.submittedTicket}) · Status: PENDING ADMIN APPROVAL</span>
+                 </div>`
+              : `<button
+                   type="button"
+                   onclick="submitPreviewPremiumApplication('${account.publicUserId}')"
+                   class="w-full gold-shine-grad py-2.5 rounded-full text-xs font-extrabold active:scale-95 transition"
+                 >
+                   Apply for Premium Creator
+                 </button>`
+          }
+        </section>
+      `;
+    }
+
+    function renderSalaryScreen() {
+      const { salaryReports } = DEMO_DATA;
+      return `
+        ${topModuleHeaderHtml('Monthly Live Salary Report', 'Authoritative Backend Salary Statements')}
+
+        <div class="p-2.5 rounded-2xl bg-espresso-750 gold-border flex items-start gap-2">
+          <i data-lucide="shield-check" class="w-4 h-4 text-gold-light shrink-0 mt-0.5"></i>
+          <p class="text-[10.5px] leading-[14.5px] text-cream-200">
+            Salary is computed & approved by MEEi backend only. Reference rate: ₹0.50/Bean. Subscription income and gift Beans accounting are strictly separate.
+          </p>
+        </div>
+
+        <div class="space-y-2.5">
+          ${salaryReports.map((rep) => {
+            const salaryDisplay = rep.authoritativeNetSalaryInr === null
+              ? 'Pending Backend Calculation'
+              : `₹${rep.authoritativeNetSalaryInr.toFixed(2)}`;
+            return `
+              <div class="p-3.5 rounded-2xl ${rep.status === 'PENDING' ? 'bg-espresso-750' : 'bg-espresso-800'} warm-border space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <p class="text-[9px] font-bold tracking-widest uppercase text-gold-light">MONTHLY STATEMENT</p>
+                    <h3 class="text-sm font-bold text-cream-50">${rep.monthLabel}</h3>
+                  </div>
+                  ${statusPillHtml(rep.status)}
+                </div>
+
+                <div class="grid grid-cols-3 gap-1.5">
+                  <div class="p-2 rounded-xl bg-espresso-900 warm-border">
+                    <p class="text-[9px] text-cream-400">Eligible Days</p>
+                    <p class="text-xs font-bold text-cream-50 mt-0.5">${rep.eligibleDays} days</p>
+                  </div>
+                  <div class="p-2 rounded-xl bg-espresso-900 warm-border">
+                    <p class="text-[9px] text-cream-400">Eligible Hours</p>
+                    <p class="text-xs font-bold text-cream-50 mt-0.5">${rep.eligibleHours} hrs</p>
+                  </div>
+                  <div class="p-2 rounded-xl bg-espresso-900 warm-border">
+                    <p class="text-[9px] text-cream-400">Qualified Beans</p>
+                    <p class="text-xs font-bold text-cream-50 mt-0.5">${rep.qualifiedBeans}</p>
+                  </div>
+                </div>
+
+                <div class="pt-2 border-t border-cream-50/10">
+                  <p class="text-[9.5px] text-cream-400">Authoritative Net Salary (Ref ₹${rep.referenceRateInr.toFixed(2)}/Bean)</p>
+                  <p class="text-sm font-extrabold text-gold-light mt-0.5">${salaryDisplay}</p>
+                  <p class="text-[10px] text-cream-200 mt-1">${rep.reviewedByNote}${rep.settledDateLabel ? ' · Settled: ' + rep.settledDateLabel : ''}</p>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderWithdrawalsScreen() {
+      const { withdrawals } = DEMO_DATA;
+      const filtered = uiState.withdrawalFilter === 'ALL'
+        ? withdrawals
+        : withdrawals.filter((w) => w.status === uiState.withdrawalFilter);
+
+      return `
+        ${topModuleHeaderHtml('Withdrawal History', 'Read-Only Payout Audit Log')}
+
+        <div class="flex items-center gap-1.5 flex-wrap">
+          ${['ALL', 'PENDING', 'APPROVED', 'PAID', 'REJECTED'].map((st) => {
+            const active = uiState.withdrawalFilter === st;
+            return `
+              <button
+                type="button"
+                onclick="setWithdrawalFilter('${st}')"
+                class="px-2.5 py-1 rounded-full text-[10px] font-bold border transition ${
+                  active
+                    ? 'bg-espresso-750 border-gold-mid text-gold-light'
+                    : 'bg-espresso-800 border-cream-50/10 text-cream-400'
+                }"
+              >${st}</button>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="space-y-2.5">
+          ${filtered.map((wd) => `
+            <div class="p-3.5 rounded-2xl bg-espresso-800 warm-border space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <p class="text-[9px] font-bold tracking-widest uppercase text-cream-400">${wd.requestedAtLabel}</p>
+                  <h3 class="text-sm font-bold text-cream-50">${wd.referenceCode}</h3>
+                </div>
+                ${statusPillHtml(wd.status)}
+              </div>
+              <div class="space-y-1 text-[11px] pt-1 border-t border-cream-50/10">
+                <div class="flex justify-between">
+                  <span class="text-cream-400">Beans Debited</span>
+                  <span class="font-semibold text-cream-50">${wd.beansDebited} Beans</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-cream-400">Reference INR Value</span>
+                  <span class="font-extrabold text-gold-light">₹${wd.referenceInrValue.toFixed(2)}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-cream-400">Destination</span>
+                  <span class="font-semibold text-cream-50">${wd.payoutMethodLabel} (${wd.maskedDestination})</span>
+                </div>
+              </div>
+              <p class="text-[10px] text-cream-200 pt-1 border-t border-cream-50/10">${wd.remarks}</p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderSubscriptionBenefitsScreen() {
+      const { account, subscriptionBenefits } = DEMO_DATA;
+      return `
+        ${topModuleHeaderHtml('Subscription & Benefits', 'Account Tier & Creator Perks')}
+
+        <section class="p-3.5 rounded-2xl bg-espresso-750 warm-border space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="text-[9px] font-bold tracking-widest uppercase text-gold-light">MEMBERSHIP STATUS (DEMO)</p>
+              <h2 class="text-sm font-bold text-cream-50">${account.name}</h2>
+            </div>
+            ${goldenBadgeHtml(subscriptionBenefits.currentTier)}
+          </div>
+          <p class="text-xs font-bold text-cream-50">${subscriptionBenefits.validityLabel}</p>
+          <div class="p-2.5 rounded-xl bg-espresso-900 gold-border flex items-start gap-2">
+            <i data-lucide="layers" class="w-4 h-4 text-gold-light shrink-0 mt-0.5"></i>
+            <p class="text-[10.5px] leading-[14.5px] text-cream-200">
+              ${subscriptionBenefits.accountingSeparationNotice}
+            </p>
+          </div>
+        </section>
+
+        <section class="space-y-2">
+          <h3 class="text-sm font-bold text-cream-50">Creator Benefits & Controls</h3>
+          ${subscriptionBenefits.benefits.map((b) => `
+            <div class="p-3 rounded-2xl bg-espresso-800 warm-border space-y-1.5">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-full bg-espresso-750 warm-border flex items-center justify-center ${b.unlocked ? 'text-gold-light' : 'text-cream-400'} shrink-0">
+                  <i data-lucide="${b.icon}" class="w-4 h-4"></i>
+                </span>
+                <div class="min-w-0 flex-1">
+                  <p class="text-xs font-bold text-cream-50">${b.title}</p>
+                  <p class="text-[10px] text-cream-400">${b.requirement}</p>
+                </div>
+                <span class="px-2 py-0.5 rounded-full border text-[9px] font-extrabold ${
+                  b.unlocked
+                    ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300'
+                    : 'bg-espresso-900 border-cream-50/10 text-cream-400'
+                }">${b.unlocked ? 'ACTIVE' : 'LOCKED'}</span>
+              </div>
+              <p class="text-[11px] leading-[15.5px] text-cream-200">${b.description}</p>
+            </div>
+          `).join('')}
+        </section>
+      `;
+    }
+
+    // =========================================================================
+    // NAVIGATION, INTERACTIONS & TOAST
+    // =========================================================================
+    function renderScreenTabs() {
+      const el = document.getElementById('screenTabsContainer');
+      el.innerHTML = SCREENS.map((s) => {
+        const active = uiState.activeScreen === s.id;
+        return `
+          <button
+            type="button"
+            onclick="navigateTo('${s.id}')"
+            class="px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap border transition ${
+              active
+                ? 'gold-shine-grad'
+                : 'bg-espresso-800 border-cream-50/10 text-cream-200 hover:bg-espresso-750'
+            }"
+          >${s.label}</button>
+        `;
+      }).join('');
+
+      ['HOME', 'BEANS_HISTORY', 'LIVE_TARGETS', 'SALARY_REPORT', 'SUBSCRIPTION_BENEFITS'].forEach((navId) => {
+        const btn = document.getElementById(`bottomNav_${navId}`);
+        if (!btn) return;
+        const isCurrent = uiState.activeScreen === navId;
+        btn.className = isCurrent
+          ? 'flex-1 py-1.5 rounded-xl bg-espresso-750 gold-border text-gold-light flex flex-col items-center justify-center gap-0.5 text-[9.5px] font-extrabold transition'
+          : 'flex-1 py-1.5 rounded-xl text-cream-400 hover:text-cream-200 flex flex-col items-center justify-center gap-0.5 text-[9.5px] font-bold transition';
+      });
+    }
+
+    function setAdminReferralStatus(creatorId, nextStatus) {
+      uiState.adminReferralOverrides[creatorId] = nextStatus;
+      uiState.adminReferralAuditStamps[creatorId] = new Date().toISOString();
+      renderActiveScreen();
+      showToast(`Admin status updated to ${nextStatus}`, 'shield-check');
+    }
+
+    function setAdminReferralFilter(nextFilter) {
+      uiState.adminReferralFilter = nextFilter;
+      renderActiveScreen();
+    }
+
+    function renderReferralCenterScreen() {
+      const { summary, directCreators } = DEMO_DATA.referral;
+      const enriched = directCreators.map((c) => ({
+        ...c,
+        effectiveStatus: uiState.adminReferralOverrides[c.creatorId] || c.payoutStatus,
+      }));
+
+      const totalBeans = enriched.reduce((acc, c) => acc + c.serverComputedCommissionBeans, 0);
+      const pendingBeans = enriched
+        .filter((c) => c.effectiveStatus === 'PENDING_CLEARANCE')
+        .reduce((acc, c) => acc + c.serverComputedCommissionBeans, 0);
+      const payableBeans = enriched
+        .filter((c) => c.effectiveStatus === 'PAYABLE_READY')
+        .reduce((acc, c) => acc + c.serverComputedCommissionBeans, 0);
+      const paidBeans = enriched
+        .filter((c) => c.effectiveStatus === 'PAID')
+        .reduce((acc, c) => acc + c.serverComputedCommissionBeans, 0);
+
+      return `
+        ${topModuleHeaderHtml('Referral Center (Creator + Admin)', 'Direct Invites Only · Server Locked')}
+
+        <!-- 1. CREATOR VIEW -->
+        <section class="p-3.5 rounded-2xl bg-espresso-750 gold-border space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-[9px] font-bold tracking-widest uppercase text-gold-light">CREATOR VIEW · DIRECT INVITE COMMISSION</p>
+              <h2 class="text-sm font-bold text-cream-50">Personally Invited Creators (${enriched.length})</h2>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-espresso-900 gold-border text-[9px] font-extrabold text-gold-light">CREATOR</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5">
+            <div class="p-2.5 rounded-xl bg-espresso-900 border border-gold-mid/35">
+              <p class="text-[9px] text-cream-400">Total Comm.</p>
+              <p class="text-xs font-extrabold text-gold-light mt-0.5">${totalBeans.toLocaleString()} B</p>
+              <p class="text-[10px] text-cream-200">₹${(totalBeans * 0.5).toFixed(2)}</p>
+            </div>
+            <div class="p-2.5 rounded-xl bg-espresso-900 border border-amber-400/35">
+              <p class="text-[9px] text-cream-400">Pending</p>
+              <p class="text-xs font-extrabold text-cream-50 mt-0.5">${pendingBeans.toLocaleString()} B</p>
+              <p class="text-[10px] text-cream-200">₹${(pendingBeans * 0.5).toFixed(2)}</p>
+            </div>
+            <div class="p-2.5 rounded-xl bg-espresso-900 border border-emerald-400/35">
+              <p class="text-[9px] text-cream-400">Payable</p>
+              <p class="text-xs font-extrabold text-emerald-300 mt-0.5">${payableBeans.toLocaleString()} B</p>
+              <p class="text-[10px] text-cream-200">₹${(payableBeans * 0.5).toFixed(2)}</p>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <h3 class="text-xs font-bold text-cream-50">Direct Referred Creators Progress</h3>
+            ${enriched.map((c) => {
+              const pct = Math.min(100, Math.max(0, c.commissionProgressPct));
+              const stBadge = c.effectiveStatus === 'PAID'
+                ? '<span class="px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/40 text-[9px] font-extrabold text-sky-300">PAID</span>'
+                : c.effectiveStatus === 'PAYABLE_READY'
+                  ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-[9px] font-extrabold text-emerald-300">PAYABLE</span>'
+                  : '<span class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-[9px] font-extrabold text-gold-light">PENDING</span>';
+              return `
+                <div class="p-3 rounded-2xl bg-espresso-800 warm-border space-y-2">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <p class="text-xs font-bold text-cream-50">${c.displayName}</p>
+                      <p class="text-[10px] text-cream-400">${c.handle} · Joined ${c.joinedDateIso}</p>
+                    </div>
+                    <div class="text-right">
+                      <p class="text-xs font-extrabold text-gold-light">+${c.serverComputedCommissionBeans.toLocaleString()} Beans</p>
+                      <div class="mt-0.5">${stBadge}</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between text-[10.5px] pt-1 border-t border-cream-50/10">
+                    <span class="text-cream-200">Earnings: ${c.referredCreatorBeansEarned.toLocaleString()} / ${c.milestoneTargetBeans.toLocaleString()} B</span>
+                    <span class="font-bold text-gold-light">${pct}%</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-espresso-900 overflow-hidden">
+                    <div class="h-full rounded-full gold-bar-fill" style="width: ${pct}%"></div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+
+        <!-- 2. ADMIN VIEW -->
+        <section class="p-3.5 rounded-2xl bg-espresso-800 border border-sky-400/35 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-[9px] font-bold tracking-widest uppercase text-sky-300">ADMIN VIEW · COMMISSION GOVERNANCE & PAYOUT AUDIT</p>
+              <h2 class="text-sm font-bold text-cream-50">Direct Referral Settlement Controls</h2>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/40 text-[9px] font-extrabold text-sky-300">ADMIN</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div class="p-2.5 rounded-xl bg-espresso-900 warm-border">
+              <p class="text-[9px] text-cream-400">Payable Ready</p>
+              <p class="text-xs font-extrabold text-emerald-300 mt-0.5">${payableBeans.toLocaleString()} B (₹${(payableBeans * 0.5).toFixed(2)})</p>
+            </div>
+            <div class="p-2.5 rounded-xl bg-espresso-900 warm-border">
+              <p class="text-[9px] text-cream-400">Paid Settled</p>
+              <p class="text-xs font-extrabold text-sky-300 mt-0.5">${paidBeans.toLocaleString()} B (₹${(paidBeans * 0.5).toFixed(2)})</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 flex-wrap">
+            ${['ALL', 'PENDING_CLEARANCE', 'PAYABLE_READY', 'PAID'].map((flt) => {
+              const isAct = uiState.adminReferralFilter === flt;
+              return `
+                <button
+                  type="button"
+                  onclick="setAdminReferralFilter('${flt}')"
+                  class="px-2 py-0.5 rounded-full text-[9px] font-bold border ${
+                    isAct
+                      ? 'bg-espresso-750 border-gold-mid text-gold-light'
+                      : 'bg-espresso-900 border-cream-50/10 text-cream-400'
+                  }"
+                >${flt}</button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="space-y-2">
+            ${enriched
+              .filter((c) => uiState.adminReferralFilter === 'ALL' || c.effectiveStatus === uiState.adminReferralFilter)
+              .map((c) => {
+                const stamp = uiState.adminReferralAuditStamps[c.creatorId];
+                return `
+                  <div class="p-3 rounded-xl bg-espresso-900 warm-border space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <div>
+                        <p class="text-xs font-bold text-cream-50">${c.displayName} (${c.creatorId})</p>
+                        <p class="text-[10px] text-cream-400">Server Locked: ${c.serverComputedCommissionBeans.toLocaleString()} Beans · ₹${c.serverComputedCommissionInr.toFixed(2)}</p>
+                        ${stamp ? `<p class="text-[9px] text-sky-300 mt-0.5">Audited: ${stamp}</p>` : ''}
+                      </div>
+                      <span class="text-[10px] font-extrabold text-gold-light">${c.effectiveStatus}</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 pt-1 border-t border-cream-50/10">
+                      <button
+                        type="button"
+                        onclick="setAdminReferralStatus('${c.creatorId}', 'PAYABLE_READY')"
+                        class="px-2.5 py-1 rounded-lg bg-espresso-800 hover:bg-espresso-750 border border-emerald-400/40 text-[10px] font-bold text-emerald-300"
+                      >Mark Payable</button>
+                      <button
+                        type="button"
+                        onclick="setAdminReferralStatus('${c.creatorId}', 'PAID')"
+                        class="px-2.5 py-1 rounded-lg bg-espresso-800 hover:bg-espresso-750 border border-sky-400/40 text-[10px] font-bold text-sky-300"
+                      >Mark Paid</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+          </div>
+
+          <p class="text-[9.5px] text-cream-400">
+            Last server sync: ${summary.lastServerSyncIso} · Indirect network excluded
+          </p>
+        </section>
+      `;
+    }
+
+    function renderActiveScreen() {
+      renderScreenTabs();
+      const container = document.getElementById('screenScrollContainer');
+      container.classList.remove('screen-enter');
+      void container.offsetWidth;
+      container.classList.add('screen-enter');
+
+      switch (uiState.activeScreen) {
+        case 'BEANS_HISTORY':
+          container.innerHTML = renderBeansScreen();
+          break;
+        case 'LIVE_TARGETS':
+          container.innerHTML = renderLiveTargetsScreen();
+          break;
+        case 'PREMIUM_ELIGIBILITY':
+          container.innerHTML = renderPremiumScreen();
+          break;
+        case 'SALARY_REPORT':
+          container.innerHTML = renderSalaryScreen();
+          break;
+        case 'WITHDRAWAL_HISTORY':
+          container.innerHTML = renderWithdrawalsScreen();
+          break;
+        case 'SUBSCRIPTION_BENEFITS':
+          container.innerHTML = renderSubscriptionBenefitsScreen();
+          break;
+        case 'REFERRAL_COMMISSION':
+          container.innerHTML = renderReferralCenterScreen();
+          break;
+        case 'HOME':
+        default:
+          container.innerHTML = renderHomeScreen();
+          break;
+      }
+
+      container.scrollTop = 0;
+      refreshIcons();
+    }
+
+    function navigateTo(screenId) {
+      uiState.activeScreen = screenId;
+      renderActiveScreen();
+    }
+
+    function setBeansFilter(filter) {
+      uiState.beansFilter = filter;
+      renderActiveScreen();
+    }
+
+    function setWithdrawalFilter(filter) {
+      uiState.withdrawalFilter = filter;
+      renderActiveScreen();
+    }
+
+    function submitPreviewPremiumApplication(publicUserId) {
+      uiState.submittedTicket = `PREM-REQ-${publicUserId}`;
+      renderActiveScreen();
+      showToast('Preview request queued for Admin review (read-only)', 'check-circle-2');
+    }
+
+    function escapeAttr(val) {
+      return String(val || '').replace(/"/g, '&quot;');
+    }
+
+    function escapeHtml(val) {
+      return String(val || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    let toastTimer = null;
+    function showToast(message, icon = 'shield-check') {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastText').textContent = message;
+      document.getElementById('toastIcon').setAttribute('data-lucide', icon);
+      refreshIcons();
+
+      banner.classList.remove('opacity-0', '-translate-y-3');
+      banner.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('opacity-0', '-translate-y-3');
+        banner.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    window.addEventListener('DOMContentLoaded', renderActiveScreen);
+  </script>
+</body>
+</html>

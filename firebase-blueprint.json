@@ -1,0 +1,1836 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated MEEi user profile isolated by owner UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name from Google sign-in",
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified Gmail address",
+          "maxLength": 180
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Avatar image URL",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "CreatorStorefront": {
+      "title": "CreatorStorefront",
+      "description": "Saved creator bio and storefront preferences for an authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "creatorName": {
+          "type": "string",
+          "description": "Public creator display name",
+          "maxLength": 80
+        },
+        "tagline": {
+          "type": "string",
+          "description": "Creator role tagline",
+          "maxLength": 140
+        },
+        "themeKey": {
+          "type": "string",
+          "description": "Selected theme preset key",
+          "maxLength": 32
+        },
+        "subscriptionEnabled": {
+          "type": "boolean",
+          "description": "Whether Golden Shine VIP subscription button is shown"
+        },
+        "subscriptionLabel": {
+          "type": "string",
+          "description": "Label on Golden Shine subscription button",
+          "maxLength": 40
+        },
+        "subscriptionMonthlyPrice": {
+          "type": "number",
+          "description": "Monthly VIP subscription price in USD"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last saved server timestamp"
+        }
+      },
+      "required": [
+        "ownerId",
+        "creatorName",
+        "tagline",
+        "themeKey",
+        "subscriptionEnabled",
+        "subscriptionLabel",
+        "subscriptionMonthlyPrice",
+        "updatedAt"
+      ]
+    },
+    "VipSubscription": {
+      "title": "VipSubscription",
+      "description": "Paid Golden Shine creator membership subscription.",
+      "type": "object",
+      "properties": {
+        "subscriberUid": {
+          "type": "string",
+          "description": "UID of subscribing user",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "creatorName": {
+          "type": "string",
+          "description": "Target creator display name",
+          "maxLength": 80
+        },
+        "tier": {
+          "type": "string",
+          "enum": ["monthly", "annual"],
+          "description": "Billing cadence",
+          "maxLength": 20
+        },
+        "priceUsd": {
+          "type": "number",
+          "description": "Subscription amount in USD"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "canceled"],
+          "description": "Current membership status",
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Subscription start timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last status change timestamp"
+        }
+      },
+      "required": [
+        "subscriberUid",
+        "creatorName",
+        "tier",
+        "priceUsd",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PremiumApplication": {
+      "title": "PremiumApplication",
+      "description": "Creator Center application request for Premium Creator review.",
+      "type": "object",
+      "properties": {
+        "applicantUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the creator",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "creatorName": {
+          "type": "string",
+          "description": "Creator display name",
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "description": "Primary live broadcast category",
+          "maxLength": 80
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional note for creator operations review",
+          "maxLength": 400
+        },
+        "status": {
+          "type": "string",
+          "enum": ["PENDING_ADMIN_APPROVAL"],
+          "description": "Initial server-reviewed status",
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Submission timestamp"
+        }
+      },
+      "required": [
+        "applicantUid",
+        "creatorName",
+        "category",
+        "status",
+        "createdAt"
+      ]
+    },
+    "GameMatch": {
+      "title": "GameMatch",
+      "description": "Real-time multiplayer Ludo or Chess match room synced across devices.",
+      "type": "object",
+      "properties": {
+        "matchId": {
+          "type": "string",
+          "description": "Unique match document identifier",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "gameType": {
+          "type": "string",
+          "enum": ["ludo", "chess"],
+          "description": "Selected board game type",
+          "maxLength": 16
+        },
+        "status": {
+          "type": "string",
+          "enum": ["waiting", "playing", "finished"],
+          "description": "Match lifecycle status",
+          "maxLength": 20
+        },
+        "hostUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of room creator",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "maxPlayers": {
+          "type": "number",
+          "description": "Required player count (2 for Chess, 4 for Ludo)"
+        },
+        "participantUids": {
+          "type": "array",
+          "description": "UIDs of joined real players (max 4)"
+        },
+        "playerNames": {
+          "type": "array",
+          "description": "Display names for seats 0..maxPlayers-1"
+        },
+        "playerIsBot": {
+          "type": "array",
+          "description": "Boolean flags indicating bot-controlled seats"
+        },
+        "turnIdx": {
+          "type": "number",
+          "description": "Active Ludo player index 0..3"
+        },
+        "diceValue": {
+          "type": "number",
+          "description": "Current Ludo dice value (0 if unrolled, 1..6 rolled)"
+        },
+        "diceRolled": {
+          "type": "boolean",
+          "description": "Whether Ludo dice has been rolled for current turn"
+        },
+        "ludoTokens": {
+          "type": "array",
+          "description": "Flattened 16-element array of token positions (-1..56)"
+        },
+        "instruction": {
+          "type": "string",
+          "description": "Turn instruction banner text",
+          "maxLength": 200
+        },
+        "winnerName": {
+          "type": "string",
+          "description": "Winning player display name",
+          "maxLength": 80
+        },
+        "board": {
+          "type": "array",
+          "description": "Flattened 64-square Chess board codes"
+        },
+        "turn": {
+          "type": "string",
+          "enum": ["w", "b"],
+          "description": "Active Chess turn color",
+          "maxLength": 4
+        },
+        "castling": {
+          "type": "object",
+          "description": "Castling availability flags"
+        },
+        "enPassantRow": {
+          "type": "number",
+          "description": "En passant target row (-1 if none)"
+        },
+        "enPassantCol": {
+          "type": "number",
+          "description": "En passant target col (-1 if none)"
+        },
+        "halfMoveClock": {
+          "type": "number",
+          "description": "Chess 50-move draw counter"
+        },
+        "history": {
+          "type": "array",
+          "description": "Algebraic move list (bounded)"
+        },
+        "resultText": {
+          "type": "string",
+          "description": "Chess outcome summary",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last server update timestamp"
+        }
+      },
+      "required": [
+        "matchId",
+        "gameType",
+        "status",
+        "hostUid",
+        "maxPlayers",
+        "participantUids",
+        "playerNames",
+        "playerIsBot",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GameMatchMessage": {
+      "title": "GameMatchMessage",
+      "description": "Session-isolated text chat message inside a game match.",
+      "type": "object",
+      "properties": {
+        "senderUid": {
+          "type": "string",
+          "description": "Sender Firebase Auth UID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderName": {
+          "type": "string",
+          "description": "Sender display name",
+          "maxLength": 80
+        },
+        "text": {
+          "type": "string",
+          "description": "Chat message text",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        }
+      },
+      "required": ["senderUid", "senderName", "text", "createdAt"]
+    },
+    "GamePresence": {
+      "title": "GamePresence",
+      "description": "Privacy-safe active player presence indicator on MEEi Games.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Authenticated user UID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "isOnline": {
+          "type": "boolean",
+          "description": "Whether player is actively on MEEi Games"
+        },
+        "gameMode": {
+          "type": "string",
+          "enum": ["hub", "ludo", "chess"],
+          "description": "Current active game screen",
+          "maxLength": 16
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server heartbeat timestamp"
+        }
+      },
+      "required": ["uid", "isOnline", "gameMode", "updatedAt"]
+    },
+    "GameLobbyMessage": {
+      "title": "GameLobbyMessage",
+      "description": "Public global chat message on the MEEi Games Hub visible to all signed-in players.",
+      "type": "object",
+      "properties": {
+        "senderUid": {
+          "type": "string",
+          "description": "Sender Firebase Auth UID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderName": {
+          "type": "string",
+          "description": "Sender display name",
+          "maxLength": 80
+        },
+        "text": {
+          "type": "string",
+          "description": "Public chat message text",
+          "maxLength": 160
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Explicit public chat visibility flag"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        }
+      },
+      "required": ["senderUid", "senderName", "text", "isPublic", "createdAt"]
+    },
+    "ChatDirectoryUser": {
+      "title": "ChatDirectoryUser",
+      "description": "Public PII-free user directory entry for discovering MEEi users to message.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Public display name",
+          "maxLength": 80
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Public avatar URL",
+          "maxLength": 500
+        },
+        "isOnline": {
+          "type": "boolean",
+          "description": "Whether user is active in MEEi"
+        },
+        "isDirectoryListed": {
+          "type": "boolean",
+          "description": "Explicit directory visibility flag"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server heartbeat timestamp"
+        }
+      },
+      "required": ["uid", "displayName", "isOnline", "isDirectoryListed", "updatedAt"]
+    },
+    "DirectThread": {
+      "title": "DirectThread",
+      "description": "1-on-1 direct message thread between two signed-in MEEi users.",
+      "type": "object",
+      "properties": {
+        "threadId": {
+          "type": "string",
+          "description": "Normalized direct thread ID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "participantUids": {
+          "type": "array",
+          "description": "Exact two UIDs in the conversation"
+        },
+        "participantNames": {
+          "type": "array",
+          "description": "Display names matching participantUids"
+        },
+        "participantAvatars": {
+          "type": "array",
+          "description": "Avatar URLs matching participantUids"
+        },
+        "lastMessageText": {
+          "type": "string",
+          "description": "Preview text of latest message",
+          "maxLength": 200
+        },
+        "lastMessageType": {
+          "type": "string",
+          "enum": ["text", "voice", "big-emoji", "attachment"],
+          "description": "Type of latest message",
+          "maxLength": 20
+        },
+        "lastMessageSenderUid": {
+          "type": "string",
+          "description": "UID of latest message sender",
+          "maxLength": 128
+        },
+        "boxType": {
+          "type": "string",
+          "enum": ["inbox", "request"],
+          "description": "Whether thread sits in Main Message Box (inbox) or Request Message Box (request)",
+          "maxLength": 16
+        },
+        "initiatorUid": {
+          "type": "string",
+          "description": "UID of the user who initiated the message thread",
+          "maxLength": 128
+        },
+        "updatedAtMs": {
+          "type": "number",
+          "description": "Client sortable timestamp in milliseconds"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Thread creation server timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Thread update server timestamp"
+        }
+      },
+      "required": [
+        "threadId",
+        "participantUids",
+        "participantNames",
+        "participantAvatars",
+        "lastMessageText",
+        "lastMessageType",
+        "lastMessageSenderUid",
+        "updatedAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DirectMessage": {
+      "title": "DirectMessage",
+      "description": "Direct message inside a 1-on-1 MEEi IM conversation.",
+      "type": "object",
+      "properties": {
+        "senderUid": {
+          "type": "string",
+          "description": "Sender Firebase Auth UID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderName": {
+          "type": "string",
+          "description": "Sender display name",
+          "maxLength": 80
+        },
+        "type": {
+          "type": "string",
+          "enum": ["text", "voice", "big-emoji", "attachment"],
+          "description": "Message content type",
+          "maxLength": 20
+        },
+        "text": {
+          "type": "string",
+          "description": "Text message body",
+          "maxLength": 1000
+        },
+        "emoji": {
+          "type": "string",
+          "description": "Big animated sticker emoji",
+          "maxLength": 32
+        },
+        "duration": {
+          "type": "string",
+          "description": "Formatted voice note duration",
+          "maxLength": 16
+        },
+        "seconds": {
+          "type": "number",
+          "description": "Voice note duration in seconds"
+        },
+        "bars": {
+          "type": "array",
+          "description": "Waveform bar heights"
+        },
+        "audioDataUrl": {
+          "type": "string",
+          "description": "Inline base64 audio recording",
+          "maxLength": 260000
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["photo", "png", "gif", "video", "pdf", "file"],
+          "description": "Attachment kind",
+          "maxLength": 16
+        },
+        "fileName": {
+          "type": "string",
+          "description": "Attachment file name",
+          "maxLength": 140
+        },
+        "meta": {
+          "type": "string",
+          "description": "Attachment metadata label",
+          "maxLength": 80
+        },
+        "mediaDataUrl": {
+          "type": "string",
+          "description": "Compressed attachment image or preview URL",
+          "maxLength": 260000
+        },
+        "simDurationSec": {
+          "type": "number",
+          "description": "Duration for 1x video preview"
+        },
+        "oneView": {
+          "type": "boolean",
+          "description": "Whether attachment is 1x One View"
+        },
+        "viewedBy": {
+          "type": "array",
+          "description": "UIDs that consumed 1x One View media"
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "Whether 1x video was auto-deleted"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        }
+      },
+      "required": ["senderUid", "senderName", "type", "createdAt"]
+    },
+    "CallSession": {
+      "title": "CallSession",
+      "description": "WebRTC real-time voice/video call signaling session between two MEEi users.",
+      "type": "object",
+      "properties": {
+        "callId": {
+          "type": "string",
+          "description": "Unique call session ID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "threadId": {
+          "type": "string",
+          "description": "Associated direct thread ID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "callerUid": {
+          "type": "string",
+          "description": "Caller Auth UID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "callerName": {
+          "type": "string",
+          "description": "Caller display name",
+          "maxLength": 80
+        },
+        "callerAvatar": {
+          "type": "string",
+          "description": "Caller avatar URL",
+          "maxLength": 500
+        },
+        "calleeUid": {
+          "type": "string",
+          "description": "Callee Auth UID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "calleeName": {
+          "type": "string",
+          "description": "Callee display name",
+          "maxLength": 80
+        },
+        "calleeAvatar": {
+          "type": "string",
+          "description": "Callee avatar URL",
+          "maxLength": 500
+        },
+        "participantUids": {
+          "type": "array",
+          "description": "Exact two UIDs [callerUid, calleeUid]"
+        },
+        "callType": {
+          "type": "string",
+          "enum": ["voice", "video"],
+          "description": "Call media type",
+          "maxLength": 16
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ringing", "accepted", "rejected", "ended"],
+          "description": "Call lifecycle state",
+          "maxLength": 20
+        },
+        "offer": {
+          "type": "object",
+          "description": "WebRTC SDP offer map { type, sdp }"
+        },
+        "answer": {
+          "type": "object",
+          "description": "WebRTC SDP answer map { type, sdp }"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Call creation server timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Call update server timestamp"
+        }
+      },
+      "required": [
+        "callId",
+        "threadId",
+        "callerUid",
+        "callerName",
+        "calleeUid",
+        "calleeName",
+        "participantUids",
+        "callType",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CallIceCandidate": {
+      "title": "CallIceCandidate",
+      "description": "WebRTC ICE candidate exchanged inside a call session.",
+      "type": "object",
+      "properties": {
+        "senderUid": {
+          "type": "string",
+          "description": "Sender Auth UID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "candidate": {
+          "type": "string",
+          "description": "ICE candidate string",
+          "maxLength": 2000
+        },
+        "sdpMid": {
+          "type": "string",
+          "description": "Media stream ID",
+          "maxLength": 64
+        },
+        "sdpMLineIndex": {
+          "type": "number",
+          "description": "Media line index"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        }
+      },
+      "required": ["senderUid", "candidate", "createdAt"]
+    },
+    "LiveRoom": {
+      "title": "LiveRoom",
+      "description": "Active or ended MEEi Creator Studio broadcast, PK, Audio Room, or Private Room.",
+      "type": "object",
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "description": "Unique live room identifier",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "hostUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the creator host",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "hostName": {
+          "type": "string",
+          "description": "Host display name",
+          "maxLength": 80
+        },
+        "hostAvatar": {
+          "type": "string",
+          "description": "Host avatar URL",
+          "maxLength": 500
+        },
+        "hostPublicId": {
+          "type": "string",
+          "description": "Host MEEi Public ID",
+          "maxLength": 32
+        },
+        "title": {
+          "type": "string",
+          "description": "Live session title",
+          "maxLength": 100
+        },
+        "category": {
+          "type": "string",
+          "description": "Live category label",
+          "maxLength": 40
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["live", "pk_1v1", "multi_pk", "punishment_pk", "audio_room", "private_room"],
+          "description": "Creator Studio room mode",
+          "maxLength": 24
+        },
+        "status": {
+          "type": "string",
+          "enum": ["live", "ended"],
+          "description": "Room broadcast status",
+          "maxLength": 16
+        },
+        "isPrivate": {
+          "type": "boolean",
+          "description": "Whether room is hidden private audio room"
+        },
+        "privateCodeHash": {
+          "type": "string",
+          "description": "SHA-256 hash of host-chosen 5-digit numeric code",
+          "maxLength": 80
+        },
+        "viewerCount": {
+          "type": "number",
+          "description": "Current viewer count"
+        },
+        "cameraOn": {
+          "type": "boolean",
+          "description": "Host camera state"
+        },
+        "micOn": {
+          "type": "boolean",
+          "description": "Host mic state"
+        },
+        "filterId": {
+          "type": "string",
+          "description": "Selected visual filter preset",
+          "maxLength": 32
+        },
+        "countryCode": {
+          "type": "string",
+          "description": "ISO country code of host broadcast",
+          "maxLength": 8
+        },
+        "giftPool": {
+          "type": "number",
+          "description": "Accumulated gift coin score for the session"
+        },
+        "updatedAtMs": {
+          "type": "number",
+          "description": "Client sortable heartbeat timestamp"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "roomId",
+        "hostUid",
+        "hostName",
+        "hostPublicId",
+        "title",
+        "category",
+        "mode",
+        "status",
+        "isPrivate",
+        "viewerCount",
+        "giftPool",
+        "updatedAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LiveRoomMessage": {
+      "title": "LiveRoomMessage",
+      "description": "Live chat or gift event inside a Creator Studio live room.",
+      "type": "object",
+      "properties": {
+        "senderUid": {
+          "type": "string",
+          "description": "Sender Auth UID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderName": {
+          "type": "string",
+          "description": "Sender display name",
+          "maxLength": 80
+        },
+        "senderPublicId": {
+          "type": "string",
+          "description": "Sender MEEi public ID",
+          "maxLength": 32
+        },
+        "text": {
+          "type": "string",
+          "description": "Chat or gift notification text",
+          "maxLength": 240
+        },
+        "msgType": {
+          "type": "string",
+          "enum": ["chat", "gift", "system"],
+          "description": "Message category",
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        }
+      },
+      "required": ["senderUid", "senderName", "senderPublicId", "text", "msgType", "createdAt"]
+    },
+    "LiveRoomJoinRequest": {
+      "title": "LiveRoomJoinRequest",
+      "description": "Co-host guest request or audio seat join request inside a live room.",
+      "type": "object",
+      "properties": {
+        "requesterUid": {
+          "type": "string",
+          "description": "Requester Auth UID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "requesterName": {
+          "type": "string",
+          "description": "Requester display name",
+          "maxLength": 80
+        },
+        "requesterPublicId": {
+          "type": "string",
+          "description": "Requester MEEi public ID",
+          "maxLength": 32
+        },
+        "requestKind": {
+          "type": "string",
+          "enum": ["guest_live", "audio_seat", "private_join"],
+          "description": "Type of join request",
+          "maxLength": 20
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"],
+          "description": "Host moderation status",
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Request timestamp"
+        }
+      },
+      "required": ["requesterUid", "requesterName", "requesterPublicId", "requestKind", "status", "createdAt"]
+    },
+    "PkInvite": {
+      "title": "PkInvite",
+      "description": "Real-time PK challenge and live battle scoreboard between two MEEi creators.",
+      "type": "object",
+      "properties": {
+        "inviteId": {
+          "type": "string",
+          "description": "Unique PK invite identifier",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fromUid": {
+          "type": "string",
+          "description": "Challenger Auth UID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fromName": {
+          "type": "string",
+          "description": "Challenger display name",
+          "maxLength": 80
+        },
+        "fromAvatar": {
+          "type": "string",
+          "description": "Challenger avatar URL",
+          "maxLength": 500
+        },
+        "fromPublicId": {
+          "type": "string",
+          "description": "Challenger public MEEi ID",
+          "maxLength": 32
+        },
+        "toUid": {
+          "type": "string",
+          "description": "Target creator Auth UID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "toName": {
+          "type": "string",
+          "description": "Target creator display name",
+          "maxLength": 80
+        },
+        "toPublicId": {
+          "type": "string",
+          "description": "Target creator public MEEi ID",
+          "maxLength": 32
+        },
+        "participantUids": {
+          "type": "array",
+          "description": "Exact two UIDs [fromUid, toUid]"
+        },
+        "pkMode": {
+          "type": "string",
+          "enum": ["normal_1v1", "official_1v1", "multi_pk", "punishment_pk"],
+          "description": "PK mode",
+          "maxLength": 24
+        },
+        "durationMin": {
+          "type": "number",
+          "description": "Match duration in minutes"
+        },
+        "countryCode": {
+          "type": "string",
+          "description": "Optional country code for Official PK",
+          "maxLength": 12
+        },
+        "scheduledLabel": {
+          "type": "string",
+          "description": "Schedule label for Official PK",
+          "maxLength": 64
+        },
+        "punishmentRule": {
+          "type": "string",
+          "description": "Configurable rule note for Punishment PK",
+          "maxLength": 200
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "accepted", "declined", "ended"],
+          "description": "PK invite/battle state",
+          "maxLength": 16
+        },
+        "fromScore": {
+          "type": "number",
+          "description": "Challenger live PK points"
+        },
+        "toScore": {
+          "type": "number",
+          "description": "Opponent live PK points"
+        },
+        "expiresAtMs": {
+          "type": "number",
+          "description": "Invite expiration timestamp in milliseconds"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "inviteId",
+        "fromUid",
+        "fromName",
+        "fromPublicId",
+        "toUid",
+        "toName",
+        "toPublicId",
+        "participantUids",
+        "pkMode",
+        "durationMin",
+        "status",
+        "fromScore",
+        "toScore",
+        "expiresAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VipMemberPerks": {
+      "title": "VipMemberPerks",
+      "description": "Paid Golden Shine VIP member benefits state including SVIP User ID, monthly ID changes, daily 10-min creator video call allowance, and purchased top-up minutes.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the VIP subscriber",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customMeeiId": {
+          "type": "string",
+          "description": "SVIP custom User ID (2 monthly edits allowed)",
+          "maxLength": 24
+        },
+        "countryCode": {
+          "type": "string",
+          "description": "Own country ISO code for SVIP ID (own country only)",
+          "maxLength": 8
+        },
+        "idChangeMonthKey": {
+          "type": "string",
+          "description": "Calendar month YYYY-MM for tracking 2 monthly ID edits",
+          "maxLength": 10
+        },
+        "idChangesUsedThisMonth": {
+          "type": "number",
+          "description": "Count of SVIP ID changes used in idChangeMonthKey (0 to 2)"
+        },
+        "videoCallDayKey": {
+          "type": "string",
+          "description": "Calendar date YYYY-MM-DD for tracking 10 daily free video call minutes",
+          "maxLength": 12
+        },
+        "dailyVideoSecondsUsedToday": {
+          "type": "number",
+          "description": "Daily free VIP creator video call seconds used today (0 to 600)"
+        },
+        "extraVideoSecondsBalance": {
+          "type": "number",
+          "description": "Purchased video call seconds remaining (1200s per 100 INR pack)"
+        },
+        "totalTopUpInr": {
+          "type": "number",
+          "description": "Cumulative INR spent on extra video call minute packs"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "uid",
+        "customMeeiId",
+        "countryCode",
+        "idChangeMonthKey",
+        "idChangesUsedThisMonth",
+        "videoCallDayKey",
+        "dailyVideoSecondsUsedToday",
+        "extraVideoSecondsBalance",
+        "totalTopUpInr",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserFollows": {
+      "title": "UserFollows",
+      "description": "Owner-isolated list of creators/users followed by the profile owner for inbox routing.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "followedUids": {
+          "type": "array",
+          "description": "UIDs followed by this user"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": ["uid", "followedUids", "updatedAt"]
+    },
+    "SystemNotification": {
+      "title": "SystemNotification",
+      "description": "MEEi official system notification service message delivered to a user.",
+      "type": "object",
+      "properties": {
+        "notifId": {
+          "type": "string",
+          "description": "Unique notification ID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "recipientUid": {
+          "type": "string",
+          "description": "Recipient Firebase Auth UID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["service", "vip", "id_change", "video_pack", "pk", "live", "message_route", "ad_promotion"],
+          "description": "Notification category",
+          "maxLength": 24
+        },
+        "title": {
+          "type": "string",
+          "description": "Notification headline",
+          "maxLength": 100
+        },
+        "body": {
+          "type": "string",
+          "description": "Notification message body",
+          "maxLength": 320
+        },
+        "read": {
+          "type": "boolean",
+          "description": "Whether notification has been opened"
+        },
+        "createdAtMs": {
+          "type": "number",
+          "description": "Sortable client timestamp in milliseconds"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        }
+      },
+      "required": [
+        "notifId",
+        "recipientUid",
+        "category",
+        "title",
+        "body",
+        "read",
+        "createdAtMs",
+        "createdAt"
+      ]
+    },
+    "AdminBannerConfig": {
+      "title": "AdminBannerConfig",
+      "description": "Admin-managed global golden event banner displayed on MEEi Live.",
+      "type": "object",
+      "properties": {
+        "bannerId": {
+          "type": "string",
+          "description": "Fixed document id eventBanner",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "presetKey": {
+          "type": "string",
+          "description": "Selected banner preset or custom key",
+          "maxLength": 40
+        },
+        "tag": {
+          "type": "string",
+          "description": "Small golden banner kicker",
+          "maxLength": 40
+        },
+        "title": {
+          "type": "string",
+          "description": "Main event headline",
+          "maxLength": 100
+        },
+        "scheduleText": {
+          "type": "string",
+          "description": "Date and time label for the event",
+          "maxLength": 80
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Banner background artwork path or URL",
+          "maxLength": 500
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether the event banner is enabled"
+        },
+        "updatedByEmail": {
+          "type": "string",
+          "description": "Verified admin email",
+          "maxLength": 180
+        },
+        "updatedAtMs": {
+          "type": "number",
+          "description": "Client update timestamp in milliseconds"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "bannerId",
+        "presetKey",
+        "tag",
+        "title",
+        "scheduleText",
+        "active",
+        "updatedByEmail",
+        "updatedAtMs",
+        "updatedAt"
+      ]
+    },
+    "ProfilePrivilege": {
+      "title": "ProfilePrivilege",
+      "description": "Admin-controlled verify tick, golden shine badge, and VIP subscription pricing.",
+      "type": "object",
+      "properties": {
+        "targetUid": {
+          "type": "string",
+          "description": "Profile identifier",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "verified": {
+          "type": "boolean",
+          "description": "Verified blue tick state"
+        },
+        "goldenBadgeEnabled": {
+          "type": "boolean",
+          "description": "VIP Golden Shine badge visibility"
+        },
+        "subscriptionEnabled": {
+          "type": "boolean",
+          "description": "Whether paid VIP subscription button is active"
+        },
+        "subscriptionLabel": {
+          "type": "string",
+          "description": "Golden VIP subscription button text",
+          "maxLength": 40
+        },
+        "subscriptionMonthlyPrice": {
+          "type": "number",
+          "description": "Monthly subscription price"
+        },
+        "updatedByEmail": {
+          "type": "string",
+          "description": "Admin email that saved privileges",
+          "maxLength": 180
+        },
+        "updatedAtMs": {
+          "type": "number",
+          "description": "Client timestamp in milliseconds"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "targetUid",
+        "verified",
+        "goldenBadgeEnabled",
+        "subscriptionEnabled",
+        "subscriptionLabel",
+        "subscriptionMonthlyPrice",
+        "updatedByEmail",
+        "updatedAtMs",
+        "updatedAt"
+      ]
+    },
+    "AdPromotion": {
+      "title": "AdPromotion",
+      "description": "Paid post promotion campaign with country/city/age/gender/schedule targeting and admin approval.",
+      "type": "object",
+      "properties": {
+        "promoId": {
+          "type": "string",
+          "description": "Unique promotion campaign ID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Creator Auth UID",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerName": {
+          "type": "string",
+          "description": "Creator display name",
+          "maxLength": 80
+        },
+        "postId": {
+          "type": "string",
+          "description": "Targeted post or video ID",
+          "maxLength": 128
+        },
+        "postTitle": {
+          "type": "string",
+          "description": "Promoted post headline",
+          "maxLength": 140
+        },
+        "postMediaType": {
+          "type": "string",
+          "enum": ["reel", "long_video", "post"],
+          "description": "Media type of promoted post",
+          "maxLength": 20
+        },
+        "postThumbnail": {
+          "type": "string",
+          "description": "Promoted post cover thumbnail URL",
+          "maxLength": 500
+        },
+        "scopeType": {
+          "type": "string",
+          "enum": ["own_country", "specific_cities", "global"],
+          "description": "Geographic targeting mode",
+          "maxLength": 24
+        },
+        "countries": {
+          "type": "array",
+          "description": "Selected target countries"
+        },
+        "cities": {
+          "type": "array",
+          "description": "Selected target cities"
+        },
+        "ageMin": {
+          "type": "number",
+          "description": "Minimum target age"
+        },
+        "ageMax": {
+          "type": "number",
+          "description": "Maximum target age"
+        },
+        "genders": {
+          "type": "array",
+          "description": "Target audience genders"
+        },
+        "startAtIso": {
+          "type": "string",
+          "description": "Campaign start date and time ISO string",
+          "maxLength": 40
+        },
+        "endAtIso": {
+          "type": "string",
+          "description": "Campaign end date and time ISO string",
+          "maxLength": 40
+        },
+        "budgetInr": {
+          "type": "number",
+          "description": "Paid campaign budget in INR"
+        },
+        "estimatedReach": {
+          "type": "number",
+          "description": "Estimated audience impressions"
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["paid"],
+          "description": "Payment verification status",
+          "maxLength": 16
+        },
+        "paymentRef": {
+          "type": "string",
+          "description": "Payment reference code",
+          "maxLength": 64
+        },
+        "status": {
+          "type": "string",
+          "enum": ["PENDING_ADMIN_APPROVAL", "APPROVED", "REJECTED"],
+          "description": "Admin moderation status",
+          "maxLength": 32
+        },
+        "adminNote": {
+          "type": "string",
+          "description": "Optional admin review note",
+          "maxLength": 240
+        },
+        "reviewedByEmail": {
+          "type": "string",
+          "description": "Admin reviewer email",
+          "maxLength": 180
+        },
+        "updatedAtMs": {
+          "type": "number",
+          "description": "Sortable client timestamp in milliseconds"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "promoId",
+        "ownerUid",
+        "ownerName",
+        "postId",
+        "postTitle",
+        "postMediaType",
+        "scopeType",
+        "countries",
+        "cities",
+        "ageMin",
+        "ageMax",
+        "genders",
+        "startAtIso",
+        "endAtIso",
+        "budgetInr",
+        "estimatedReach",
+        "paymentStatus",
+        "paymentRef",
+        "status",
+        "updatedAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OpeningAd": {
+      "title": "OpeningAd",
+      "description": "Full-size App Opening Ad photo (<=5MB) or video (<=5MB, <=10s) submitted by user for admin approval.",
+      "type": "object",
+      "properties": {
+        "adId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerName": { "type": "string", "maxLength": 80 },
+        "title": { "type": "string", "maxLength": 120 },
+        "mediaKind": { "type": "string", "enum": ["photo", "video"], "maxLength": 12 },
+        "mediaFileName": { "type": "string", "maxLength": 140 },
+        "mediaSizeBytes": { "type": "number" },
+        "mediaDurationSec": { "type": "number" },
+        "mediaKey": { "type": "string", "maxLength": 140 },
+        "previewDataUrl": { "type": "string", "maxLength": 450000 },
+        "scopeType": { "type": "string", "enum": ["own_country", "countries", "global"], "maxLength": 24 },
+        "countries": { "type": "array" },
+        "budgetInr": { "type": "number" },
+        "paymentStatus": { "type": "string", "enum": ["paid"], "maxLength": 16 },
+        "paymentRef": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["PENDING_ADMIN_APPROVAL", "APPROVED", "REJECTED"], "maxLength": 32 },
+        "adminNote": { "type": "string", "maxLength": 240 },
+        "reviewedByEmail": { "type": "string", "maxLength": 180 },
+        "updatedAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "adId",
+        "ownerUid",
+        "ownerName",
+        "title",
+        "mediaKind",
+        "mediaFileName",
+        "mediaSizeBytes",
+        "mediaDurationSec",
+        "mediaKey",
+        "scopeType",
+        "countries",
+        "budgetInr",
+        "paymentStatus",
+        "paymentRef",
+        "status",
+        "updatedAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GiftCatalogItem": {
+      "title": "GiftCatalogItem",
+      "description": "Shared Gift Box item controlled by SA Admin and synced across MEEi Live House and Creator Live Studio.",
+      "type": "object",
+      "properties": {
+        "giftId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 60 },
+        "emoji": { "type": "string", "maxLength": 16 },
+        "artType": { "type": "string", "maxLength": 24 },
+        "category": { "type": "string", "enum": ["Event", "Hot", "Lucky", "SVIP", "Customized", "Free"], "maxLength": 24 },
+        "price": { "type": "number" },
+        "xp": { "type": "string", "maxLength": 32 },
+        "badge": { "type": "string", "maxLength": 24 },
+        "badgeType": { "type": "string", "maxLength": 16 },
+        "owner": { "type": "string", "maxLength": 60 },
+        "enabled": { "type": "boolean" },
+        "addedByEmail": { "type": "string", "maxLength": 180 },
+        "updatedAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "giftId",
+        "name",
+        "emoji",
+        "artType",
+        "category",
+        "price",
+        "xp",
+        "enabled",
+        "addedByEmail",
+        "updatedAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SvipActionRequest": {
+      "title": "SvipActionRequest",
+      "description": "SVIP point-spend requests targeting a MEEi User ID for privilege grants, ID bans, or unban appeals.",
+      "type": "object",
+      "properties": {
+        "reqId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "requesterUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "requesterName": { "type": "string", "maxLength": 80 },
+        "requesterPublicId": { "type": "string", "maxLength": 40 },
+        "targetUserId": { "type": "string", "maxLength": 40 },
+        "actionId": { "type": "string", "maxLength": 48 },
+        "actionTitle": { "type": "string", "maxLength": 100 },
+        "kind": { "type": "string", "enum": ["APPLY_PRIVILEGE", "ID_BAN", "ID_UNBAN"], "maxLength": 24 },
+        "pointsSpent": { "type": "number" },
+        "countryCode": { "type": "string", "maxLength": 12 },
+        "reason": { "type": "string", "maxLength": 240 },
+        "status": { "type": "string", "enum": ["PENDING_ADMIN", "APPROVED", "REJECTED_REFUNDED"], "maxLength": 32 },
+        "adminNote": { "type": "string", "maxLength": 240 },
+        "reviewedByEmail": { "type": "string", "maxLength": 180 },
+        "updatedAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "reqId",
+        "requesterUid",
+        "requesterName",
+        "requesterPublicId",
+        "targetUserId",
+        "actionId",
+        "actionTitle",
+        "kind",
+        "pointsSpent",
+        "countryCode",
+        "reason",
+        "status",
+        "updatedAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SaControlDoc": {
+      "title": "SaControlDoc",
+      "description": "SA Master Control global configuration for live marquee and country admin power flags.",
+      "type": "object",
+      "properties": {
+        "docId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kind": { "type": "string", "enum": ["marquee", "countryPower"], "maxLength": 24 },
+        "text": { "type": "string", "maxLength": 240 },
+        "scopeCountry": { "type": "string", "maxLength": 12 },
+        "active": { "type": "boolean" },
+        "disabledCountries": { "type": "array" },
+        "updatedByEmail": { "type": "string", "maxLength": 180 },
+        "updatedAtMs": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["docId", "kind", "updatedByEmail", "updatedAtMs", "updatedAt"]
+    },
+    "SaRoleAssignment": {
+      "title": "SaRoleAssignment",
+      "description": "Admin or operator role assignments by User ID across any country.",
+      "type": "object",
+      "properties": {
+        "roleId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 40 },
+        "role": { "type": "string", "enum": ["COUNTRY_ADMIN", "SALARY_ADMIN", "BAN_MODERATOR", "BANNER_REVIEWER"], "maxLength": 32 },
+        "country": { "type": "string", "maxLength": 12 },
+        "active": { "type": "boolean" },
+        "assignedByEmail": { "type": "string", "maxLength": 180 },
+        "updatedAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roleId", "userId", "role", "country", "active", "assignedByEmail", "updatedAtMs", "createdAt", "updatedAt"]
+    },
+    "SaWalletCredit": {
+      "title": "SaWalletCredit",
+      "description": "SA Admin wallet credits and salary approvals synced to Creator Center.",
+      "type": "object",
+      "properties": {
+        "creditId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetUserId": { "type": "string", "maxLength": 40 },
+        "creditKind": { "type": "string", "enum": ["BEANS_SALARY", "DIAMONDS", "REFERRAL_COMMISSION", "SALARY_APPROVAL"], "maxLength": 32 },
+        "amount": { "type": "number" },
+        "countryCode": { "type": "string", "maxLength": 12 },
+        "note": { "type": "string", "maxLength": 180 },
+        "issuedByEmail": { "type": "string", "maxLength": 180 },
+        "updatedAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["creditId", "targetUserId", "creditKind", "amount", "countryCode", "issuedByEmail", "updatedAtMs", "createdAt"]
+    },
+    "SaModerationRecord": {
+      "title": "SaModerationRecord",
+      "description": "SA Admin A-Class, B-Class, Global ID Bans, unbans, and Live Host warning pop-up commands.",
+      "type": "object",
+      "properties": {
+        "targetId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "banStatus": { "type": "string", "enum": ["ACTIVE", "A_CLASS_BAN", "B_CLASS_BAN", "GLOBAL_BAN"], "maxLength": 24 },
+        "countryCode": { "type": "string", "maxLength": 12 },
+        "warningText": { "type": "string", "maxLength": 240 },
+        "warningAtMs": { "type": "number" },
+        "mutedRoom": { "type": "boolean" },
+        "updatedByEmail": { "type": "string", "maxLength": 180 },
+        "updatedAtMs": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetId", "banStatus", "countryCode", "updatedByEmail", "updatedAtMs", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profiles keyed by Auth UID."
+    },
+    "/storefronts/{userId}": {
+      "schema": { "$ref": "#/entities/CreatorStorefront" },
+      "description": "Creator bio storefront configuration owned by the user."
+    },
+    "/subscriptions/{subscriptionId}": {
+      "schema": { "$ref": "#/entities/VipSubscription" },
+      "description": "Golden Shine VIP paid subscriptions scoped by subscriberUid."
+    },
+    "/premiumApplications/{applicationId}": {
+      "schema": { "$ref": "#/entities/PremiumApplication" },
+      "description": "Premium Creator Center application requests scoped by applicantUid."
+    },
+    "/gameMatches/{matchId}": {
+      "schema": { "$ref": "#/entities/GameMatch" },
+      "description": "Multiplayer Ludo & Chess match rooms."
+    },
+    "/gameMatches/{matchId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/GameMatchMessage" },
+      "description": "Session-isolated text chat messages scoped to a game match."
+    },
+    "/gamePresence/{userId}": {
+      "schema": { "$ref": "#/entities/GamePresence" },
+      "description": "Active player presence entries for total live player tracking."
+    },
+    "/gameLobbyMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/GameLobbyMessage" },
+      "description": "Public MEEi Games lobby chat messages."
+    },
+    "/chatDirectory/{userId}": {
+      "schema": { "$ref": "#/entities/ChatDirectoryUser" },
+      "description": "PII-free user directory for direct messaging discovery."
+    },
+    "/directThreads/{threadId}": {
+      "schema": { "$ref": "#/entities/DirectThread" },
+      "description": "1-on-1 direct message threads scoped to participantUids."
+    },
+    "/directThreads/{threadId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/DirectMessage" },
+      "description": "Messages inside a 1-on-1 direct thread."
+    },
+    "/calls/{callId}": {
+      "schema": { "$ref": "#/entities/CallSession" },
+      "description": "WebRTC voice/video call signaling rooms scoped to participantUids."
+    },
+    "/calls/{callId}/candidates/{candidateId}": {
+      "schema": { "$ref": "#/entities/CallIceCandidate" },
+      "description": "WebRTC ICE candidates scoped to call participants."
+    },
+    "/liveRooms/{roomId}": {
+      "schema": { "$ref": "#/entities/LiveRoom" },
+      "description": "Creator Studio live broadcast, PK, audio, and hidden private audio rooms."
+    },
+    "/liveRooms/{roomId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/LiveRoomMessage" },
+      "description": "Live chat and gift messages scoped to a live room."
+    },
+    "/liveRooms/{roomId}/requests/{requestId}": {
+      "schema": { "$ref": "#/entities/LiveRoomJoinRequest" },
+      "description": "Guest Live and Audio Seat join requests moderated by room host."
+    },
+    "/pkInvites/{inviteId}": {
+      "schema": { "$ref": "#/entities/PkInvite" },
+      "description": "Real-time PK challenges and split-screen battle scores scoped to participantUids."
+    },
+    "/vipPerks/{userId}": {
+      "schema": { "$ref": "#/entities/VipMemberPerks" },
+      "description": "Owner-isolated VIP benefits state for SVIP User ID changes and daily/extra video call minutes."
+    },
+    "/userFollows/{userId}": {
+      "schema": { "$ref": "#/entities/UserFollows" },
+      "description": "Owner-isolated follow graph used to route messages into Main Inbox or Request Box."
+    },
+    "/systemNotifications/{notifId}": {
+      "schema": { "$ref": "#/entities/SystemNotification" },
+      "description": "Owner-isolated MEEi system notification service messages."
+    },
+    "/liveConfig/{bannerId}": {
+      "schema": { "$ref": "#/entities/AdminBannerConfig" },
+      "description": "Admin-managed live page golden event banner configuration."
+    },
+    "/profilePrivileges/{targetUid}": {
+      "schema": { "$ref": "#/entities/ProfilePrivilege" },
+      "description": "Admin-controlled verify tick, golden badge, and subscription pricing."
+    },
+    "/adPromotions/{promoId}": {
+      "schema": { "$ref": "#/entities/AdPromotion" },
+      "description": "User-submitted paid post promotion campaigns moderated by admin."
+    },
+    "/openingAds/{adId}": {
+      "schema": { "$ref": "#/entities/OpeningAd" },
+      "description": "User-submitted full-size App Opening Ads moderated by SA Admin."
+    },
+    "/giftCatalog/{giftId}": {
+      "schema": { "$ref": "#/entities/GiftCatalogItem" },
+      "description": "Admin-managed shared Gift Box synced across Live House and Creator Studio."
+    },
+    "/svipActionRequests/{reqId}": {
+      "schema": { "$ref": "#/entities/SvipActionRequest" },
+      "description": "SVIP point actions submitted for SA Admin approval or refund."
+    },
+    "/saControl/{docId}": {
+      "schema": { "$ref": "#/entities/SaControlDoc" },
+      "description": "SA Master Admin global marquee and country admin power flags."
+    },
+    "/saRoles/{roleId}": {
+      "schema": { "$ref": "#/entities/SaRoleAssignment" },
+      "description": "Country and functional role assignments managed by SA Master Admin."
+    },
+    "/saWalletCredits/{creditId}": {
+      "schema": { "$ref": "#/entities/SaWalletCredit" },
+      "description": "SA Admin wallet credits and salary approvals synced to Creator Center."
+    },
+    "/saModerations/{targetId}": {
+      "schema": { "$ref": "#/entities/SaModerationRecord" },
+      "description": "SA Admin ID bans, unbans, and live host screen warnings."
+    }
+  }
+}

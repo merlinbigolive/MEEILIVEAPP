@@ -1,0 +1,2003 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MEEi GAMES — Ludo &amp; Chess (UI / Demo Prototype)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --bg-page: #0B0D14;
+      --bg-surface: rgba(20, 24, 36, 0.84);
+      --bg-card: rgba(28, 33, 49, 0.78);
+      --border-subtle: rgba(255, 255, 255, 0.11);
+      --text-primary: #F5F7FC;
+      --text-secondary: #9CA3AF;
+      --board-frame: #181C2A;
+    }
+
+    html:not(.dark) {
+      --bg-page: #F3F5FA;
+      --bg-surface: rgba(255, 255, 255, 0.86);
+      --bg-card: rgba(255, 255, 255, 0.94);
+      --border-subtle: rgba(15, 23, 42, 0.11);
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --board-frame: #E2E8F0;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      min-height: 100dvh;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .surface-glass {
+      background: var(--bg-surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-color: var(--border-subtle);
+    }
+
+    .card-glass {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-color: var(--border-subtle);
+    }
+
+    .header-safe {
+      padding-top: calc(0.65rem + var(--safe-top));
+    }
+
+    .bottom-nav-safe {
+      padding-bottom: calc(0.45rem + var(--safe-bottom));
+    }
+
+    .main-content-pad {
+      padding-bottom: calc(5.85rem + var(--safe-bottom));
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Animated Dice Cube */
+    @keyframes diceTumble {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(18deg) scale(1.08); }
+      50% { transform: rotate(-16deg) scale(0.95); }
+      75% { transform: rotate(12deg) scale(1.06); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+    .dice-rolling {
+      animation: diceTumble 0.36s ease-in-out infinite;
+    }
+
+    /* Ludo 15x15 Board Grid */
+    .ludo-board-grid {
+      display: grid;
+      grid-template-columns: repeat(15, minmax(0, 1fr));
+      grid-template-rows: repeat(15, minmax(0, 1fr));
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 1.15rem;
+      overflow: hidden;
+      background: var(--board-frame);
+      border: 2px solid var(--border-subtle);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+      position: relative;
+      user-select: none;
+    }
+
+    .ludo-cell {
+      border: 0.5px solid rgba(148, 163, 184, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      font-size: clamp(8px, 2.2vw, 11px);
+      font-weight: 700;
+    }
+
+    .ludo-token {
+      width: 78%;
+      height: 78%;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(8px, 2vw, 10px);
+      font-weight: 800;
+      color: #FFFFFF;
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      z-index: 4;
+    }
+
+    .ludo-token-movable {
+      animation: tokenPulse 1.05s ease-in-out infinite;
+      cursor: pointer;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.85), 0 4px 10px rgba(0, 0, 0, 0.5);
+      z-index: 8;
+    }
+
+    @keyframes tokenPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.16); }
+    }
+
+    /* Chess 8x8 Board Grid */
+    .chess-board-grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      grid-template-rows: repeat(8, minmax(0, 1fr));
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 1.15rem;
+      overflow: hidden;
+      border: 2px solid var(--border-subtle);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+      user-select: none;
+    }
+
+    .chess-sq {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      transition: filter 0.12s ease;
+    }
+
+    .chess-sq-light {
+      background-color: #E8ECF5;
+      color: #111827;
+    }
+
+    .chess-sq-dark {
+      background-color: #3B4968;
+      color: #F8FAFC;
+    }
+
+    html:not(.dark) .chess-sq-light {
+      background-color: #F1F5F9;
+    }
+
+    html:not(.dark) .chess-sq-dark {
+      background-color: #475569;
+    }
+
+    .chess-piece {
+      font-size: clamp(20px, 6.2vw, 34px);
+      line-height: 1;
+      transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .chess-piece-white {
+      color: #FFFFFF;
+      text-shadow: 0 1px 3px rgba(15, 23, 42, 0.85), 0 0 1px rgba(0, 0, 0, 0.9);
+    }
+
+    .chess-piece-black {
+      color: #0F172A;
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.35);
+    }
+
+    .chess-legal-dot {
+      width: 28%;
+      height: 28%;
+      border-radius: 9999px;
+      background: rgba(16, 185, 129, 0.78);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.65);
+      pointer-events: none;
+    }
+
+    .chess-legal-capture {
+      position: absolute;
+      inset: 8%;
+      border-radius: 9999px;
+      border: 3px solid rgba(244, 63, 94, 0.88);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="min-h-dvh antialiased">
+
+  <!-- Toast Notification Banner -->
+  <div id="toastBanner"
+       role="status"
+       aria-live="polite"
+       class="pointer-events-none fixed top-16 left-1/2 z-50 -translate-x-1/2 px-4 py-2 rounded-full bg-slate-900/95 text-white border border-white/15 text-xs font-medium shadow-2xl opacity-0 transition-opacity duration-200 max-w-[90vw] truncate">
+  </div>
+
+  <!-- 1. TOP HEADER -->
+  <header class="sticky top-0 z-30 w-full surface-glass border-b header-safe">
+    <div class="max-w-xl mx-auto flex items-center justify-between px-4 pb-2.5 gap-2">
+      <!-- Brand + UI/Demo Prototype badge -->
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#FF3B6B] via-[#8B5CF6] to-[#22D3EE] flex items-center justify-center text-white font-extrabold text-sm shadow-md shrink-0">
+          M
+        </div>
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-base font-extrabold tracking-tight truncate">MEEi GAMES</span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-400/30 shrink-0">
+            UI / Demo Prototype
+          </span>
+        </div>
+      </div>
+
+      <!-- Right actions: Back to Home (when in game) + Dark/Light Theme Toggle -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="headerHomeBtn"
+                type="button"
+                class="hidden px-2.5 py-1.5 rounded-xl card-glass border text-xs font-semibold hover:opacity-90 active:scale-95 transition">
+          Games Hub
+        </button>
+
+        <button id="themeToggleBtn"
+                type="button"
+                aria-label="Toggle dark or light theme"
+                class="w-10 h-10 rounded-xl card-glass border flex items-center justify-center hover:opacity-90 active:scale-95 transition">
+          <!-- Sun icon shown in dark mode -->
+          <svg id="sunIcon" class="w-5 h-5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
+          </svg>
+          <!-- Moon icon shown in light mode -->
+          <svg id="moonIcon" class="w-5 h-5 text-slate-700 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="main-content-pad w-full max-w-xl mx-auto px-3.5 pt-3.5">
+
+    <!-- =================================================================== -->
+    <!-- 2. GAMES HOME VIEW                                                  -->
+    <!-- =================================================================== -->
+    <section id="gamesHomeView" aria-label="MEEi Games Hub" class="space-y-4">
+      <!-- Local prototype notice (no fabricated live player or queue counts) -->
+      <div class="rounded-2xl card-glass border p-3 text-xs flex items-start gap-2.5">
+        <span class="px-2 py-0.5 rounded-md bg-violet-500/20 text-violet-300 font-bold text-[10px] uppercase shrink-0 mt-0.5">
+          Local Demo
+        </span>
+        <p class="text-[var(--text-secondary)] leading-relaxed">
+          All matches, simulated opponents, and chat messages run locally in your browser as a <strong class="text-[var(--text-primary)]">UI / Demo Prototype</strong>. No live backend or online player count feed is connected.
+        </p>
+      </div>
+
+      <!-- CARD 1: LUDO -->
+      <article class="rounded-3xl card-glass border overflow-hidden shadow-lg">
+        <!-- Custom SVG Artwork Banner -->
+        <div class="relative h-36 w-full bg-gradient-to-br from-[#2B123C] via-[#17213B] to-[#0E2930] p-4 flex items-center justify-between overflow-hidden">
+          <div class="z-10 space-y-1.5 max-w-[65%]">
+            <div class="inline-flex items-center gap-1.5">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/25 text-rose-200 border border-rose-400/30">
+                4 Players
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/25 text-emerald-200 border border-emerald-400/30">
+                FREE
+              </span>
+            </div>
+            <h2 class="text-2xl font-extrabold tracking-tight text-white">LUDO</h2>
+            <p class="text-xs text-slate-200/85 leading-snug">
+              Classic 4-color token race with safe squares, captures, home stretch &amp; dice turns.
+            </p>
+          </div>
+
+          <!-- Custom Ludo Artwork SVG -->
+          <svg class="w-28 h-28 shrink-0 drop-shadow-xl" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+            <rect x="8" y="8" width="104" height="104" rx="18" fill="#111827" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
+            <rect x="16" y="16" width="38" height="38" rx="8" fill="#EF4444" fill-opacity="0.85"/>
+            <rect x="66" y="16" width="38" height="38" rx="8" fill="#10B981" fill-opacity="0.85"/>
+            <rect x="16" y="66" width="38" height="38" rx="8" fill="#3B82F6" fill-opacity="0.85"/>
+            <rect x="66" y="66" width="38" height="38" rx="8" fill="#F59E0B" fill-opacity="0.85"/>
+            <polygon points="46,46 74,46 60,60" fill="#10B981"/>
+            <polygon points="74,46 74,74 60,60" fill="#F59E0B"/>
+            <polygon points="74,74 46,74 60,60" fill="#3B82F6"/>
+            <polygon points="46,74 46,46 60,60" fill="#EF4444"/>
+            <circle cx="35" cy="35" r="7" fill="#FFFFFF"/>
+            <circle cx="85" cy="35" r="7" fill="#FFFFFF"/>
+            <circle cx="35" cy="85" r="7" fill="#FFFFFF"/>
+            <circle cx="85" cy="85" r="7" fill="#FFFFFF"/>
+          </svg>
+        </div>
+
+        <div class="p-4 flex items-center justify-between gap-3">
+          <div class="text-xs text-[var(--text-secondary)]">
+            <span class="font-semibold text-[var(--text-primary)]">4 Players • FREE</span> · Roll 6 to enter, capture &amp; reach home.
+          </div>
+          <button id="playLudoBtn"
+                  type="button"
+                  data-game="ludo"
+                  class="play-game-btn shrink-0 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-[#FF3B6B] to-[#E11D48] hover:brightness-110 active:scale-95 text-white text-sm font-bold shadow-lg shadow-rose-500/25 transition">
+            Play Ludo
+          </button>
+        </div>
+      </article>
+
+      <!-- CARD 2: CHESS -->
+      <article class="rounded-3xl card-glass border overflow-hidden shadow-lg">
+        <!-- Custom SVG Artwork Banner -->
+        <div class="relative h-36 w-full bg-gradient-to-br from-[#131D38] via-[#1E293B] to-[#271B45] p-4 flex items-center justify-between overflow-hidden">
+          <div class="z-10 space-y-1.5 max-w-[65%]">
+            <div class="inline-flex items-center gap-1.5">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/25 text-sky-200 border border-sky-400/30">
+                2 Players
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/25 text-emerald-200 border border-emerald-400/30">
+                FREE
+              </span>
+            </div>
+            <h2 class="text-2xl font-extrabold tracking-tight text-white">CHESS</h2>
+            <p class="text-xs text-slate-200/85 leading-snug">
+              Full international rules: castling, en passant, promotion, checkmate, draws &amp; resign.
+            </p>
+          </div>
+
+          <!-- Custom Chess Artwork SVG -->
+          <svg class="w-28 h-28 shrink-0 drop-shadow-xl" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+            <rect x="12" y="12" width="96" height="96" rx="18" fill="#0F172A" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
+            <rect x="24" y="24" width="18" height="18" fill="#E2E8F0" fill-opacity="0.22"/>
+            <rect x="60" y="24" width="18" height="18" fill="#E2E8F0" fill-opacity="0.22"/>
+            <rect x="42" y="42" width="18" height="18" fill="#E2E8F0" fill-opacity="0.22"/>
+            <rect x="78" y="42" width="18" height="18" fill="#E2E8F0" fill-opacity="0.22"/>
+            <rect x="24" y="60" width="18" height="18" fill="#E2E8F0" fill-opacity="0.22"/>
+            <rect x="60" y="60" width="18" height="18" fill="#E2E8F0" fill-opacity="0.22"/>
+            <rect x="42" y="78" width="18" height="18" fill="#E2E8F0" fill-opacity="0.22"/>
+            <rect x="78" y="78" width="18" height="18" fill="#E2E8F0" fill-opacity="0.22"/>
+            <text x="60" y="76" text-anchor="middle" font-size="44" fill="#FFFFFF">♞</text>
+          </svg>
+        </div>
+
+        <div class="p-4 flex items-center justify-between gap-3">
+          <div class="text-xs text-[var(--text-secondary)]">
+            <span class="font-semibold text-[var(--text-primary)]">2 Players • FREE</span> · Legal move validation, checkmate &amp; draws.
+          </div>
+          <button id="playChessBtn"
+                  type="button"
+                  data-game="chess"
+                  class="play-game-btn shrink-0 px-5 py-2.5 rounded-2xl bg-gradient-to-r from-[#6366F1] to-[#8B5CF6] hover:brightness-110 active:scale-95 text-white text-sm font-bold shadow-lg shadow-indigo-500/25 transition">
+            Play Chess
+          </button>
+        </div>
+      </article>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 3. MATCHMAKING OVERLAY / VIEW                                       -->
+    <!-- =================================================================== -->
+    <section id="matchmakingView" aria-label="Matchmaking" class="hidden space-y-4">
+      <div class="rounded-3xl card-glass border p-5 shadow-xl space-y-4">
+        <div class="flex items-center justify-between">
+          <span id="mmGameBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-400/30">
+            LUDO · 4 PLAYERS
+          </span>
+          <span class="text-[11px] font-semibold text-amber-400">Simulated Queue (Demo)</span>
+        </div>
+
+        <div class="space-y-1.5">
+          <h2 id="mmStatusTitle" class="text-xl font-extrabold tracking-tight">Searching for players…</h2>
+          <p id="mmStatusDetail" class="text-xs text-[var(--text-secondary)] leading-relaxed">
+            Matching 4 players with mixed-group preference when available (private gender details are never exposed).
+          </p>
+        </div>
+
+        <!-- Progress bar with guaranteed timeout fallback -->
+        <div class="space-y-1.5">
+          <div class="w-full h-2.5 rounded-full bg-slate-500/20 overflow-hidden">
+            <div id="mmProgressBar" class="h-full w-1/4 rounded-full bg-gradient-to-r from-[#FF3B6B] via-[#8B5CF6] to-[#22D3EE] transition-all duration-500"></div>
+          </div>
+          <div class="flex justify-between text-[11px] text-[var(--text-secondary)]">
+            <span id="mmFoundCount">Found: 1 / 4</span>
+            <span id="mmElapsedText">0s</span>
+          </div>
+        </div>
+
+        <!-- Matched slots preview -->
+        <div id="mmSlotsList" class="grid grid-cols-2 gap-2.5"></div>
+
+        <div class="pt-2 flex items-center justify-between gap-3">
+          <button id="cancelMatchmakingBtn"
+                  type="button"
+                  class="w-full py-3 rounded-2xl border border-rose-400/40 bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-sm font-bold active:scale-95 transition">
+            Cancel Matchmaking
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 4. ACTIVE GAME STAGE (LUDO OR CHESS) + CONTROLS + ISOLATED CHAT     -->
+    <!-- =================================================================== -->
+    <section id="activeGameView" aria-label="Active Game Stage" class="hidden space-y-3.5">
+
+      <!-- Match Header & Status Banner -->
+      <div class="rounded-2xl card-glass border p-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span id="gameTitleLabel" class="text-sm font-extrabold">LUDO</span>
+            <span id="matchIdLabel" class="text-[11px] font-mono text-[var(--text-secondary)] truncate"></span>
+          </div>
+          <p id="turnBannerText" class="text-xs font-semibold text-emerald-400 mt-0.5">
+            Active Turn: —
+          </p>
+        </div>
+        <div id="connectionPill" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-400/30">
+          Connected (Demo)
+        </div>
+      </div>
+
+      <!-- LUDO STAGE -->
+      <div id="ludoStage" class="hidden space-y-3">
+        <!-- 4 Players Status Grid -->
+        <div id="ludoPlayersBar" class="grid grid-cols-2 gap-2"></div>
+
+        <!-- 15x15 Ludo Board -->
+        <div id="ludoBoard" class="ludo-board-grid" role="grid" aria-label="Ludo Board"></div>
+
+        <!-- Dice & Move Instruction Bar -->
+        <div class="rounded-2xl card-glass border p-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <button id="rollDiceBtn"
+                    type="button"
+                    aria-label="Roll Ludo dice"
+                    class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#FF3B6B] to-[#8B5CF6] text-white font-extrabold text-2xl shadow-lg flex items-center justify-center shrink-0 active:scale-95 transition">
+              <span id="diceFaceValue">🎲</span>
+            </button>
+            <div class="min-w-0">
+              <div class="text-xs font-bold">
+                Dice: <span id="diceResultLabel" class="text-amber-400">Not rolled</span>
+              </div>
+              <p id="ludoInstructionText" class="text-[11px] text-[var(--text-secondary)] leading-snug mt-0.5">
+                Roll the dice to begin your turn. Roll 6 to move a token out of Yard.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHESS STAGE -->
+      <div id="chessStage" class="hidden space-y-3">
+        <!-- Top opponent bar -->
+        <div class="rounded-2xl card-glass border px-3 py-2 flex items-center justify-between text-xs">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-slate-900 border border-white/50"></span>
+            <span id="chessBlackPlayerName" class="font-bold">Opponent (Black)</span>
+          </div>
+          <span id="chessBlackStatus" class="text-[11px] text-[var(--text-secondary)]">Connected</span>
+        </div>
+
+        <!-- 8x8 Chess Board -->
+        <div id="chessBoard" class="chess-board-grid" role="grid" aria-label="Chess Board"></div>
+
+        <!-- Bottom active player bar -->
+        <div class="rounded-2xl card-glass border px-3 py-2 flex items-center justify-between text-xs">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-white border border-slate-400"></span>
+            <span id="chessWhitePlayerName" class="font-bold">You (White)</span>
+          </div>
+          <span id="chessStatusBadge" class="text-[11px] font-semibold text-sky-400">White to move</span>
+        </div>
+
+        <!-- Pawn Promotion Choice Modal/Bar -->
+        <div id="promotionChooser" class="hidden rounded-2xl card-glass border border-amber-400/40 p-3 space-y-2">
+          <p class="text-xs font-bold text-amber-300">Choose Pawn Promotion Piece:</p>
+          <div class="grid grid-cols-4 gap-2">
+            <button type="button" data-promo="q" class="promo-btn py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold">Queen ♕</button>
+            <button type="button" data-promo="r" class="promo-btn py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold">Rook ♖</button>
+            <button type="button" data-promo="b" class="promo-btn py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold">Bishop ♗</button>
+            <button type="button" data-promo="n" class="promo-btn py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold">Knight ♘</button>
+          </div>
+        </div>
+
+        <!-- Chess Move History -->
+        <div class="rounded-2xl card-glass border p-3">
+          <div class="text-xs font-bold mb-1.5">Move History</div>
+          <div id="chessHistoryList" class="text-xs text-[var(--text-secondary)] max-h-20 overflow-y-auto no-scrollbar flex flex-wrap gap-1.5">
+            <span>No moves yet.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. GAME CONTROLS -->
+      <div class="rounded-2xl card-glass border p-3 space-y-2.5">
+        <div class="text-xs font-bold">Game Controls</div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button id="rematchBtn"
+                  type="button"
+                  class="py-2 px-3 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold active:scale-95 transition">
+            Rematch
+          </button>
+          <button id="toggleSimDisconnectBtn"
+                  type="button"
+                  class="py-2 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/30 text-xs font-semibold active:scale-95 transition">
+            Sim Disconnect
+          </button>
+          <button id="offerDrawOrPassBtn"
+                  type="button"
+                  class="py-2 px-3 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-400/30 text-xs font-semibold active:scale-95 transition">
+            Draw / Pass
+          </button>
+          <button id="resignOrExitBtn"
+                  type="button"
+                  class="py-2 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-400/30 text-xs font-semibold active:scale-95 transition">
+            Exit Game
+          </button>
+        </div>
+      </div>
+
+      <!-- 6. SESSION-ISOLATED TEXT CHAT BELOW BOARD -->
+      <div class="rounded-2xl card-glass border p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold">Match Text Chat</span>
+          <span id="chatScopeLabel" class="text-[10px] font-mono text-[var(--text-secondary)]">Text-Only · Isolated Session</span>
+        </div>
+
+        <div id="matchChatMessages"
+             class="h-32 overflow-y-auto no-scrollbar space-y-1.5 pr-0.5"
+             aria-live="polite">
+        </div>
+
+        <form id="matchChatForm" class="flex items-center gap-2 pt-1 border-t border-[var(--border-subtle)]">
+          <label for="matchChatInput" class="sr-only">Send a message in this match</label>
+          <input id="matchChatInput"
+                 type="text"
+                 maxlength="160"
+                 autocomplete="off"
+                 placeholder="Type a message to this match..."
+                 class="flex-1 min-w-0 h-10 px-3 rounded-xl bg-black/20 dark:bg-black/40 border border-[var(--border-subtle)] text-xs focus:outline-none focus:border-violet-400" />
+          <button type="submit"
+                  class="h-10 px-4 rounded-xl bg-gradient-to-r from-[#FF3B6B] to-[#8B5CF6] text-white text-xs font-bold active:scale-95 transition shrink-0">
+            Send
+          </button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Exit Confirmation Modal -->
+  <div id="exitConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-3xl card-glass border p-5 space-y-4 shadow-2xl">
+      <h3 class="text-base font-extrabold">Exit Current Match?</h3>
+      <p class="text-xs text-[var(--text-secondary)] leading-relaxed">
+        Leaving now will end your current local demo session and return you to MEEi GAMES.
+      </p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="cancelExitBtn" type="button" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold">
+          Stay in Game
+        </button>
+        <button id="confirmExitBtn" type="button" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">
+          Confirm Exit
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Match Result / Winner Modal -->
+  <div id="resultModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-3xl card-glass border p-5 space-y-4 shadow-2xl text-center">
+      <div class="text-3xl" aria-hidden="true">🏆</div>
+      <h3 id="resultModalTitle" class="text-lg font-extrabold">Match Complete</h3>
+      <p id="resultModalSummary" class="text-xs text-[var(--text-secondary)] leading-relaxed"></p>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button id="resultRematchBtn" type="button" class="py-2.5 rounded-xl bg-gradient-to-r from-[#FF3B6B] to-[#8B5CF6] text-white text-xs font-bold">
+          Rematch
+        </button>
+        <button id="resultHubBtn" type="button" class="py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold">
+          Back to Games
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. APPROVED MEEi GLOBAL BOTTOM NAVIGATION (EXACT 7 ITEMS IN ORDER) -->
+  <nav aria-label="Global bottom navigation"
+       class="fixed bottom-0 inset-x-0 z-40 surface-glass border-t bottom-nav-safe">
+    <div class="max-w-xl mx-auto grid grid-cols-7 items-center px-1 pt-1.5">
+
+      <!-- 1. FEED -->
+      <button type="button" data-global-nav="FEED"
+              class="global-nav-item flex flex-col items-center justify-center py-1.5 rounded-xl text-[var(--text-secondary)] hover:opacity-85 transition">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/>
+        </svg>
+        <span class="text-[9.5px] font-semibold tracking-tight">FEED</span>
+      </button>
+
+      <!-- 2. SEARCH -->
+      <button type="button" data-global-nav="SEARCH"
+              class="global-nav-item flex flex-col items-center justify-center py-1.5 rounded-xl text-[var(--text-secondary)] hover:opacity-85 transition">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/>
+          <path stroke-linecap="round" d="M20 20l-3.5-3.5"/>
+        </svg>
+        <span class="text-[9.5px] font-semibold tracking-tight">SEARCH</span>
+      </button>
+
+      <!-- 3. LIVE -->
+      <button type="button" data-global-nav="LIVE"
+              class="global-nav-item flex flex-col items-center justify-center py-1.5 rounded-xl text-[var(--text-secondary)] hover:opacity-85 transition">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+          <circle cx="12" cy="12" r="2.5" fill="currentColor"/>
+          <path stroke-linecap="round" d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7"/>
+        </svg>
+        <span class="text-[9.5px] font-semibold tracking-tight">LIVE</span>
+      </button>
+
+      <!-- 4. CREATE (+) -->
+      <button type="button" data-global-nav="CREATE (+)"
+              class="global-nav-item flex flex-col items-center justify-center py-1 rounded-xl transition">
+        <span class="w-8 h-6 rounded-lg bg-gradient-to-r from-[#FF3B6B] to-[#8B5CF6] flex items-center justify-center text-white shadow-md mb-0.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <path stroke-linecap="round" d="M12 5v14M5 12h14"/>
+          </svg>
+        </span>
+        <span class="text-[9px] font-semibold tracking-tight text-[var(--text-secondary)]">CREATE (+)</span>
+      </button>
+
+      <!-- 5. GAMES (ACTIVE) -->
+      <button type="button" data-global-nav="GAMES" aria-current="page"
+              class="global-nav-item flex flex-col items-center justify-center py-1.5 rounded-xl text-[#FF4D79] transition">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+          <rect x="3" y="7" width="18" height="11" rx="4"/>
+          <path stroke-linecap="round" d="M8 12.5h3M9.5 11v3"/>
+          <circle cx="15.5" cy="11.5" r="1" fill="currentColor"/>
+          <circle cx="17.5" cy="13.5" r="1" fill="currentColor"/>
+        </svg>
+        <span class="text-[9.5px] font-bold tracking-tight">GAMES</span>
+      </button>
+
+      <!-- 6. MESSAGE -->
+      <button type="button" data-global-nav="MESSAGE"
+              class="global-nav-item flex flex-col items-center justify-center py-1.5 rounded-xl text-[var(--text-secondary)] hover:opacity-85 transition">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8A2.5 2.5 0 0 1 17.5 17H9l-4 3.5V17H6.5A2.5 2.5 0 0 1 4 14.5v-8z"/>
+        </svg>
+        <span class="text-[9.5px] font-semibold tracking-tight">MESSAGE</span>
+      </button>
+
+      <!-- 7. PROFILE -->
+      <button type="button" data-global-nav="PROFILE"
+              class="global-nav-item flex flex-col items-center justify-center py-1.5 rounded-xl text-[var(--text-secondary)] hover:opacity-85 transition">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+          <circle cx="12" cy="8.5" r="3.5"/>
+          <path stroke-linecap="round" d="M5 19.5a7 7 0 0 1 14 0"/>
+        </svg>
+        <span class="text-[9.5px] font-semibold tracking-tight">PROFILE</span>
+      </button>
+
+    </div>
+  </nav>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =====================================================================
+      // GLOBAL APP STATE (UI / DEMO PROTOTYPE)
+      // =====================================================================
+      const appState = {
+        view: 'home', // 'home' | 'matchmaking' | 'game'
+        selectedGame: null, // 'ludo' | 'chess'
+        matchId: null,
+        matchmakingActive: false,
+        matchmakingTimer: null,
+        matchmakingElapsed: 0,
+        simulatedDisconnected: false,
+        chatStoreByMatchId: {}, // strictly isolated per matchId
+        lastChatAtByUser: {}, // simple spam rate-limiter
+      };
+
+      // DOM elements
+      const toastBanner = document.getElementById('toastBanner');
+      const headerHomeBtn = document.getElementById('headerHomeBtn');
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+      const sunIcon = document.getElementById('sunIcon');
+      const moonIcon = document.getElementById('moonIcon');
+
+      const gamesHomeView = document.getElementById('gamesHomeView');
+      const matchmakingView = document.getElementById('matchmakingView');
+      const activeGameView = document.getElementById('activeGameView');
+
+      const playGameBtns = Array.from(document.querySelectorAll('.play-game-btn'));
+      const mmGameBadge = document.getElementById('mmGameBadge');
+      const mmStatusTitle = document.getElementById('mmStatusTitle');
+      const mmStatusDetail = document.getElementById('mmStatusDetail');
+      const mmProgressBar = document.getElementById('mmProgressBar');
+      const mmFoundCount = document.getElementById('mmFoundCount');
+      const mmElapsedText = document.getElementById('mmElapsedText');
+      const mmSlotsList = document.getElementById('mmSlotsList');
+      const cancelMatchmakingBtn = document.getElementById('cancelMatchmakingBtn');
+
+      const gameTitleLabel = document.getElementById('gameTitleLabel');
+      const matchIdLabel = document.getElementById('matchIdLabel');
+      const turnBannerText = document.getElementById('turnBannerText');
+      const connectionPill = document.getElementById('connectionPill');
+
+      const ludoStage = document.getElementById('ludoStage');
+      const ludoPlayersBar = document.getElementById('ludoPlayersBar');
+      const ludoBoardEl = document.getElementById('ludoBoard');
+      const rollDiceBtn = document.getElementById('rollDiceBtn');
+      const diceFaceValue = document.getElementById('diceFaceValue');
+      const diceResultLabel = document.getElementById('diceResultLabel');
+      const ludoInstructionText = document.getElementById('ludoInstructionText');
+
+      const chessStage = document.getElementById('chessStage');
+      const chessBoardEl = document.getElementById('chessBoard');
+      const chessBlackPlayerName = document.getElementById('chessBlackPlayerName');
+      const chessWhitePlayerName = document.getElementById('chessWhitePlayerName');
+      const chessStatusBadge = document.getElementById('chessStatusBadge');
+      const chessHistoryList = document.getElementById('chessHistoryList');
+      const promotionChooser = document.getElementById('promotionChooser');
+
+      const rematchBtn = document.getElementById('rematchBtn');
+      const toggleSimDisconnectBtn = document.getElementById('toggleSimDisconnectBtn');
+      const offerDrawOrPassBtn = document.getElementById('offerDrawOrPassBtn');
+      const resignOrExitBtn = document.getElementById('resignOrExitBtn');
+
+      const matchChatMessages = document.getElementById('matchChatMessages');
+      const matchChatForm = document.getElementById('matchChatForm');
+      const matchChatInput = document.getElementById('matchChatInput');
+      const chatScopeLabel = document.getElementById('chatScopeLabel');
+
+      const exitConfirmModal = document.getElementById('exitConfirmModal');
+      const cancelExitBtn = document.getElementById('cancelExitBtn');
+      const confirmExitBtn = document.getElementById('confirmExitBtn');
+
+      const resultModal = document.getElementById('resultModal');
+      const resultModalTitle = document.getElementById('resultModalTitle');
+      const resultModalSummary = document.getElementById('resultModalSummary');
+      const resultRematchBtn = document.getElementById('resultRematchBtn');
+      const resultHubBtn = document.getElementById('resultHubBtn');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastBanner.textContent = msg;
+        toastBanner.classList.remove('opacity-0');
+        toastBanner.classList.add('opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastBanner.classList.remove('opacity-100');
+          toastBanner.classList.add('opacity-0');
+        }, 2300);
+      }
+
+      // =====================================================================
+      // THEME TOGGLE (DARK / LIGHT)
+      // =====================================================================
+      function syncThemeIcons() {
+        const isDark = document.documentElement.classList.contains('dark');
+        sunIcon.classList.toggle('hidden', !isDark);
+        moonIcon.classList.toggle('hidden', isDark);
+      }
+
+      themeToggleBtn.addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+        syncThemeIcons();
+        showToast(document.documentElement.classList.contains('dark') ? 'Dark theme enabled' : 'Light theme enabled');
+      });
+      syncThemeIcons();
+
+      // =====================================================================
+      // VIEW SWITCHING & EXIT CONFIRMATION
+      // =====================================================================
+      function setView(nextView) {
+        appState.view = nextView;
+        gamesHomeView.classList.toggle('hidden', nextView !== 'home');
+        matchmakingView.classList.toggle('hidden', nextView !== 'matchmaking');
+        activeGameView.classList.toggle('hidden', nextView !== 'game');
+        headerHomeBtn.classList.toggle('hidden', nextView === 'home');
+      }
+
+      function openExitModal() {
+        exitConfirmModal.classList.remove('hidden');
+        exitConfirmModal.classList.add('flex');
+      }
+
+      function closeExitModal() {
+        exitConfirmModal.classList.add('hidden');
+        exitConfirmModal.classList.remove('flex');
+      }
+
+      headerHomeBtn.addEventListener('click', () => {
+        if (appState.view === 'game') {
+          openExitModal();
+        } else {
+          stopMatchmaking();
+          setView('home');
+        }
+      });
+
+      resignOrExitBtn.addEventListener('click', openExitModal);
+      cancelExitBtn.addEventListener('click', closeExitModal);
+      confirmExitBtn.addEventListener('click', () => {
+        closeExitModal();
+        resultModal.classList.add('hidden');
+        resultModal.classList.remove('flex');
+        appState.simulatedDisconnected = false;
+        updateConnectionUI();
+        appState.matchId = null;
+        appState.selectedGame = null;
+        setView('home');
+        showToast('Exited match and returned to MEEi GAMES');
+      });
+
+      function showMatchResult(title, summary) {
+        resultModalTitle.textContent = title;
+        resultModalSummary.textContent = summary;
+        resultModal.classList.remove('hidden');
+        resultModal.classList.add('flex');
+      }
+
+      resultHubBtn.addEventListener('click', () => {
+        resultModal.classList.add('hidden');
+        resultModal.classList.remove('flex');
+        appState.simulatedDisconnected = false;
+        updateConnectionUI();
+        setView('home');
+      });
+
+      resultRematchBtn.addEventListener('click', () => {
+        resultModal.classList.add('hidden');
+        resultModal.classList.remove('flex');
+        startRematch();
+      });
+
+      // =====================================================================
+      // MATCHMAKING FLOW (4 FOR LUDO, 2 FOR CHESS, NO STUCK QUEUE, NO DUPLICATES)
+      // =====================================================================
+      const DEMO_POOL = [
+        { name: 'Aarav', tag: 'Mixed-group match ready' },
+        { name: 'Nadia', tag: 'Mixed-group match ready' },
+        { name: 'Rohan', tag: 'Mixed-group match ready' },
+        { name: 'Chloe', tag: 'Mixed-group match ready' },
+      ];
+
+      function stopMatchmaking() {
+        appState.matchmakingActive = false;
+        if (appState.matchmakingTimer) {
+          clearInterval(appState.matchmakingTimer);
+          appState.matchmakingTimer = null;
+        }
+      }
+
+      function beginMatchmaking(gameType) {
+        // Guard against duplicate matchmaking or duplicate active game sessions
+        if (appState.matchmakingActive) {
+          showToast('Matchmaking is already in progress');
+          return;
+        }
+        if (appState.view === 'game' && appState.matchId) {
+          showToast('Finish or exit your current match first');
+          return;
+        }
+
+        appState.selectedGame = gameType;
+        appState.matchmakingActive = true;
+        appState.matchmakingElapsed = 0;
+
+        const requiredPlayers = gameType === 'ludo' ? 4 : 2;
+        mmGameBadge.textContent = `${gameType.toUpperCase()} · ${requiredPlayers} PLAYERS`;
+        mmStatusTitle.textContent = 'Searching for players…';
+        mmStatusDetail.textContent =
+          `Looking for ${requiredPlayers} players with gender-mixed match preference when possible (no private gender info exposed).`;
+        mmProgressBar.style.width = '20%';
+        mmFoundCount.textContent = `Found: 1 / ${requiredPlayers}`;
+        mmElapsedText.textContent = '0s';
+
+        mmSlotsList.innerHTML = Array.from({ length: requiredPlayers }, (_, idx) => `
+          <div class="rounded-2xl card-glass border p-2.5 text-xs flex items-center justify-between">
+            <span class="font-semibold">${idx === 0 ? 'You (Demo)' : 'Searching…'}</span>
+            <span class="text-[10px] ${idx === 0 ? 'text-emerald-400' : 'text-[var(--text-secondary)]'}">${idx === 0 ? 'Ready' : 'Slot ' + (idx + 1)}</span>
+          </div>
+        `).join('');
+
+        setView('matchmaking');
+
+        // Timeout/fallback protection so matchmaking never hangs (max 6s in demo)
+        appState.matchmakingTimer = setInterval(() => {
+          if (!appState.matchmakingActive) return;
+          appState.matchmakingElapsed += 1;
+          mmElapsedText.textContent = `${appState.matchmakingElapsed}s`;
+
+          const found = Math.min(requiredPlayers, 1 + Math.floor(appState.matchmakingElapsed * 1.1));
+          mmFoundCount.textContent = `Found: ${found} / ${requiredPlayers}`;
+          mmProgressBar.style.width = `${Math.min(100, Math.round((found / requiredPlayers) * 85))}%`;
+
+          mmSlotsList.innerHTML = Array.from({ length: requiredPlayers }, (_, idx) => {
+            const filled = idx < found;
+            const label = idx === 0 ? 'You (Demo)' : filled ? DEMO_POOL[idx % DEMO_POOL.length].name : 'Matching…';
+            return `
+              <div class="rounded-2xl card-glass border p-2.5 text-xs flex items-center justify-between">
+                <span class="font-semibold">${label}</span>
+                <span class="text-[10px] ${filled ? 'text-emerald-400' : 'text-[var(--text-secondary)]'}">${filled ? 'Joined' : 'Waiting'}</span>
+              </div>
+            `;
+          }).join('');
+
+          if (found >= requiredPlayers && appState.matchmakingElapsed >= 2) {
+            mmStatusTitle.textContent = 'Players Found';
+            mmStatusDetail.textContent = 'All required seats filled with mixed-group preference applied. Match Starting…';
+            mmProgressBar.style.width = '100%';
+          }
+
+          if (appState.matchmakingElapsed >= 3 || appState.matchmakingElapsed >= 6) {
+            stopMatchmaking();
+            launchGameSession(gameType);
+          }
+        }, 1000);
+      }
+
+      playGameBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const gameType = btn.getAttribute('data-game');
+          beginMatchmaking(gameType);
+        });
+      });
+
+      cancelMatchmakingBtn.addEventListener('click', () => {
+        stopMatchmaking();
+        appState.selectedGame = null;
+        setView('home');
+        showToast('Matchmaking cancelled');
+      });
+
+      // =====================================================================
+      // CONNECTION & SIMULATED DISCONNECT / RECONNECT
+      // =====================================================================
+      function updateConnectionUI() {
+        if (appState.simulatedDisconnected) {
+          connectionPill.textContent = 'Disconnected (Sim)';
+          connectionPill.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-400/40';
+          toggleSimDisconnectBtn.textContent = 'Reconnect';
+        } else {
+          connectionPill.textContent = 'Connected (Demo)';
+          connectionPill.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-400/30';
+          toggleSimDisconnectBtn.textContent = 'Sim Disconnect';
+        }
+        if (appState.selectedGame === 'ludo') renderLudoPlayersBar();
+        if (appState.selectedGame === 'chess') updateChessStatusBar();
+      }
+
+      toggleSimDisconnectBtn.addEventListener('click', () => {
+        if (!appState.matchId) return;
+        appState.simulatedDisconnected = !appState.simulatedDisconnected;
+        updateConnectionUI();
+        appendMatchSystemMessage(
+          appState.simulatedDisconnected
+            ? 'Player connection paused (simulated disconnect). Moves paused until reconnected.'
+            : 'Player reconnected safely. Turn gameplay resumed.'
+        );
+        showToast(appState.simulatedDisconnected ? 'Simulated disconnect active' : 'Reconnected to match');
+      });
+
+      // =====================================================================
+      // SESSION-ISOLATED TEXT CHAT (PER MATCH ID, SPAM & PROFANITY GUARD)
+      // =====================================================================
+      const BLOCKED_WORDS = ['spam', 'scam', 'idiot', 'stupid', 'trash'];
+
+      function ensureMatchChat(matchId) {
+        if (!appState.chatStoreByMatchId[matchId]) {
+          appState.chatStoreByMatchId[matchId] = [
+            {
+              sender: 'System',
+              time: formatTimeNow(),
+              text: `Match ${matchId.slice(-6)} chat initialized. Text-only session chat.`,
+              system: true,
+            },
+          ];
+        }
+        return appState.chatStoreByMatchId[matchId];
+      }
+
+      function formatTimeNow() {
+        const d = new Date();
+        return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+
+      function appendMatchSystemMessage(text) {
+        if (!appState.matchId) return;
+        const list = ensureMatchChat(appState.matchId);
+        list.push({ sender: 'System', time: formatTimeNow(), text, system: true });
+        renderMatchChat();
+      }
+
+      function sanitizeChatText(raw) {
+        let cleaned = raw.trim().replace(/\s+/g, ' ');
+        for (const word of BLOCKED_WORDS) {
+          const re = new RegExp(`\\b${word}\\b`, 'gi');
+          cleaned = cleaned.replace(re, '•••');
+        }
+        return cleaned;
+      }
+
+      function renderMatchChat() {
+        if (!appState.matchId) return;
+        const list = ensureMatchChat(appState.matchId);
+        chatScopeLabel.textContent = `Match ${appState.matchId.slice(-6)} · Text-Only`;
+
+        matchChatMessages.innerHTML = list
+          .map((m) => {
+            if (m.system) {
+              return `<div class="text-[11px] text-amber-400/90 px-2 py-1 rounded-lg bg-amber-500/10">${escapeHtml(m.text)} <span class="opacity-70">(${escapeHtml(m.time)})</span></div>`;
+            }
+            return `
+              <div class="text-xs px-2.5 py-1.5 rounded-xl bg-black/15 dark:bg-white/[0.04]">
+                <div class="flex items-center justify-between gap-2 text-[10px] text-[var(--text-secondary)] mb-0.5">
+                  <span class="font-bold text-[var(--text-primary)]">${escapeHtml(m.sender)}</span>
+                  <span>${escapeHtml(m.time)}</span>
+                </div>
+                <p class="break-words leading-snug">${escapeHtml(m.text)}</p>
+              </div>
+            `;
+          })
+          .join('');
+
+        matchChatMessages.scrollTop = matchChatMessages.scrollHeight;
+      }
+
+      matchChatForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!appState.matchId) return;
+        if (appState.simulatedDisconnected) {
+          showToast('Reconnect before sending chat messages');
+          return;
+        }
+        const now = Date.now();
+        const lastSent = appState.lastChatAtByUser['you'] || 0;
+        if (now - lastSent < 1200) {
+          showToast('Slow down — please wait a second between messages');
+          return;
+        }
+        const raw = matchChatInput.value.trim();
+        if (!raw) return;
+
+        appState.lastChatAtByUser['you'] = now;
+        const list = ensureMatchChat(appState.matchId);
+        list.push({
+          sender: 'You',
+          time: formatTimeNow(),
+          text: sanitizeChatText(raw),
+          system: false,
+        });
+        matchChatInput.value = '';
+        renderMatchChat();
+      });
+
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      // =====================================================================
+      // LUDO ENGINE (4 PLAYERS, 4 TOKENS EACH, DICE, CAPTURES, SAFE, HOME)
+      // =====================================================================
+      // 52 outer clockwise squares (row, col in 0..14)
+      const LUDO_MAIN_PATH = [
+        [6,1],[6,2],[6,3],[6,4],[6,5],
+        [5,6],[4,6],[3,6],[2,6],[1,6],[0,6],
+        [0,7],[0,8],
+        [1,8],[2,8],[3,8],[4,8],[5,8],
+        [6,9],[6,10],[6,11],[6,12],[6,13],[6,14],
+        [7,14],[8,14],
+        [8,13],[8,12],[8,11],[8,10],[8,9],
+        [9,8],[10,8],[11,8],[12,8],[13,8],[14,8],
+        [14,7],[14,6],
+        [13,6],[12,6],[11,6],[10,6],[9,6],
+        [8,5],[8,4],[8,3],[8,2],[8,1],[8,0],
+        [7,0],[6,0]
+      ];
+
+      // Safe square indices on LUDO_MAIN_PATH (start squares + star squares)
+      const LUDO_SAFE_INDICES = new Set([0, 8, 13, 21, 26, 34, 39, 47]);
+
+      const LUDO_COLORS = [
+        { id: 'red', name: 'Red', hex: '#EF4444', startOffset: 0, homeLane: [[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]], yardCells: [[2,2],[2,3],[3,2],[3,3]] },
+        { id: 'green', name: 'Green', hex: '#10B981', startOffset: 13, homeLane: [[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]], yardCells: [[2,11],[2,12],[3,11],[3,12]] },
+        { id: 'yellow', name: 'Yellow', hex: '#F59E0B', startOffset: 26, homeLane: [[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]], yardCells: [[11,11],[11,12],[12,11],[12,12]] },
+        { id: 'blue', name: 'Blue', hex: '#3B82F6', startOffset: 39, homeLane: [[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]], yardCells: [[11,2],[11,3],[12,2],[12,3]] },
+      ];
+
+      // progress: -1 = in yard, 0..50 = main track steps from player startOffset, 51..55 = home stretch, 56 = home goal
+      let ludoState = null;
+
+      function createNewLudoState() {
+        return {
+          players: [
+            { colorIdx: 0, username: 'You (Red)', isHuman: true, tokens: [-1, -1, -1, -1] },
+            { colorIdx: 1, username: 'Nadia (Green)', isHuman: false, tokens: [-1, -1, -1, -1] },
+            { colorIdx: 2, username: 'Aarav (Yellow)', isHuman: false, tokens: [-1, -1, -1, -1] },
+            { colorIdx: 3, username: 'Chloe (Blue)', isHuman: false, tokens: [-1, -1, -1, -1] },
+          ],
+          turnIdx: 0,
+          diceValue: null,
+          diceRolled: false,
+          rollingAnim: false,
+          gameOver: false,
+          winner: null,
+        };
+      }
+
+      function getLudoTokenCoords(colorIdx, tokenIdx, progress) {
+        const cfg = LUDO_COLORS[colorIdx];
+        if (progress === -1) {
+          return cfg.yardCells[tokenIdx];
+        }
+        if (progress >= 0 && progress <= 50) {
+          const mainIdx = (cfg.startOffset + progress) % 52;
+          return LUDO_MAIN_PATH[mainIdx];
+        }
+        if (progress >= 51 && progress <= 55) {
+          return cfg.homeLane[progress - 51];
+        }
+        // progress === 56 (home goal)
+        const goalOffsets = [[6,6],[6,8],[8,8],[8,6]];
+        const base = goalOffsets[colorIdx];
+        return [base[0] + (tokenIdx % 2 === 0 ? -0.2 : 0.2), base[1] + (tokenIdx < 2 ? -0.2 : 0.2)];
+      }
+
+      function canLudoTokenMove(progress, dice) {
+        if (!dice) return false;
+        if (progress === -1) return dice === 6;
+        if (progress >= 0 && progress < 56) return progress + dice <= 56;
+        return false;
+      }
+
+      function getMovableLudoTokens(playerIdx) {
+        if (!ludoState || !ludoState.diceRolled || ludoState.gameOver) return [];
+        const p = ludoState.players[playerIdx];
+        return p.tokens
+          .map((prog, tIdx) => (canLudoTokenMove(prog, ludoState.diceValue) ? tIdx : -1))
+          .filter((tIdx) => tIdx !== -1);
+      }
+
+      function advanceLudoTurn(rolledSix) {
+        if (rolledSix && !ludoState.gameOver) {
+          ludoState.diceRolled = false;
+          ludoState.diceValue = null;
+          ludoInstructionText.textContent = `Rolled a 6! ${ludoState.players[ludoState.turnIdx].username} gets a bonus roll.`;
+        } else {
+          ludoState.turnIdx = (ludoState.turnIdx + 1) % 4;
+          ludoState.diceRolled = false;
+          ludoState.diceValue = null;
+          ludoInstructionText.textContent = `${ludoState.players[ludoState.turnIdx].username}'s turn to roll.`;
+        }
+        renderLudoAll();
+        scheduleBotLudoTurnIfNeeded();
+      }
+
+      function executeLudoTokenMove(playerIdx, tokenIdx) {
+        if (!ludoState || ludoState.gameOver) return;
+        if (appState.simulatedDisconnected) {
+          showToast('Simulated disconnect: reconnect to move tokens');
+          return;
+        }
+        if (playerIdx !== ludoState.turnIdx) {
+          showToast('Wait for your turn before moving a token');
+          return;
+        }
+        const movable = getMovableLudoTokens(playerIdx);
+        if (!movable.includes(tokenIdx)) {
+          showToast('Illegal token move for current dice roll');
+          return;
+        }
+
+        const player = ludoState.players[playerIdx];
+        const cfg = LUDO_COLORS[player.colorIdx];
+        const currentProg = player.tokens[tokenIdx];
+        const nextProg = currentProg === -1 ? 0 : currentProg + ludoState.diceValue;
+        player.tokens[tokenIdx] = nextProg;
+
+        // Check capture on main track (0..50) if not a safe square
+        if (nextProg >= 0 && nextProg <= 50) {
+          const targetMainIdx = (cfg.startOffset + nextProg) % 52;
+          if (!LUDO_SAFE_INDICES.has(targetMainIdx)) {
+            ludoState.players.forEach((otherP, oIdx) => {
+              if (oIdx === playerIdx) return;
+              const oCfg = LUDO_COLORS[otherP.colorIdx];
+              otherP.tokens.forEach((oProg, oTIdx) => {
+                if (oProg >= 0 && oProg <= 50) {
+                  const oMainIdx = (oCfg.startOffset + oProg) % 52;
+                  if (oMainIdx === targetMainIdx) {
+                    otherP.tokens[oTIdx] = -1;
+                    appendMatchSystemMessage(`${player.username} captured ${otherP.username}'s token!`);
+                  }
+                }
+              });
+            });
+          }
+        }
+
+        // Check winning condition: all 4 tokens at 56
+        if (player.tokens.every((t) => t === 56)) {
+          ludoState.gameOver = true;
+          ludoState.winner = player;
+          renderLudoAll();
+          appendMatchSystemMessage(`${player.username} brought all 4 tokens home and won Ludo!`);
+          showMatchResult(`${player.username} Wins Ludo!`, 'All 4 tokens reached the home goal.');
+          return;
+        }
+
+        advanceLudoTurn(ludoState.diceValue === 6);
+      }
+
+      function rollLudoDice() {
+        if (!ludoState || ludoState.gameOver || ludoState.rollingAnim) return;
+        if (appState.simulatedDisconnected) {
+          showToast('Simulated disconnect: reconnect to roll dice');
+          return;
+        }
+        if (ludoState.diceRolled) {
+          showToast('Select a highlighted token to move');
+          return;
+        }
+
+        ludoState.rollingAnim = true;
+        diceFaceValue.classList.add('dice-rolling');
+        rollDiceBtn.disabled = true;
+
+        setTimeout(() => {
+          const rolled = Math.floor(Math.random() * 6) + 1;
+          ludoState.rollingAnim = false;
+          ludoState.diceValue = rolled;
+          ludoState.diceRolled = true;
+          diceFaceValue.classList.remove('dice-rolling');
+          diceFaceValue.textContent = String(rolled);
+          diceResultLabel.textContent = `${rolled}`;
+          rollDiceBtn.disabled = false;
+
+          const activePlayer = ludoState.players[ludoState.turnIdx];
+          const movable = getMovableLudoTokens(ludoState.turnIdx);
+
+          if (movable.length === 0) {
+            ludoInstructionText.textContent = `${activePlayer.username} rolled ${rolled} — no legal token moves. Passing turn…`;
+            renderLudoAll();
+            setTimeout(() => advanceLudoTurn(false), 750);
+          } else {
+            ludoInstructionText.textContent = `${activePlayer.username} rolled ${rolled} — tap a pulsing token to move.`;
+            renderLudoAll();
+            if (!activePlayer.isHuman) {
+              setTimeout(() => {
+                if (ludoState && !ludoState.gameOver && ludoState.turnIdx !== 0) {
+                  executeLudoTokenMove(ludoState.turnIdx, movable[0]);
+                }
+              }, 600);
+            }
+          }
+        }, 380);
+      }
+
+      function scheduleBotLudoTurnIfNeeded() {
+        if (!ludoState || ludoState.gameOver || appState.simulatedDisconnected) return;
+        const p = ludoState.players[ludoState.turnIdx];
+        if (!p.isHuman) {
+          setTimeout(() => {
+            if (ludoState && !ludoState.gameOver && ludoState.turnIdx !== 0 && !appState.simulatedDisconnected) {
+              rollLudoDice();
+            }
+          }, 750);
+        }
+      }
+
+      rollDiceBtn.addEventListener('click', () => {
+        if (!ludoState || ludoState.gameOver) return;
+        if (ludoState.turnIdx !== 0) {
+          showToast(`It is ${ludoState.players[ludoState.turnIdx].username}'s turn`);
+          return;
+        }
+        rollLudoDice();
+      });
+
+      function renderLudoPlayersBar() {
+        if (!ludoState) return;
+        ludoPlayersBar.innerHTML = ludoState.players
+          .map((p, idx) => {
+            const cfg = LUDO_COLORS[p.colorIdx];
+            const isTurn = idx === ludoState.turnIdx && !ludoState.gameOver;
+            const homeCount = p.tokens.filter((t) => t === 56).length;
+            const connLabel = p.isHuman && appState.simulatedDisconnected ? 'Disconnected' : 'Online';
+            return `
+              <div class="rounded-2xl card-glass border p-2 flex items-center justify-between gap-2 ${isTurn ? 'ring-2 ring-amber-400 border-amber-400' : ''}">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background:${cfg.hex}"></span>
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold truncate">${escapeHtml(p.username)}</div>
+                    <div class="text-[10px] text-[var(--text-secondary)]">Home: ${homeCount}/4 · ${connLabel}</div>
+                  </div>
+                </div>
+                ${isTurn ? '<span class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[10px] font-bold shrink-0">TURN</span>' : ''}
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function renderLudoBoard() {
+        if (!ludoState) return;
+        ludoBoardEl.innerHTML = '';
+
+        // Build 15x15 base cells
+        for (let r = 0; r < 15; r++) {
+          for (let c = 0; c < 15; c++) {
+            const cell = document.createElement('div');
+            cell.className = 'ludo-cell';
+
+            // Yard zones
+            if (r < 6 && c < 6) cell.style.backgroundColor = 'rgba(239, 68, 68, 0.22)';
+            else if (r < 6 && c > 8) cell.style.backgroundColor = 'rgba(16, 185, 129, 0.22)';
+            else if (r > 8 && c > 8) cell.style.backgroundColor = 'rgba(245, 158, 11, 0.22)';
+            else if (r > 8 && c < 6) cell.style.backgroundColor = 'rgba(59, 130, 246, 0.22)';
+            // Center 3x3 home goal
+            else if (r >= 6 && r <= 8 && c >= 6 && c <= 8) {
+              cell.style.backgroundColor = 'rgba(139, 92, 246, 0.28)';
+              if (r === 7 && c === 7) cell.textContent = '★';
+            }
+            // Colored home lanes
+            else if (r === 7 && c >= 1 && c <= 6) cell.style.backgroundColor = 'rgba(239, 68, 68, 0.55)';
+            else if (c === 7 && r >= 1 && r <= 6) cell.style.backgroundColor = 'rgba(16, 185, 129, 0.55)';
+            else if (r === 7 && c >= 8 && c <= 13) cell.style.backgroundColor = 'rgba(245, 158, 11, 0.55)';
+            else if (c === 7 && r >= 8 && r <= 13) cell.style.backgroundColor = 'rgba(59, 130, 246, 0.55)';
+
+            // Safe star markers on main path
+            const pathIdx = LUDO_MAIN_PATH.findIndex(([pr, pc]) => pr === r && pc === c);
+            if (pathIdx !== -1 && LUDO_SAFE_INDICES.has(pathIdx)) {
+              const star = document.createElement('span');
+              star.textContent = '☆';
+              star.className = 'opacity-70 text-[10px] pointer-events-none';
+              cell.appendChild(star);
+            }
+
+            ludoBoardEl.appendChild(cell);
+          }
+        }
+
+        // Render tokens positioned over grid using percentage offsets
+        const movableIndices = new Set(getMovableLudoTokens(ludoState.turnIdx));
+
+        ludoState.players.forEach((p, pIdx) => {
+          const cfg = LUDO_COLORS[p.colorIdx];
+          p.tokens.forEach((prog, tIdx) => {
+            const [gr, gc] = getLudoTokenCoords(p.colorIdx, tIdx, prog);
+            const tokenEl = document.createElement('button');
+            tokenEl.type = 'button';
+            tokenEl.setAttribute('aria-label', `${p.username} token ${tIdx + 1}`);
+            const isMovable = pIdx === ludoState.turnIdx && movableIndices.has(tIdx) && p.isHuman;
+            tokenEl.className = `ludo-token ${isMovable ? 'ludo-token-movable' : ''}`;
+            tokenEl.style.backgroundColor = cfg.hex;
+            tokenEl.style.position = 'absolute';
+            tokenEl.style.left = `${((gc + 0.1) / 15) * 100}%`;
+            tokenEl.style.top = `${((gr + 0.1) / 15) * 100}%`;
+            tokenEl.style.width = `${(0.8 / 15) * 100}%`;
+            tokenEl.style.height = `${(0.8 / 15) * 100}%`;
+            tokenEl.textContent = String(tIdx + 1);
+
+            tokenEl.addEventListener('click', (e) => {
+              e.stopPropagation();
+              executeLudoTokenMove(pIdx, tIdx);
+            });
+
+            ludoBoardEl.appendChild(tokenEl);
+          });
+        });
+      }
+
+      function renderLudoAll() {
+        if (!ludoState) return;
+        const activeP = ludoState.players[ludoState.turnIdx];
+        turnBannerText.textContent = ludoState.gameOver
+          ? `Winner: ${ludoState.winner ? ludoState.winner.username : 'Match Complete'}`
+          : `Active Turn: ${activeP.username}`;
+        renderLudoPlayersBar();
+        renderLudoBoard();
+      }
+
+      // =====================================================================
+      // CHESS ENGINE (STANDARD RULES, CASTLING, EN PASSANT, PROMOTION, DRAW)
+      // =====================================================================
+      const PIECE_GLYPHS = {
+        wk: '♔', wq: '♕', wr: '♖', wb: '♗', wn: '♘', wp: '♙',
+        bk: '♚', bq: '♛', br: '♜', bb: '♝', bn: '♞', bp: '♟',
+      };
+
+      let chessState = null;
+
+      function createInitialChessBoard() {
+        const back = ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'];
+        const board = Array.from({ length: 8 }, () => Array(8).fill(null));
+        for (let c = 0; c < 8; c++) {
+          board[0][c] = { color: 'b', type: back[c] };
+          board[1][c] = { color: 'b', type: 'p' };
+          board[6][c] = { color: 'w', type: 'p' };
+          board[7][c] = { color: 'w', type: back[c] };
+        }
+        return board;
+      }
+
+      function createNewChessState() {
+        return {
+          board: createInitialChessBoard(),
+          turn: 'w',
+          selected: null, // [r, c]
+          legalTargets: [], // [{ r, c, special }]
+          castling: { wK: true, wQ: true, bK: true, bQ: true },
+          enPassant: null, // [r, c] target square for en passant capture
+          halfMoveClock: 0,
+          history: [],
+          pendingPromotion: null, // { fromR, fromC, toR, toC, special }
+          gameOver: false,
+          resultText: null,
+        };
+      }
+
+      function inBounds(r, c) {
+        return r >= 0 && r < 8 && c >= 0 && c < 8;
+      }
+
+      function cloneBoard(b) {
+        return b.map((row) => row.map((cell) => (cell ? { ...cell } : null)));
+      }
+
+      function findKing(board, color) {
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const p = board[r][c];
+            if (p && p.color === color && p.type === 'k') return [r, c];
+          }
+        }
+        return null;
+      }
+
+      function isSquareAttacked(board, targetR, targetC, byColor) {
+        // Pawn attacks
+        const pawnDir = byColor === 'w' ? -1 : 1;
+        // A pawn of byColor attacks (r, c) from (targetR - pawnDir, targetC ± 1)
+        const pr = targetR - pawnDir;
+        for (const dc of [-1, 1]) {
+          const pc = targetC + dc;
+          if (inBounds(pr, pc)) {
+            const p = board[pr][pc];
+            if (p && p.color === byColor && p.type === 'p') return true;
+          }
+        }
+
+        // Knight attacks
+        const knightDeltas = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+        for (const [dr, dc] of knightDeltas) {
+          const nr = targetR + dr;
+          const nc = targetC + dc;
+          if (inBounds(nr, nc)) {
+            const p = board[nr][nc];
+            if (p && p.color === byColor && p.type === 'n') return true;
+          }
+        }
+
+        // King attacks (adjacent)
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            if (dr === 0 && dc === 0) continue;
+            const nr = targetR + dr;
+            const nc = targetC + dc;
+            if (inBounds(nr, nc)) {
+              const p = board[nr][nc];
+              if (p && p.color === byColor && p.type === 'k') return true;
+            }
+          }
+        }
+
+        // Orthogonal rays (Rook / Queen)
+        const ortho = [[-1,0],[1,0],[0,-1],[0,1]];
+        for (const [dr, dc] of ortho) {
+          let nr = targetR + dr;
+          let nc = targetC + dc;
+          while (inBounds(nr, nc)) {
+            const p = board[nr][nc];
+            if (p) {
+              if (p.color === byColor && (p.type === 'r' || p.type === 'q')) return true;
+              break;
+            }
+            nr += dr;
+            nc += dc;
+          }
+        }
+
+        // Diagonal rays (Bishop / Queen)
+        const diag = [[-1,-1],[-1,1],[1,-1],[1,1]];
+        for (const [dr, dc] of diag) {
+          let nr = targetR + dr;
+          let nc = targetC + dc;
+          while (inBounds(nr, nc)) {
+            const p = board[nr][nc];
+            if (p) {
+              if (p.color === byColor && (p.type === 'b' || p.type === 'q')) return true;
+              break;
+            }
+            nr += dr;
+            nc += dc;
+          }
+        }
+
+        return false;
+      }
+
+      function isInCheck(board, color) {
+        const kPos = findKing(board, color);
+        if (!kPos) return false;
+        return isSquareAttacked(board, kPos[0], kPos[1], color === 'w' ? 'b' : 'w');
+      }
+
+      function getPseudoLegalMovesForPiece(stateObj, r, c) {
+        const piece = stateObj.board[r][c];
+        if (!piece) return [];
+        const moves = [];
+        const enemy = piece.color === 'w' ? 'b' : 'w';
+
+        if (piece.type === 'p') {
+          const dir = piece.color === 'w' ? -1 : 1;
+          const startRow = piece.color === 'w' ? 6 : 1;
+          const promoRow = piece.color === 'w' ? 0 : 7;
+
+          // 1 step forward
+          const r1 = r + dir;
+          if (inBounds(r1, c) && !stateObj.board[r1][c]) {
+            moves.push({ r: r1, c, special: r1 === promoRow ? 'promo' : null });
+            // 2 steps forward from start
+            const r2 = r + dir * 2;
+            if (r === startRow && inBounds(r2, c) && !stateObj.board[r2][c]) {
+              moves.push({ r: r2, c, special: 'double' });
+            }
+          }
+
+          // Diagonal captures + en passant
+          for (const dc of [-1, 1]) {
+            const cc = c + dc;
+            if (!inBounds(r1, cc)) continue;
+            const target = stateObj.board[r1][cc];
+            if (target && target.color === enemy) {
+              moves.push({ r: r1, c: cc, special: r1 === promoRow ? 'promo' : null });
+            } else if (
+              stateObj.enPassant &&
+              stateObj.enPassant[0] === r1 &&
+              stateObj.enPassant[1] === cc
+            ) {
+              moves.push({ r: r1, c: cc, special: 'enpassant' });
+            }
+          }
+        } else if (piece.type === 'n') {
+          const deltas = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+          for (const [dr, dc] of deltas) {
+            const nr = r + dr;
+            const nc = c + dc;
+            if (inBounds(nr, nc)) {
+              const t = stateObj.board[nr][nc];
+              if (!t || t.color === enemy) moves.push({ r: nr, c: nc, special: null });
+            }
+          }
+        } else if (piece.type === 'k') {
+          for (let dr = -1; dr <= 1; dr++) {
+            for (let dc = -1; dc <= 1; dc++) {
+              if (dr === 0 && dc === 0) continue;
+              const nr = r + dr;
+              const nc = c + dc;
+              if (inBounds(nr, nc)) {
+                const t = stateObj.board[nr][nc];
+                if (!t || t.color === enemy) moves.push({ r: nr, c: nc, special: null });
+              }
+            }
+          }
+
+          // Castling
+          if (!isInCheck(stateObj.board, piece.color)) {
+            const homeRow = piece.color === 'w' ? 7 : 0;
+            if (r === homeRow && c === 4) {
+              const canK = piece.color === 'w' ? stateObj.castling.wK : stateObj.castling.bK;
+              const canQ = piece.color === 'w' ? stateObj.castling.wQ : stateObj.castling.bQ;
+
+              if (canK && !stateObj.board[homeRow][5] && !stateObj.board[homeRow][6]) {
+                if (!isSquareAttacked(stateObj.board, homeRow, 5, enemy) && !isSquareAttacked(stateObj.board, homeRow, 6, enemy)) {
+                  moves.push({ r: homeRow, c: 6, special: 'castleK' });
+                }
+              }
+              if (canQ && !stateObj.board[homeRow][3] && !stateObj.board[homeRow][2] && !stateObj.board[homeRow][1]) {
+                if (!isSquareAttacked(stateObj.board, homeRow, 3, enemy) && !isSquareAttacked(stateObj.board, homeRow, 2, enemy)) {
+                  moves.push({ r: homeRow, c: 2, special: 'castleQ' });
+                }
+              }
+            }
+          }
+        } else {
+          // Sliding pieces: r, b, q
+          const dirs = [];
+          if (piece.type === 'r' || piece.type === 'q') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+          if (piece.type === 'b' || piece.type === 'q') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+
+          for (const [dr, dc] of dirs) {
+            let nr = r + dr;
+            let nc = c + dc;
+            while (inBounds(nr, nc)) {
+              const t = stateObj.board[nr][nc];
+              if (!t) {
+                moves.push({ r: nr, c: nc, special: null });
+              } else {
+                if (t.color === enemy) moves.push({ r: nr, c: nc, special: null });
+                break;
+              }
+              nr += dr;
+              nc += dc;
+            }
+          }
+        }
+
+        return moves;
+      }
+
+      function applyMoveToBoardCopy(board, fromR, fromC, toR, toC, special, promoType) {
+        const next = cloneBoard(board);
+        const moving = next[fromR][fromC];
+        next[fromR][fromC] = null;
+
+        if (special === 'enpassant') {
+          const capturedRow = moving.color === 'w' ? toR + 1 : toR - 1;
+          next[capturedRow][toC] = null;
+        }
+
+        if (special === 'castleK') {
+          const rook = next[fromR][7];
+          next[fromR][7] = null;
+          next[fromR][5] = rook;
+        } else if (special === 'castleQ') {
+          const rook = next[fromR][0];
+          next[fromR][0] = null;
+          next[fromR][3] = rook;
+        }
+
+        if (special === 'promo') {
+          next[toR][toC] = { color: moving.color, type: promoType || 'q' };
+        } else {
+          next[toR][toC] = moving;
+        }
+
+        return next;
+      }
+
+      function getLegalMovesForSquare(stateObj, r, c) {
+        const piece = stateObj.board[r][c];
+        if (!piece || piece.color !== stateObj.turn) return [];
+        const pseudo = getPseudoLegalMovesForPiece(stateObj, r, c);
+        return pseudo.filter((m) => {
+          const testBoard = applyMoveToBoardCopy(stateObj.board, r, c, m.r, m.c, m.special, 'q');
+          return !isInCheck(testBoard, piece.color);
+        });
+      }
+
+      function hasAnyLegalMove(stateObj, color) {
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const p = stateObj.board[r][c];
+            if (p && p.color === color) {
+              const pseudo = getPseudoLegalMovesForPiece(stateObj, r, c);
+              for (const m of pseudo) {
+                const testBoard = applyMoveToBoardCopy(stateObj.board, r, c, m.r, m.c, m.special, 'q');
+                if (!isInCheck(testBoard, color)) return true;
+              }
+            }
+          }
+        }
+        return false;
+      }
+
+      function coordToAlgebraic(r, c) {
+        return `${String.fromCharCode(97 + c)}${8 - r}`;
+      }
+
+      function finalizeChessMove(fromR, fromC, toR, toC, special, promoType) {
+        if (!chessState || chessState.gameOver) return;
+        const moving = chessState.board[fromR][fromC];
+        const capturedTarget = chessState.board[toR][toC] || (special === 'enpassant');
+
+        chessState.board = applyMoveToBoardCopy(chessState.board, fromR, fromC, toR, toC, special, promoType);
+
+        // Update castling rights
+        if (moving.type === 'k') {
+          if (moving.color === 'w') { chessState.castling.wK = false; chessState.castling.wQ = false; }
+          else { chessState.castling.bK = false; chessState.castling.bQ = false; }
+        }
+        if (moving.type === 'r') {
+          if (fromR === 7 && fromC === 7) chessState.castling.wK = false;
+          if (fromR === 7 && fromC === 0) chessState.castling.wQ = false;
+          if (fromR === 0 && fromC === 7) chessState.castling.bK = false;
+          if (fromR === 0 && fromC === 0) chessState.castling.bQ = false;
+        }
+        if (toR === 7 && toC === 7) chessState.castling.wK = false;
+        if (toR === 7 && toC === 0) chessState.castling.wQ = false;
+        if (toR === 0 && toC === 7) chessState.castling.bK = false;
+        if (toR === 0 && toC === 0) chessState.castling.bQ = false;
+
+        // En passant target square
+        if (special === 'double') {
+          chessState.enPassant = [(fromR + toR) / 2, fromC];
+        } else {
+          chessState.enPassant = null;
+        }
+
+        // Half-move clock for 50-move draw
+        if (moving.type === 'p' || capturedTarget) {
+          chessState.halfMoveClock = 0;
+        } else {
+          chessState.halfMoveClock += 1;
+        }
+
+        const notation = `${coordToAlgebraic(fromR, fromC)}→${coordToAlgebraic(toR, toC)}${promoType ? '=' + promoType.toUpperCase() : ''}`;
+        chessState.history.push(notation);
+        chessState.selected = null;
+        chessState.legalTargets = [];
+        chessState.pendingPromotion = null;
+        promotionChooser.classList.add('hidden');
+
+        const nextTurn = chessState.turn === 'w' ? 'b' : 'w';
+        chessState.turn = nextTurn;
+
+        const nextHasMoves = hasAnyLegalMove(chessState, nextTurn);
+        const nextInCheck = isInCheck(chessState.board, nextTurn);
+
+        if (!nextHasMoves && nextInCheck) {
+          const winnerLabel = nextTurn === 'w' ? 'Black' : 'White';
+          chessState.gameOver = true;
+          chessState.resultText = `Checkmate — ${winnerLabel} wins!`;
+          renderChessAll();
+          appendMatchSystemMessage(`Checkmate! ${winnerLabel} wins the match.`);
+          showMatchResult(`Checkmate — ${winnerLabel} Wins!`, `Decided after ${chessState.history.length} moves.`);
+          return;
+        }
+
+        if (!nextHasMoves && !nextInCheck) {
+          chessState.gameOver = true;
+          chessState.resultText = 'Draw by Stalemate';
+          renderChessAll();
+          appendMatchSystemMessage('Game drawn by stalemate.');
+          showMatchResult('Draw — Stalemate', 'No legal moves available and king is not in check.');
+          return;
+        }
+
+        if (chessState.halfMoveClock >= 100) {
+          chessState.gameOver = true;
+          chessState.resultText = 'Draw (50-move rule)';
+          renderChessAll();
+          appendMatchSystemMessage('Game drawn by 50-move rule.');
+          showMatchResult('Draw — 50-Move Rule', 'Fifty consecutive moves without pawn advance or capture.');
+          return;
+        }
+
+        renderChessAll();
+      }
+
+      function handleChessSquareClick(r, c) {
+        if (!chessState || chessState.gameOver || chessState.pendingPromotion) return;
+        if (appState.simulatedDisconnected) {
+          showToast('Simulated disconnect: reconnect to move pieces');
+          return;
+        }
+
+        const clickedPiece = chessState.board[r][c];
+        const targetMatch = chessState.legalTargets.find((t) => t.r === r && t.c === c);
+
+        if (chessState.selected && targetMatch) {
+          const [fr, fc] = chessState.selected;
+          if (targetMatch.special === 'promo') {
+            chessState.pendingPromotion = { fromR: fr, fromC: fc, toR: r, toC: c, special: 'promo' };
+            promotionChooser.classList.remove('hidden');
+            return;
+          }
+          finalizeChessMove(fr, fc, r, c, targetMatch.special, null);
+          return;
+        }
+
+        if (clickedPiece && clickedPiece.color === chessState.turn) {
+          chessState.selected = [r, c];
+          chessState.legalTargets = getLegalMovesForSquare(chessState, r, c);
+        } else {
+          if (clickedPiece && clickedPiece.color !== chessState.turn) {
+            showToast(`It is ${chessState.turn === 'w' ? 'White' : 'Black'}'s turn`);
+          }
+          chessState.selected = null;
+          chessState.legalTargets = [];
+        }
+
+        renderChessBoard();
+      }
+
+      document.querySelectorAll('.promo-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!chessState || !chessState.pendingPromotion) return;
+          const promoType = btn.getAttribute('data-promo') || 'q';
+          const { fromR, fromC, toR, toC, special } = chessState.pendingPromotion;
+          finalizeChessMove(fromR, fromC, toR, toC, special, promoType);
+        });
+      });
+
+      function updateChessStatusBar() {
+        if (!chessState) return;
+        const turnSide = chessState.turn === 'w' ? 'White' : 'Black';
+        const inChk = !chessState.gameOver && isInCheck(chessState.board, chessState.turn);
+        turnBannerText.textContent = chessState.gameOver
+          ? `Result: ${chessState.resultText}`
+          : `Active Turn: ${turnSide}${inChk ? ' (In Check!)' : ''}`;
+        chessStatusBadge.textContent = chessState.gameOver
+          ? chessState.resultText
+          : `${turnSide} to move${inChk ? ' · CHECK' : ''}`;
+      }
+
+      function renderChessBoard() {
+        if (!chessState) return;
+        chessBoardEl.innerHTML = '';
+
+        const sel = chessState.selected;
+        const legalSet = new Set(chessState.legalTargets.map((t) => `${t.r},${t.c}`));
+
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const sq = document.createElement('button');
+            sq.type = 'button';
+            const isLight = (r + c) % 2 === 0;
+            sq.className = `chess-sq ${isLight ? 'chess-sq-light' : 'chess-sq-dark'}`;
+            sq.setAttribute('aria-label', `Square ${coordToAlgebraic(r, c)}`);
+
+            if (sel && sel[0] === r && sel[1] === c) {
+              sq.style.outline = '3px solid #F59E0B';
+              sq.style.outlineOffset = '-3px';
+            }
+
+            const piece = chessState.board[r][c];
+            if (piece) {
+              const glyph = document.createElement('span');
+              glyph.className = `chess-piece ${piece.color === 'w' ? 'chess-piece-white' : 'chess-piece-black'}`;
+              glyph.textContent = PIECE_GLYPHS[`${piece.color}${piece.type}`] || '';
+              sq.appendChild(glyph);
+            }
+
+            if (legalSet.has(`${r},${c}`)) {
+              const marker = document.createElement('span');
+              marker.className = piece ? 'chess-legal-capture' : 'chess-legal-dot';
+              sq.appendChild(marker);
+            }
+
+            sq.addEventListener('click', () => handleChessSquareClick(r, c));
+            chessBoardEl.appendChild(sq);
+          }
+        }
+      }
+
+      function renderChessHistory() {
+        if (!chessState) return;
+        if (chessState.history.length === 0) {
+          chessHistoryList.innerHTML = '<span>No moves yet.</span>';
+          return;
+        }
+        chessHistoryList.innerHTML = chessState.history
+          .map((mv, i) => `<span class="px-2 py-0.5 rounded-md bg-white/10 font-mono text-[11px]">${i + 1}. ${escapeHtml(mv)}</span>`)
+          .join('');
+      }
+
+      function renderChessAll() {
+        updateChessStatusBar();
+        renderChessBoard();
+        renderChessHistory();
+      }
+
+      // =====================================================================
+      // MATCH SESSION LAUNCH, REMATCH & DRAW/RESIGN CONTROLS
+      // =====================================================================
+      function launchGameSession(gameType) {
+        const id = `match_${gameType}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+        appState.matchId = id;
+        appState.selectedGame = gameType;
+        appState.simulatedDisconnected = false;
+        updateConnectionUI();
+
+        gameTitleLabel.textContent = gameType === 'ludo' ? 'LUDO (4P)' : 'CHESS (2P)';
+        matchIdLabel.textContent = `#${id.slice(-6)}`;
+
+        ludoStage.classList.toggle('hidden', gameType !== 'ludo');
+        chessStage.classList.toggle('hidden', gameType !== 'chess');
+
+        if (gameType === 'ludo') {
+          ludoState = createNewLudoState();
+          diceFaceValue.textContent = '🎲';
+          diceResultLabel.textContent = 'Not rolled';
+          ludoInstructionText.textContent = 'Roll the dice to begin your turn. Roll 6 to move a token out of Yard.';
+          renderLudoAll();
+          offerDrawOrPassBtn.textContent = 'Pass Turn';
+        } else {
+          chessState = createNewChessState();
+          promotionChooser.classList.add('hidden');
+          renderChessAll();
+          offerDrawOrPassBtn.textContent = 'Offer Draw';
+        }
+
+        ensureMatchChat(id);
+        renderMatchChat();
+        setView('game');
+        showToast(`Started ${gameType.toUpperCase()} demo match`);
+      }
+
+      function startRematch() {
+        if (!appState.selectedGame) return;
+        appState.simulatedDisconnected = false;
+        updateConnectionUI();
+        launchGameSession(appState.selectedGame);
+        showToast('Started fresh rematch (new isolated chat session)');
+      }
+
+      rematchBtn.addEventListener('click', startRematch);
+
+      offerDrawOrPassBtn.addEventListener('click', () => {
+        if (!appState.matchId) return;
+        if (appState.selectedGame === 'chess' && chessState && !chessState.gameOver) {
+          chessState.gameOver = true;
+          chessState.resultText = 'Draw by Mutual Agreement';
+          renderChessAll();
+          appendMatchSystemMessage('Match ended in a draw by agreement (Demo).');
+          showMatchResult('Draw by Agreement', 'Both players agreed to a draw in this demo match.');
+        } else if (appState.selectedGame === 'ludo' && ludoState && !ludoState.gameOver) {
+          advanceLudoTurn(false);
+          appendMatchSystemMessage('Turn passed.');
+        }
+      });
+
+      // =====================================================================
+      // APPROVED GLOBAL BOTTOM NAVIGATION (PLACEHOLDER FEEDBACK)
+      // =====================================================================
+      document.querySelectorAll('.global-nav-item').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = btn.getAttribute('data-global-nav');
+          if (item === 'GAMES') {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast('MEEi GAMES');
+          } else {
+            showToast(`${item} — navigation placeholder in Games demo`);
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maya Johnson — Creator Bio & Storefront UI/UX Kit</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            espresso: {
+              950: '#0D0A08',
+              900: '#120F0D',
+              800: '#1C1714',
+              700: '#26201C',
+              600: '#332B26',
+            },
+            sand: {
+              200: '#EAD8C3',
+              300: '#D6B999',
+              400: '#BFA07E',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+            script: ['Caveat', 'cursive'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --canvas-bg: #120F0D;
+      --card-bg: #1C1714;
+      --elev-bg: #26201C;
+      --accent-color: #D6B999;
+      --text-primary: #F7F3EE;
+      --text-secondary: #C8BEB4;
+      --text-muted: #968B80;
+      --border-subtle: rgba(255, 255, 255, 0.10);
+      --card-radius: 16px;
+      --cta-bg: #FFFFFF;
+      --cta-text: #0D0A08;
+    }
+
+    /* Custom scrollbar for smooth editorial feel */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(214, 185, 153, 0.25); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(214, 185, 153, 0.45); }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Dynamic Live Theme Bindings inside Phone Preview */
+    .live-canvas { background-color: var(--canvas-bg); color: var(--text-primary); }
+    .live-card { background-color: var(--card-bg); border-color: var(--border-subtle); border-radius: var(--card-radius); }
+    .live-elev { background-color: var(--elev-bg); }
+    .live-accent { color: var(--accent-color); }
+    .live-accent-bg { background-color: var(--accent-color); color: #0D0A08; }
+    .live-text-primary { color: var(--text-primary); }
+    .live-text-secondary { color: var(--text-secondary); }
+    .live-text-muted { color: var(--text-muted); }
+    .live-border { border-color: var(--border-subtle); }
+    .live-cta { background-color: var(--cta-bg); color: var(--cta-text); }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-espresso-950 text-[#F7F3EE] font-sans antialiased selection:bg-sand-300 selection:text-espresso-900 min-h-screen flex flex-col">
+
+  <!-- Top Workspace Switcher & Export Bar -->
+  <header class="sticky top-0 z-40 bg-espresso-900/95 backdrop-blur-md border-b border-white/10 px-3 sm:px-5 py-2.5">
+    <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-sand-300 to-amber-700 flex items-center justify-center text-espresso-950 font-bold text-sm shadow-md">
+          MJ
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm font-semibold text-[#F7F3EE] leading-tight">Creator Bio Live Builder Studio</h1>
+            <span class="hidden sm:inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Live Sync
+            </span>
+          </div>
+          <p class="text-[11px] text-[#968B80]">Real-Time Visual Editor · Mobile Preview · Code Generator</p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher Tabs (Split Studio on Desktop, Toggleable on Mobile) -->
+      <div class="flex items-center bg-espresso-800 p-1 rounded-full border border-white/10">
+        <button id="tab-studio" onclick="switchWorkspace('studio')"
+          class="px-3 py-1.5 rounded-full text-xs font-semibold transition-all bg-white text-espresso-900 shadow-sm flex items-center gap-1.5">
+          <span>✦</span> <span class="hidden md:inline">Split Studio</span><span class="md:hidden">Preview</span>
+        </button>
+        <button id="tab-editor-mobile" onclick="switchWorkspace('editor')"
+          class="md:hidden px-3 py-1.5 rounded-full text-xs font-semibold transition-all text-[#C8BEB4] hover:text-white flex items-center gap-1.5">
+          <span>✎</span> Edit
+        </button>
+        <button id="tab-code" onclick="switchWorkspace('code')"
+          class="px-3 py-1.5 rounded-full text-xs font-semibold transition-all text-[#C8BEB4] hover:text-white flex items-center gap-1.5">
+          <span>&lt;/&gt;</span> Live Code
+        </button>
+      </div>
+
+      <!-- Studio Quick Actions: Bag + Export HTML + Export JSON + Reset -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button onclick="openCartDrawer()"
+          class="relative flex items-center gap-1.5 bg-espresso-800 hover:bg-espresso-700 border border-white/10 px-2.5 py-1.5 rounded-full text-xs font-medium text-[#F7F3EE] transition">
+          <svg class="w-3.5 h-3.5 text-sand-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+          </svg>
+          <span class="hidden sm:inline">Bag</span>
+          <span id="top-cart-badge" class="bg-sand-300 text-espresso-950 text-[10px] font-bold px-1.5 rounded-full">0</span>
+        </button>
+
+        <button onclick="exportJSONConfig()" title="Download JSON Config"
+          class="hidden sm:flex items-center gap-1 bg-espresso-800 hover:bg-espresso-700 border border-white/10 px-2.5 py-1.5 rounded-full text-xs font-medium text-[#C8BEB4] hover:text-white transition">
+          <span>JSON</span>
+        </button>
+
+        <button onclick="downloadStandaloneHTML()"
+          class="flex items-center gap-1.5 bg-sand-300 hover:bg-sand-200 text-espresso-950 font-bold px-3 py-1.5 rounded-full text-xs transition shadow-sm">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
+          </svg>
+          <span>Export HTML</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== VIEW 1: SPLIT STUDIO (LIVE EDITOR + MOBILE PREVIEW) ==================== -->
+  <main id="view-studio" class="flex-1 max-w-[1440px] w-full mx-auto grid grid-cols-1 md:grid-cols-12">
+
+    <!-- LEFT PANEL: REAL-TIME VISUAL & CONTENT EDITOR -->
+    <aside id="studio-editor-panel" class="hidden md:flex md:col-span-6 lg:col-span-7 flex-col border-r border-white/10 bg-espresso-900/60 h-[calc(100vh-57px)] overflow-hidden">
+      
+      <!-- Editor Sub-Navigation Pills -->
+      <div class="px-4 py-3 border-b border-white/10 bg-espresso-900 flex items-center justify-between gap-2 overflow-x-auto no-scrollbar shrink-0">
+        <div class="flex items-center gap-1.5">
+          <button onclick="setEditorSection('theme')" id="ed-nav-theme" class="ed-nav-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-sand-300 text-espresso-950 transition whitespace-nowrap">🎨 Theme & Style</button>
+          <button onclick="setEditorSection('profile')" id="ed-nav-profile" class="ed-nav-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-espresso-800 text-[#C8BEB4] hover:text-white transition whitespace-nowrap">👤 Profile & Hero</button>
+          <button onclick="setEditorSection('socials')" id="ed-nav-socials" class="ed-nav-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-espresso-800 text-[#C8BEB4] hover:text-white transition whitespace-nowrap">🔗 Socials</button>
+          <button onclick="setEditorSection('hub')" id="ed-nav-hub" class="ed-nav-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-espresso-800 text-[#C8BEB4] hover:text-white transition whitespace-nowrap">🗂 Quick Hub</button>
+          <button onclick="setEditorSection('video')" id="ed-nav-video" class="ed-nav-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-espresso-800 text-[#C8BEB4] hover:text-white transition whitespace-nowrap">🎬 Video</button>
+          <button onclick="setEditorSection('content')" id="ed-nav-content" class="ed-nav-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-espresso-800 text-[#C8BEB4] hover:text-white transition whitespace-nowrap">🛍 Posts & Shop</button>
+          <button onclick="setEditorSection('footer')" id="ed-nav-footer" class="ed-nav-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-espresso-800 text-[#C8BEB4] hover:text-white transition whitespace-nowrap">✉ Newsletter</button>
+        </div>
+
+        <button onclick="resetToDefault()" class="text-[11px] font-semibold text-rose-300 hover:text-rose-200 px-2.5 py-1 rounded-lg bg-rose-500/10 border border-rose-500/20 shrink-0 transition">
+          ↺ Reset
+        </button>
+      </div>
+
+      <!-- Scrollable Editor Controls Body -->
+      <div id="editor-controls-container" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
+        <!-- Dynamically rendered editor section controls -->
+      </div>
+    </aside>
+
+    <!-- RIGHT PANEL: LIVE INTERACTIVE MOBILE PHONE PREVIEW -->
+    <section id="studio-preview-panel" class="md:col-span-6 lg:col-span-5 flex flex-col items-center justify-start py-4 sm:py-6 px-2 sm:px-4 bg-[radial-gradient(ellipse_at_top,_#2A2019_0%,_#0D0A08_70%)] h-[calc(100vh-57px)] overflow-y-auto">
+      
+      <!-- Device Frame (iPhone 15 Pro Style on Desktop, Full Fluid on Mobile) -->
+      <div id="phone-shell" class="relative w-full max-w-[404px] live-canvas sm:rounded-[48px] sm:border-[9px] sm:border-[#241F1C] shadow-[0_30px_90px_rgba(0,0,0,0.85)] overflow-hidden flex flex-col shrink-0 transition-colors duration-200">
+        
+        <!-- Dynamic Island & Status Bar (Visible on sm+) -->
+        <div class="hidden sm:flex items-center justify-between px-7 pt-3 pb-1 text-[11px] font-semibold text-white/90 bg-transparent absolute top-0 inset-x-0 z-30 pointer-events-none">
+          <span>9:41</span>
+          <div class="w-24 h-6 bg-black rounded-full border border-white/5"></div>
+          <div class="flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 18c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm-4.9-2.3l1.4 1.4C9.4 16.4 10.6 16 12 16s2.6.4 3.5 1.1l1.4-1.4C15.6 14.6 13.9 14 12 14s-3.6.6-4.9 1.7zm-2.8-2.8l1.4 1.4C7.3 13 9.5 12 12 12s4.7 1 6.3 2.3l1.4-1.4C17.7 11.1 15 10 12 10s-5.7 1.1-7.7 2.9z"/></svg>
+            <div class="w-5 h-2.5 border border-white/80 rounded-[3px] p-[1px] flex items-center">
+              <div class="w-full h-full bg-white rounded-[1px]"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scrollable App Viewport -->
+        <div id="app-scroll-container" class="relative w-full overflow-y-auto no-scrollbar pb-8">
+
+          <!-- 1. HERO & IDENTITY HEADER -->
+          <section class="relative">
+            <!-- Full-bleed Banner -->
+            <div class="relative h-[240px] w-full overflow-hidden">
+              <img id="pv-banner-img" src=""
+                   onerror="this.src='https://placehold.co/800x500/26201C/D6B999?text=Creator+Banner'"
+                   alt="Travel Banner"
+                   class="w-full h-full object-cover object-center scale-105 transition-all duration-300" />
+              <!-- Editorial Dark Gradient Scrim -->
+              <div id="pv-banner-scrim" class="absolute inset-0" style="background: linear-gradient(to bottom, rgba(18,15,13,0.3), rgba(18,15,13,0.45), var(--canvas-bg));"></div>
+
+              <!-- Handwritten Script Overlay -->
+              <div class="absolute top-11 left-5 z-10 select-none pointer-events-none transform -rotate-3">
+                <p id="pv-script-text" class="font-script text-[28px] leading-[0.95] text-white/95 drop-shadow whitespace-pre-line"></p>
+              </div>
+
+              <!-- Top-Right Action Buttons (Cart + Share •••) -->
+              <div class="absolute top-11 right-4 z-20 flex items-center gap-2">
+                <button onclick="openCartDrawer()" aria-label="Open Shopping Bag"
+                  class="relative w-9 h-9 rounded-full bg-black/55 backdrop-blur-md border border-white/15 flex items-center justify-center text-white hover:bg-black/75 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                  </svg>
+                  <span id="mobile-cart-dot" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full live-accent-bg text-[9px] font-bold flex items-center justify-center">0</span>
+                </button>
+                <button onclick="openShareSheet()" aria-label="More Options"
+                  class="w-9 h-9 rounded-full bg-black/55 backdrop-blur-md border border-white/15 flex items-center justify-center text-white hover:bg-black/75 transition">
+                  <span class="tracking-widest text-xs font-bold leading-none">•••</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Overlapping Circular Avatar -->
+            <div class="relative z-20 -mt-14 flex flex-col items-center px-5 text-center">
+              <div class="w-[92px] h-[92px] rounded-full p-[3px] bg-white shadow-[0_10px_28px_rgba(0,0,0,0.65)]">
+                <img id="pv-avatar-img" src=""
+                     onerror="this.src='https://placehold.co/200x200/1C1714/F7F3EE?text=MJ'"
+                     alt="Creator Avatar"
+                     class="w-full h-full rounded-full object-cover" />
+              </div>
+
+              <!-- Creator Name + Blue Verified Badge -->
+              <div class="mt-2.5 flex items-center justify-center gap-1.5">
+                <h2 id="pv-name" class="font-serif text-[25px] font-bold tracking-tight live-text-primary"></h2>
+                <span id="pv-verified-badge" class="w-[18px] h-[18px] rounded-full bg-[#2B85F5] text-white flex items-center justify-center shadow-sm" title="Verified Creator">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                  </svg>
+                </span>
+              </div>
+
+              <!-- Uppercase Role Tagline -->
+              <p id="pv-tagline" class="mt-1 text-[10px] font-semibold tracking-[0.18em] live-text-secondary uppercase"></p>
+
+              <!-- Bio -->
+              <p id="pv-bio" class="mt-2 text-[12px] leading-[1.45] live-text-muted max-w-[315px]"></p>
+
+              <!-- Social Icon Pills -->
+              <div id="social-links-row" class="mt-3.5 flex flex-wrap items-center justify-center gap-2"></div>
+            </div>
+          </section>
+
+          <!-- 2. 4-COLUMN QUICK HUB CARDS -->
+          <section class="px-3.5 mt-4">
+            <div id="quick-hub-grid" class="grid grid-cols-4 gap-2"></div>
+          </section>
+
+          <!-- 3. FEATURED VIDEO SECTION -->
+          <section class="px-3.5 mt-3.5">
+            <div class="live-card border overflow-hidden flex items-stretch shadow-lg">
+              <div onclick="openVideoModal()" class="relative w-[47%] min-h-[148px] cursor-pointer group overflow-hidden">
+                <img id="pv-video-thumb" src=""
+                     onerror="this.src='https://placehold.co/400x300/26201C/D6B999?text=Video'"
+                     alt="Featured Video"
+                     class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                <div class="absolute inset-0 bg-black/25 group-hover:bg-black/15 transition"></div>
+                <div class="absolute inset-0 flex items-center justify-center">
+                  <div class="w-11 h-11 rounded-full bg-black/70 backdrop-blur-sm border border-white/60 flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition">
+                    <svg class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                  </div>
+                </div>
+              </div>
+
+              <div class="w-[53%] p-3 flex flex-col justify-between">
+                <div>
+                  <span id="pv-video-badge" class="inline-block text-[8.5px] font-bold tracking-[0.14em] uppercase live-accent bg-white/5 px-2 py-0.5 rounded-full"></span>
+                  <h3 id="pv-video-title" class="mt-1.5 font-serif text-[15px] font-bold leading-tight live-text-primary"></h3>
+                  <p id="pv-video-desc" class="mt-1 text-[10.5px] leading-[1.35] live-text-muted"></p>
+                </div>
+                <button onclick="openVideoModal()"
+                  class="mt-2.5 w-full live-cta font-semibold text-[10.5px] py-1.5 px-2.5 rounded-full flex items-center justify-center gap-1.5 transition shadow-sm">
+                  <span class="w-3.5 h-3.5 rounded bg-black text-white flex items-center justify-center text-[7px]">▶</span>
+                  <span id="pv-video-cta"></span>
+                  <span class="text-xs leading-none">›</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. LATEST POSTS 4-COLUMN GRID -->
+          <section class="px-3.5 mt-4">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-serif text-[15px] font-bold live-text-primary">Latest Posts</h3>
+              <button onclick="openAllPostsDrawer()" class="text-[11px] font-medium live-text-secondary hover:opacity-80 transition flex items-center gap-1">
+                <span>View All</span>
+                <span>→</span>
+              </button>
+            </div>
+            <div id="latest-posts-grid" class="grid grid-cols-4 gap-2"></div>
+          </section>
+
+          <!-- 5. SHOP MY FAVORITES 4-COLUMN GRID -->
+          <section class="px-3.5 mt-4">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-serif text-[15px] font-bold live-text-primary">Shop My Favorites</h3>
+              <button onclick="openCartDrawer()" class="text-[11px] font-medium live-text-secondary hover:opacity-80 transition flex items-center gap-1">
+                <span>View Shop</span>
+                <span>→</span>
+              </button>
+            </div>
+            <div id="shop-favorites-grid" class="grid grid-cols-4 gap-2"></div>
+          </section>
+
+          <!-- 6. NEWSLETTER SUBSCRIPTION CARD -->
+          <section class="px-3.5 mt-4">
+            <div class="live-card border p-3 shadow-md">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl live-elev border live-border flex items-center justify-center live-accent shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                  </svg>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <h4 id="pv-news-title" class="text-[12.5px] font-bold live-text-primary leading-tight"></h4>
+                  <p id="pv-news-sub" class="text-[10px] live-text-muted leading-tight mt-0.5"></p>
+                </div>
+              </div>
+
+              <form id="newsletter-form" onsubmit="handleNewsletterSubmit(event)" class="mt-2.5 flex items-center gap-1.5">
+                <input id="newsletter-email" type="email" required placeholder="your@email.com"
+                  class="flex-1 min-w-0 live-canvas border live-border rounded-full px-3 py-1.5 text-[11px] live-text-primary outline-none transition" />
+                <button type="submit"
+                  class="live-cta font-bold text-[11px] px-3.5 py-1.5 rounded-full whitespace-nowrap transition flex items-center gap-1 shadow-sm">
+                  <span id="pv-news-cta"></span>
+                  <span>→</span>
+                </button>
+              </form>
+              <div id="newsletter-success" class="hidden mt-2 text-[11px] live-accent font-medium flex items-center gap-1.5">
+                <span>✓</span>
+                <span>Welcome aboard! Check your inbox for Maya's Guide.</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- 7. FOOTER -->
+          <footer class="mt-5 px-4 text-center">
+            <div class="flex items-center justify-center gap-2 text-[11px] live-text-secondary font-medium">
+              <span class="h-[1px] w-10 bg-current opacity-20"></span>
+              <span><span id="pv-footer-brand"></span> <span class="live-accent">♥</span></span>
+              <span class="h-[1px] w-10 bg-current opacity-20"></span>
+            </div>
+            <div class="mt-1.5 flex items-center justify-center gap-3 text-[10px] live-text-muted">
+              <button onclick="openLegalModal('Privacy Policy')" class="hover:opacity-80 transition">Privacy</button>
+              <span>|</span>
+              <button onclick="openLegalModal('Terms of Service')" class="hover:opacity-80 transition">Terms</button>
+              <span>|</span>
+              <button onclick="openLegalModal('Brand & Press Contact')" class="hover:opacity-80 transition">Contact</button>
+            </div>
+          </footer>
+
+        </div>
+
+        <!-- ==================== IN-PHONE INTERACTIVE DRAWERS / MODALS ==================== -->
+        <div id="sheet-backdrop" onclick="closeAllSheets()" class="hidden absolute inset-0 bg-black/70 backdrop-blur-[2px] z-40 transition-opacity"></div>
+
+        <div id="bottom-sheet" class="hidden absolute inset-x-0 bottom-0 z-50 bg-espresso-800 border-t border-white/15 rounded-t-3xl p-4 max-h-[82%] overflow-y-auto animate-slide-up shadow-2xl text-[#F7F3EE]">
+          <div class="w-10 h-1 bg-white/20 rounded-full mx-auto mb-3"></div>
+          <div id="bottom-sheet-content"></div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== VIEW 2: LIVE GENERATED CODE & TOKENS INSPECTOR ==================== -->
+  <section id="view-code" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      
+      <!-- Left Column: Live Design System Tokens -->
+      <div class="lg:col-span-4 space-y-4">
+        <div class="bg-espresso-800 border border-white/10 rounded-2xl p-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-serif text-lg font-bold text-[#F7F3EE]">Live Design Tokens</h2>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-sand-300/15 text-sand-300 font-semibold">Auto-Synced</span>
+          </div>
+          <p class="text-xs text-[#968B80] mt-1">Reflects your real-time color picker, border radius, and theme changes.</p>
+          
+          <div class="mt-4 space-y-2.5">
+            <div class="flex items-center justify-between bg-espresso-900 p-2.5 rounded-xl border border-white/5">
+              <div class="flex items-center gap-2.5">
+                <span id="tok-swatch-canvas" class="w-6 h-6 rounded-lg border border-white/20"></span>
+                <div>
+                  <p class="text-xs font-semibold">Canvas Background</p>
+                  <p class="text-[10px] text-[#968B80]">Primary App Background</p>
+                </div>
+              </div>
+              <code id="tok-hex-canvas" class="text-[11px] text-sand-300">#120F0D</code>
+            </div>
+
+            <div class="flex items-center justify-between bg-espresso-900 p-2.5 rounded-xl border border-white/5">
+              <div class="flex items-center gap-2.5">
+                <span id="tok-swatch-card" class="w-6 h-6 rounded-lg border border-white/20"></span>
+                <div>
+                  <p class="text-xs font-semibold">Surface Card</p>
+                  <p class="text-[10px] text-[#968B80]">Elevated Containers</p>
+                </div>
+              </div>
+              <code id="tok-hex-card" class="text-[11px] text-sand-300">#1C1714</code>
+            </div>
+
+            <div class="flex items-center justify-between bg-espresso-900 p-2.5 rounded-xl border border-white/5">
+              <div class="flex items-center gap-2.5">
+                <span id="tok-swatch-accent" class="w-6 h-6 rounded-lg border border-white/20"></span>
+                <div>
+                  <p class="text-xs font-semibold">Accent Color</p>
+                  <p class="text-[10px] text-[#968B80]">Kickers & Highlights</p>
+                </div>
+              </div>
+              <code id="tok-hex-accent" class="text-[11px] text-sand-300">#D6B999</code>
+            </div>
+
+            <div class="flex items-center justify-between bg-espresso-900 p-2.5 rounded-xl border border-white/5">
+              <div>
+                <p class="text-xs font-semibold">Card Border Radius</p>
+                <p class="text-[10px] text-[#968B80]">Global Bento Corner Scale</p>
+              </div>
+              <code id="tok-val-radius" class="text-[11px] text-sand-300">16px</code>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-espresso-800 border border-white/10 rounded-2xl p-4">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-sand-300">Export Your Edited Page</h3>
+          <p class="text-xs text-[#968B80] mt-1">Download a ready-to-host standalone HTML file or JSON state with all your custom edits.</p>
+          <div class="mt-3 flex gap-2">
+            <button onclick="downloadStandaloneHTML()" class="flex-1 bg-white hover:bg-sand-200 text-espresso-950 font-bold text-xs py-2 rounded-xl transition">
+              Download HTML
+            </button>
+            <button onclick="exportJSONConfig()" class="flex-1 bg-espresso-700 hover:bg-espresso-600 text-white font-semibold text-xs py-2 rounded-xl border border-white/10 transition">
+              Export JSON
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Multi-File Code Viewer -->
+      <div class="lg:col-span-8 bg-espresso-800 border border-white/10 rounded-2xl overflow-hidden flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-espresso-900 border-b border-white/10">
+          <div class="flex items-center gap-1.5">
+            <button onclick="selectCodeFile('tokens')" id="code-btn-tokens"
+              class="px-3 py-1 rounded-lg text-xs font-semibold bg-espresso-700 text-white transition">
+              tokens.ts
+            </button>
+            <button onclick="selectCodeFile('mockData')" id="code-btn-mockData"
+              class="px-3 py-1 rounded-lg text-xs font-semibold text-[#968B80] hover:text-white transition">
+              mockData.ts (Live)
+            </button>
+            <button onclick="selectCodeFile('screen')" id="code-btn-screen"
+              class="px-3 py-1 rounded-lg text-xs font-semibold text-[#968B80] hover:text-white transition">
+              CreatorBioScreen.tsx
+            </button>
+          </div>
+          <button onclick="copyActiveCode()"
+            class="bg-white hover:bg-sand-200 text-espresso-950 text-xs font-bold px-3 py-1.5 rounded-lg transition flex items-center gap-1.5">
+            <span id="copy-btn-label">Copy Code</span>
+          </button>
+        </div>
+
+        <pre class="p-4 text-xs font-mono text-[#EAD8C3] overflow-x-auto leading-relaxed max-h-[560px]"><code id="code-display-area"></code></pre>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Floating Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-white text-espresso-950 px-4 py-2 rounded-full text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-200 flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+    <span id="toast-text">Action completed</span>
+  </div>
+
+  <script>
+    // ==================== DEFAULT DATA & THEME PRESETS ====================
+    const THEME_PRESETS = {
+      espresso: {
+        name: "Dark Espresso",
+        canvasBg: "#120F0D",
+        cardBg: "#1C1714",
+        elevBg: "#26201C",
+        accentColor: "#D6B999",
+        textPrimary: "#F7F3EE",
+        textSecondary: "#C8BEB4",
+        textMuted: "#968B80",
+        borderSubtle: "rgba(255, 255, 255, 0.10)",
+        ctaBg: "#FFFFFF",
+        ctaText: "#0D0A08",
+        radius: 16
+      },
+      midnight: {
+        name: "Midnight Navy",
+        canvasBg: "#0B1120",
+        cardBg: "#131C31",
+        elevBg: "#1E293B",
+        accentColor: "#7DD3FC",
+        textPrimary: "#F8FAFC",
+        textSecondary: "#CBD5E1",
+        textMuted: "#94A3B8",
+        borderSubtle: "rgba(255, 255, 255, 0.12)",
+        ctaBg: "#38BDF8",
+        ctaText: "#090D16",
+        radius: 18
+      },
+      cream: {
+        name: "Warm Cream Light",
+        canvasBg: "#F6F1EA",
+        cardBg: "#FFFFFF",
+        elevBg: "#EDE5DA",
+        accentColor: "#9A6B42",
+        textPrimary: "#1C1714",
+        textSecondary: "#4A4038",
+        textMuted: "#786B5F",
+        borderSubtle: "rgba(28, 23, 20, 0.10)",
+        ctaBg: "#1C1714",
+        ctaText: "#F7F3EE",
+        radius: 16
+      },
+      emerald: {
+        name: "Emerald Luxe",
+        canvasBg: "#091512",
+        cardBg: "#11241F",
+        elevBg: "#18332C",
+        accentColor: "#E2C08D",
+        textPrimary: "#F3F7F5",
+        textSecondary: "#C1D1CB",
+        textMuted: "#869E95",
+        borderSubtle: "rgba(255, 255, 255, 0.10)",
+        ctaBg: "#E2C08D",
+        ctaText: "#091512",
+        radius: 14
+      }
+    };
+
+    const BANNER_PRESETS = [
+      { label: "Santorini Coast", url: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80" },
+      { label: "Oia Blue Domes", url: "https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=900&q=80" },
+      { label: "Amalfi Cliffs", url: "https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=900&q=80" },
+      { label: "Desert Dunes", url: "https://images.unsplash.com/photo-1509316785289-025f5b846b35?auto=format&fit=crop&w=900&q=80" }
+    ];
+
+    const AVATAR_PRESETS = [
+      { label: "Editorial Portrait", url: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80" },
+      { label: "Golden Hour", url: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=400&q=80" },
+      { label: "Resort Chic", url: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=400&q=80" }
+    ];
+
+    const DEFAULT_STATE = {
+      themeKey: "espresso",
+      theme: { ...THEME_PRESETS.espresso },
+      profile: {
+        name: "Maya Johnson",
+        verified: true,
+        tagline: "TRAVEL · LIFESTYLE · CONTENT CREATOR",
+        bio: "Exploring beautiful places, sharing travel tips, style inspiration and real moments around the world. ✈",
+        scriptText: "Travel\nExplore\nCreate ♡",
+        bannerUrl: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80",
+        avatarUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80",
+        url: "https://bio.link/mayajohnson"
+      },
+      socials: [
+        { id: "ig", name: "Instagram", enabled: true, handle: "@mayajohnson", url: "https://instagram.com/mayajohnson", icon: `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>` },
+        { id: "tt", name: "TikTok", enabled: true, handle: "@mayatravels", url: "https://tiktok.com/@mayatravels", icon: `<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64 2.93 2.93 0 01.88.13V9.4a6.84 6.84 0 00-1-.05A6.33 6.33 0 005 20.1a6.34 6.34 0 0010.86-4.43v-7a8.16 8.16 0 004.77 1.52v-3.4a4.85 4.85 0 01-1-.1z"/></svg>` },
+        { id: "yt", name: "YouTube", enabled: true, handle: "Maya Johnson Vlogs", url: "https://youtube.com", icon: `<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 00-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 00.5 6.2 31.4 31.4 0 000 12a31.4 31.4 0 00.5 5.8 3 3 0 002.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 002.1-2.1A31.4 31.4 0 0024 12a31.4 31.4 0 00-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>` },
+        { id: "pi", name: "Pinterest", enabled: true, handle: "Maya Moodboards", url: "https://pinterest.com", icon: `<svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12c0 4.25 2.67 7.9 6.44 9.34-.09-.78-.17-1.99.04-2.85.18-.78 1.22-5.17 1.22-5.17s-.31-.62-.31-1.54c0-1.45.84-2.53 1.88-2.53.89 0 1.32.67 1.32 1.47 0 .9-.57 2.24-.87 3.48-.25 1.04.52 1.88 1.54 1.88 1.85 0 3.27-1.95 3.27-4.76 0-2.49-1.79-4.23-4.34-4.23-2.96 0-4.69 2.22-4.69 4.51 0 .89.34 1.85.77 2.37.08.1.1.19.07.3-.08.33-.25 1.04-.29 1.18-.05.19-.15.23-.35.14-1.31-.61-2.13-2.52-2.13-4.06 0-3.31 2.41-6.35 6.94-6.35 3.64 0 6.47 2.6 6.47 6.07 0 3.62-2.28 6.53-5.45 6.53-1.06 0-2.06-.55-2.4-1.2l-.65 2.49c-.24.91-.88 2.05-1.31 2.75.99.31 2.04.47 3.13.47 5.52 0 10-4.48 10-10S17.52 2 12 2z"/></svg>` },
+        { id: "x", name: "X (Twitter)", enabled: true, handle: "@mayajohnson", url: "https://x.com", icon: `<svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>` },
+        { id: "em", name: "Email", enabled: true, handle: "collab@mayajohnson.com", url: "mailto:collab@mayajohnson.com", icon: `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>` }
+      ],
+      quickHub: [
+        {
+          id: "outfits",
+          title: "My Outfits",
+          subtitle: "Shop my looks",
+          image: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=500&q=80",
+          badge: "📷",
+          items: [
+            { label: "Linen Resort Co-ord Set", meta: "Santorini Sunset Look · $118" },
+            { label: "Woven Midi Sundress", meta: "Amalfi Coast Look · $94" },
+            { label: "Silk Scarf & Gold Hoops", meta: "Airport Capsule · $65" }
+          ]
+        },
+        {
+          id: "blog",
+          title: "Travel Blog",
+          subtitle: "Tips & Guides",
+          image: "https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=500&q=80",
+          badge: "📍",
+          items: [
+            { label: "7-Day Cyclades Island Hopping", meta: "Full Ferry & Boutique Hotel Map" },
+            { label: "Packing Carry-On Only for 2 Weeks", meta: "Printable Capsule Checklist" },
+            { label: "Golden Hour Photography Settings", meta: "Lightroom Presets Included" }
+          ]
+        },
+        {
+          id: "destinations",
+          title: "Destinations",
+          subtitle: "My favorite places",
+          image: "https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=500&q=80",
+          badge: "✈",
+          items: [
+            { label: "Oia & Imerovigli, Greece", meta: "Best cliffside stays & hidden tavernas" },
+            { label: "Positano & Ravello, Italy", meta: "Lemon groves & private boat coves" },
+            { label: "Kyoto & Naoshima, Japan", meta: "Art islands & ryokan guide" }
+          ]
+        },
+        {
+          id: "essentials",
+          title: "My Essentials",
+          subtitle: "Travel must-haves",
+          image: "https://images.unsplash.com/photo-1523205771623-e0faa4d2813d?auto=format&fit=crop&w=500&q=80",
+          badge: "🛍",
+          items: [
+            { label: "SPF 50 Mineral Glow Serum", meta: "Daily reef-safe sun protection" },
+            { label: "Universal GaN Travel Adapter", meta: "Charges laptop + camera fast" },
+            { label: "Noise-Canceling Earbuds", meta: "Long-haul flight lifesaver" }
+          ]
+        }
+      ],
+      featuredVideo: {
+        badge: "FEATURED VIDEO",
+        title: "A Day in Santorini",
+        description: "Exploring hidden gems, eating local food and enjoying the most beautiful views in Greece.",
+        thumbnailUrl: "https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=700&q=80",
+        ctaLabel: "Watch on YouTube"
+      },
+      posts: [
+        {
+          id: "p1",
+          title: "My 5 Travel Tips for Greece",
+          readTime: "4 min read",
+          date: "Nov 28",
+          image: "https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=500&q=80",
+          excerpt: "Skip the midday cruise crowds in Oia by exploring at 6:30 AM, book small family-run tavernas two streets back from the caldera, and always carry cash for island buses."
+        },
+        {
+          id: "p2",
+          title: "What's in My Travel Bag?",
+          readTime: "5 min read",
+          date: "Nov 19",
+          image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=500&q=80",
+          excerpt: "From my compact mirrorless camera and 35mm prime lens to linen packing cubes and hydrating mist—every single item that fits inside my overhead carry-on."
+        },
+        {
+          id: "p3",
+          title: "Top 10 Beaches in Europe",
+          readTime: "6 min read",
+          date: "Nov 08",
+          image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=500&q=80",
+          excerpt: "Crystal-clear coves from Cala Goloritzé in Sardinia to Milos's lunar Sarakiniko coastline, ranked by water clarity, accessibility, and sunset views."
+        },
+        {
+          id: "p4",
+          title: "A Week in Amalfi Coast",
+          readTime: "7 min read",
+          date: "Oct 26",
+          image: "https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=500&q=80",
+          excerpt: "How to split 7 unforgettable days between Positano, Ravello's Villa Cimbrone gardens, and a sunrise ferry to Capri without overspending."
+        }
+      ],
+      products: [
+        {
+          id: "prod1",
+          name: "Sunglasses",
+          price: 49.00,
+          subtitle: "Acetate Tortoise Frame",
+          image: "https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&w=500&q=80"
+        },
+        {
+          id: "prod2",
+          name: "Straw Hat",
+          price: 39.00,
+          subtitle: "Handwoven Packable Brim",
+          image: "https://images.unsplash.com/photo-1521369909029-2afed882baee?auto=format&fit=crop&w=500&q=80"
+        },
+        {
+          id: "prod3",
+          name: "Beach Bag",
+          price: 59.00,
+          subtitle: "Natural Raffia Tote",
+          image: "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=500&q=80"
+        },
+        {
+          id: "prod4",
+          name: "Camera",
+          price: 599.00,
+          subtitle: "Retro 4K Travel Compact",
+          image: "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=500&q=80"
+        }
+      ],
+      newsletter: {
+        title: "Join my newsletter",
+        subtitle: "Get travel guides, exclusive content and special offers.",
+        ctaLabel: "Subscribe"
+      },
+      footer: {
+        brandLabel: "Maya Johnson"
+      }
+    };
+
+    // ==================== LIVE REACTIVE STATE ====================
+    let appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let cart = [];
+    let activeCodeTab = 'tokens';
+    let activeEditorSection = 'theme';
+
+    // ==================== APPLY LIVE THEME TOKENS ====================
+    function applyThemeVariables() {
+      const t = appState.theme;
+      const root = document.documentElement.style;
+      root.setProperty('--canvas-bg', t.canvasBg);
+      root.setProperty('--card-bg', t.cardBg);
+      root.setProperty('--elev-bg', t.elevBg);
+      root.setProperty('--accent-color', t.accentColor);
+      root.setProperty('--text-primary', t.textPrimary);
+      root.setProperty('--text-secondary', t.textSecondary);
+      root.setProperty('--text-muted', t.textMuted);
+      root.setProperty('--border-subtle', t.borderSubtle);
+      root.setProperty('--cta-bg', t.ctaBg);
+      root.setProperty('--cta-text', t.ctaText);
+      root.setProperty('--card-radius', `${t.radius}px`);
+
+      // Update Live Token Swatches in Code Tab
+      const sCanvas = document.getElementById('tok-swatch-canvas');
+      if (sCanvas) {
+        sCanvas.style.backgroundColor = t.canvasBg;
+        document.getElementById('tok-hex-canvas').textContent = t.canvasBg.toUpperCase();
+        document.getElementById('tok-swatch-card').style.backgroundColor = t.cardBg;
+        document.getElementById('tok-hex-card').textContent = t.cardBg.toUpperCase();
+        document.getElementById('tok-swatch-accent').style.backgroundColor = t.accentColor;
+        document.getElementById('tok-hex-accent').textContent = t.accentColor.toUpperCase();
+        document.getElementById('tok-val-radius').textContent = `${t.radius}px`;
+      }
+    }
+
+    // ==================== RENDER LIVE MOBILE PREVIEW ====================
+    function renderPreview() {
+      applyThemeVariables();
+      const { profile, socials, quickHub, featuredVideo, posts, products, newsletter, footer, theme } = appState;
+
+      // 1. Hero & Profile
+      document.getElementById('pv-banner-img').src = profile.bannerUrl;
+      document.getElementById('pv-avatar-img').src = profile.avatarUrl;
+      document.getElementById('pv-script-text').textContent = profile.scriptText;
+      document.getElementById('pv-name').textContent = profile.name;
+      document.getElementById('pv-verified-badge').style.display = profile.verified ? 'flex' : 'none';
+      document.getElementById('pv-tagline').textContent = profile.tagline;
+      document.getElementById('pv-bio').textContent = profile.bio;
+
+      // 2. Socials
+      const socialContainer = document.getElementById('social-links-row');
+      socialContainer.innerHTML = socials.filter(s => s.enabled).map(s => `
+        <button onclick="showToast('Opening ${escapeHtml(s.name)} (${escapeHtml(s.handle)})')" title="${escapeHtml(s.name)}"
+          class="w-8 h-8 rounded-full live-card border flex items-center justify-center live-text-primary hover:-translate-y-0.5 transition">
+          ${s.icon}
+        </button>
+      `).join('');
+
+      // 3. 4-Column Quick Hub
+      const hubGrid = document.getElementById('quick-hub-grid');
+      hubGrid.innerHTML = quickHub.map(cat => `
+        <div onclick="openCategoryDrawer('${cat.id}')"
+          style="border-radius: ${Math.max(10, theme.radius - 2)}px"
+          class="relative h-[132px] overflow-hidden cursor-pointer group border live-border">
+          <img src="${cat.image}" alt="${escapeHtml(cat.title)}"
+            onerror="this.src='https://placehold.co/300x400/1C1714/D6B999?text=${encodeURIComponent(cat.title)}'"
+            class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/30 to-transparent"></div>
+          <div class="absolute top-2 left-2 w-6 h-6 rounded-full bg-black/65 backdrop-blur-sm border border-white/15 flex items-center justify-center text-[11px]">
+            ${cat.badge}
+          </div>
+          <div class="absolute bottom-2 inset-x-2 flex items-end justify-between gap-1">
+            <div class="min-w-0">
+              <p class="text-[10.5px] font-bold text-white leading-tight truncate">${escapeHtml(cat.title)}</p>
+              <p class="text-[8.5px] text-white/75 leading-tight truncate mt-0.5">${escapeHtml(cat.subtitle)}</p>
+            </div>
+            <span class="w-4 h-4 rounded-full bg-white/15 flex items-center justify-center text-[10px] text-white shrink-0">›</span>
+          </div>
+        </div>
+      `).join('');
+
+      // 4. Featured Video
+      document.getElementById('pv-video-thumb').src = featuredVideo.thumbnailUrl;
+      document.getElementById('pv-video-badge').textContent = featuredVideo.badge;
+      document.getElementById('pv-video-title').textContent = featuredVideo.title;
+      document.getElementById('pv-video-desc').textContent = featuredVideo.description;
+      document.getElementById('pv-video-cta').textContent = featuredVideo.ctaLabel;
+
+      // 5. Latest Posts
+      const postsGrid = document.getElementById('latest-posts-grid');
+      postsGrid.innerHTML = posts.map(post => `
+        <div onclick="openPostDrawer('${post.id}')"
+          style="border-radius: ${Math.max(8, theme.radius - 4)}px"
+          class="live-card border overflow-hidden cursor-pointer group flex flex-col justify-between transition">
+          <div class="h-[62px] w-full overflow-hidden">
+            <img src="${post.image}" alt="${escapeHtml(post.title)}"
+              onerror="this.src='https://placehold.co/300x200/26201C/D6B999?text=Post'"
+              class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+          </div>
+          <div class="p-1.5 flex-1 flex flex-col justify-between">
+            <p class="text-[9px] font-semibold live-text-primary leading-[1.22] line-clamp-2">${escapeHtml(post.title)}</p>
+            <div class="mt-1.5 flex justify-end">
+              <span class="w-4 h-4 rounded-full live-elev live-text-primary flex items-center justify-center text-[9px] transition">→</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      // 6. Shop My Favorites
+      const shopGrid = document.getElementById('shop-favorites-grid');
+      shopGrid.innerHTML = products.map(prod => `
+        <div style="border-radius: ${Math.max(8, theme.radius - 4)}px"
+          class="live-card border overflow-hidden flex flex-col justify-between transition">
+          <div class="h-[62px] w-full bg-[#EAE5DF] overflow-hidden">
+            <img src="${prod.image}" alt="${escapeHtml(prod.name)}"
+              onerror="this.src='https://placehold.co/300x200/EAE5DF/120F0D?text=${encodeURIComponent(prod.name)}'"
+              class="w-full h-full object-cover" />
+          </div>
+          <div class="p-1.5 flex-1 flex flex-col justify-between">
+            <div>
+              <p class="text-[9.5px] font-semibold live-text-primary leading-tight truncate">${escapeHtml(prod.name)}</p>
+              <p class="text-[8.5px] live-text-muted mt-0.5">$${Number(prod.price || 0).toFixed(2)}</p>
+            </div>
+            <div class="mt-1.5 flex justify-end">
+              <button onclick="addToCart('${prod.id}')" aria-label="Add ${escapeHtml(prod.name)} to bag"
+                class="w-5 h-5 rounded-full live-elev hover:opacity-80 live-text-primary flex items-center justify-center transition">
+                <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      // 7. Newsletter & Footer
+      document.getElementById('pv-news-title').textContent = newsletter.title;
+      document.getElementById('pv-news-sub').textContent = newsletter.subtitle;
+      document.getElementById('pv-news-cta').textContent = newsletter.ctaLabel;
+      document.getElementById('pv-footer-brand').textContent = footer.brandLabel;
+
+      updateCartBadges();
+      refreshLiveCodeOutput();
+    }
+
+    // ==================== EDITOR PANEL RENDERER ====================
+    function setEditorSection(section) {
+      activeEditorSection = section;
+      document.querySelectorAll('.ed-nav-btn').forEach(btn => {
+        const isActive = btn.id === `ed-nav-${section}`;
+        btn.className = isActive
+          ? 'ed-nav-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-sand-300 text-espresso-950 transition whitespace-nowrap'
+          : 'ed-nav-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-espresso-800 text-[#C8BEB4] hover:text-white transition whitespace-nowrap';
+      });
+      renderEditorControls();
+    }
+
+    function renderEditorControls() {
+      const container = document.getElementById('editor-controls-container');
+      const { theme, profile, socials, quickHub, featuredVideo, posts, products, newsletter, footer } = appState;
+
+      if (activeEditorSection === 'theme') {
+        container.innerHTML = `
+          <div class="bg-espresso-800 border border-white/10 rounded-2xl p-4 space-y-4">
+            <div>
+              <h3 class="font-serif text-base font-bold text-white">Editorial Theme Presets</h3>
+              <p class="text-xs text-[#968B80]">Switch the entire visual atmosphere with one click.</p>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              ${Object.entries(THEME_PRESETS).map(([key, p]) => `
+                <button onclick="applyThemePreset('${key}')"
+                  class="p-2.5 rounded-xl border text-left transition ${appState.themeKey === key ? 'border-sand-300 bg-espresso-700' : 'border-white/10 bg-espresso-900 hover:border-white/25'}">
+                  <div class="flex items-center gap-1.5 mb-2">
+                    <span class="w-4 h-4 rounded-full border border-white/20" style="background:${p.canvasBg}"></span>
+                    <span class="w-4 h-4 rounded-full border border-white/20" style="background:${p.cardBg}"></span>
+                    <span class="w-4 h-4 rounded-full border border-white/20" style="background:${p.accentColor}"></span>
+                  </div>
+                  <p class="text-xs font-semibold text-white">${p.name}</p>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="bg-espresso-800 border border-white/10 rounded-2xl p-4 space-y-4">
+            <h3 class="font-serif text-base font-bold text-white">Custom Colors & Geometry</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <label class="bg-espresso-900 border border-white/10 rounded-xl p-3 flex items-center justify-between cursor-pointer">
+                <div>
+                  <span class="text-xs font-semibold block">Canvas BG</span>
+                  <span class="text-[10px] text-[#968B80]">${theme.canvasBg}</span>
+                </div>
+                <input type="color" value="${theme.canvasBg}" oninput="updateThemeColor('canvasBg', this.value)" class="w-8 h-8 rounded cursor-pointer bg-transparent border-0" />
+              </label>
+              <label class="bg-espresso-900 border border-white/10 rounded-xl p-3 flex items-center justify-between cursor-pointer">
+                <div>
+                  <span class="text-xs font-semibold block">Card Surface</span>
+                  <span class="text-[10px] text-[#968B80]">${theme.cardBg}</span>
+                </div>
+                <input type="color" value="${theme.cardBg}" oninput="updateThemeColor('cardBg', this.value)" class="w-8 h-8 rounded cursor-pointer bg-transparent border-0" />
+              </label>
+              <label class="bg-espresso-900 border border-white/10 rounded-xl p-3 flex items-center justify-between cursor-pointer">
+                <div>
+                  <span class="text-xs font-semibold block">Accent Color</span>
+                  <span class="text-[10px] text-[#968B80]">${theme.accentColor}</span>
+                </div>
+                <input type="color" value="${theme.accentColor}" oninput="updateThemeColor('accentColor', this.value)" class="w-8 h-8 rounded cursor-pointer bg-transparent border-0" />
+              </label>
+            </div>
+
+            <div class="bg-espresso-900 border border-white/10 rounded-xl p-3">
+              <div class="flex justify-between text-xs font-semibold mb-2">
+                <span>Card Corner Radius</span>
+                <span class="text-sand-300">${theme.radius}px</span>
+              </div>
+              <input type="range" min="4" max="28" value="${theme.radius}" oninput="updateThemeRadius(this.value)"
+                class="w-full accent-[#D6B999] cursor-pointer" />
+            </div>
+          </div>
+        `;
+      } else if (activeEditorSection === 'profile') {
+        container.innerHTML = `
+          <div class="bg-espresso-800 border border-white/10 rounded-2xl p-4 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h3 class="font-serif text-base font-bold text-white">Creator Identity & Hero</h3>
+              <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer bg-espresso-900 px-3 py-1.5 rounded-full border border-white/10">
+                <input type="checkbox" ${profile.verified ? 'checked' : ''} onchange="updateProfile('verified', this.checked)" class="accent-[#2B85F5]" />
+                <span>Verified Badge</span>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="text-[11px] font-semibold text-[#C8BEB4] block mb-1">Creator Display Name</label>
+                <input type="text" value="${escapeAttr(profile.name)}" oninput="updateProfile('name', this.value)"
+                  class="w-full bg-espresso-900 border border-white/10 focus:border-sand-300 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+              </div>
+              <div>
+                <label class="text-[11px] font-semibold text-[#C8BEB4] block mb-1">Role Tagline</label>
+                <input type="text" value="${escapeAttr(profile.tagline)}" oninput="updateProfile('tagline', this.value)"
+                  class="w-full bg-espresso-900 border border-white/10 focus:border-sand-300 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label class="text-[11px] font-semibold text-[#C8BEB4] block mb-1">Bio Description</label>
+              <textarea rows="2" oninput="updateProfile('bio', this.value)"
+                class="w-full bg-espresso-900 border border-white/10 focus:border-sand-300 rounded-xl px-3 py-2 text-xs text-white outline-none">${escapeHtml(profile.bio)}</textarea>
+            </div>
+
+            <div>
+              <label class="text-[11px] font-semibold text-[#C8BEB4] block mb-1">Hero Handwritten Script Overlay</label>
+              <textarea rows="2" oninput="updateProfile('scriptText', this.value)"
+                class="w-full bg-espresso-900 border border-white/10 focus:border-sand-300 rounded-xl px-3 py-2 text-xs text-white outline-none">${escapeHtml(profile.scriptText)}</textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div>
+                <label class="text-[11px] font-semibold text-[#C8BEB4] block mb-1">Banner Image URL</label>
+                <input type="text" value="${escapeAttr(profile.bannerUrl)}" oninput="updateProfile('bannerUrl', this.value)"
+                  class="w-full bg-espresso-900 border border-white/10 focus:border-sand-300 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+                <div class="flex flex-wrap gap-1.5 mt-2">
+                  ${BANNER_PRESETS.map(b => `
+                    <button onclick="updateProfile('bannerUrl', '${b.url}'); renderEditorControls();"
+                      class="text-[10px] bg-espresso-900 hover:bg-espresso-700 border border-white/10 px-2 py-1 rounded-lg text-sand-300">
+                      ${b.label}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div>
+                <label class="text-[11px] font-semibold text-[#C8BEB4] block mb-1">Avatar Portrait URL</label>
+                <input type="text" value="${escapeAttr(profile.avatarUrl)}" oninput="updateProfile('avatarUrl', this.value)"
+                  class="w-full bg-espresso-900 border border-white/10 focus:border-sand-300 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+                <div class="flex flex-wrap gap-1.5 mt-2">
+                  ${AVATAR_PRESETS.map(a => `
+                    <button onclick="updateProfile('avatarUrl', '${a.url}'); renderEditorControls();"
+                      class="text-[10px] bg-espresso-900 hover:bg-espresso-700 border border-white/10 px-2 py-1 rounded-lg text-sand-300">
+                      ${a.label}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (activeEditorSection === 'socials') {
+        container.innerHTML = `
+          <div class="bg-espresso-800 border border-white/10 rounded-2xl p-4 space-y-3">
+            <div>
+              <h3 class="font-serif text-base font-bold text-white">Social Icon Pills</h3>
+              <p class="text-xs text-[#968B80]">Toggle platforms on/off and customize handles or links.</p>
+            </div>
+            <div class="space-y-2.5">
+              ${socials.map((s, idx) => `
+                <div class="bg-espresso-900 border border-white/10 rounded-xl p-3 flex flex-wrap sm:flex-nowrap items-center gap-3">
+                  <label class="flex items-center gap-2 min-w-[115px] cursor-pointer">
+                    <input type="checkbox" ${s.enabled ? 'checked' : ''} onchange="updateSocial(${idx}, 'enabled', this.checked)" class="accent-[#D6B999]" />
+                    <span class="text-xs font-semibold text-white">${s.name}</span>
+                  </label>
+                  <input type="text" value="${escapeAttr(s.handle)}" oninput="updateSocial(${idx}, 'handle', this.value)" placeholder="Handle"
+                    class="flex-1 min-w-[120px] bg-espresso-800 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none" />
+                  <input type="text" value="${escapeAttr(s.url)}" oninput="updateSocial(${idx}, 'url', this.value)" placeholder="URL"
+                    class="flex-1 min-w-[140px] bg-espresso-800 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-[#C8BEB4] outline-none" />
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (activeEditorSection === 'hub') {
+        container.innerHTML = `
+          <div class="bg-espresso-800 border border-white/10 rounded-2xl p-4 space-y-3">
+            <div>
+              <h3 class="font-serif text-base font-bold text-white">4-Column Quick Hub Cards</h3>
+              <p class="text-xs text-[#968B80]">Edit titles, subtitles, emoji badges, and cover images.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${quickHub.map((cat, idx) => `
+                <div class="bg-espresso-900 border border-white/10 rounded-xl p-3 space-y-2">
+                  <div class="flex items-center gap-2">
+                    <input type="text" value="${escapeAttr(cat.badge)}" oninput="updateQuickHub(${idx}, 'badge', this.value)"
+                      class="w-10 text-center bg-espresso-800 border border-white/10 rounded-lg py-1 text-sm" />
+                    <input type="text" value="${escapeAttr(cat.title)}" oninput="updateQuickHub(${idx}, 'title', this.value)"
+                      class="flex-1 bg-espresso-800 border border-white/10 rounded-lg px-2.5 py-1 text-xs font-bold text-white outline-none" />
+                  </div>
+                  <input type="text" value="${escapeAttr(cat.subtitle)}" oninput="updateQuickHub(${idx}, 'subtitle', this.value)"
+                    class="w-full bg-espresso-800 border border-white/10 rounded-lg px-2.5 py-1 text-xs text-[#C8BEB4] outline-none" />
+                  <input type="text" value="${escapeAttr(cat.image)}" oninput="updateQuickHub(${idx}, 'image', this.value)"
+                    class="w-full bg-espresso-800 border border-white/10 rounded-lg px-2.5 py-1 text-[11px] text-[#968B80] outline-none" />
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (activeEditorSection === 'video') {
+        container.innerHTML = `
+          <div class="bg-espresso-800 border border-white/10 rounded-2xl p-4 space-y-3.5">
+            <h3 class="font-serif text-base font-bold text-white">Featured Video Spotlight</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="text-[11px] font-semibold text-[#C8BEB4] block mb-1">Kicker Badge</label>
+                <input type="text" value="${escapeAttr(featuredVideo.badge)}" oninput="updateVideo('badge', this.value)"
+                  class="w-full bg-espresso-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+              </div>
+              <div>
+                <label class="text-[11px] font-semibold text-[#C8BEB4] block mb-1">Video Title</label>
+                <input type="text" value="${escapeAttr(featuredVideo.title)}" oninput="updateVideo('title', this.value)"
+                  class="w-full bg-espresso-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+              </div>
+            </div>
+            <div>
+              <label class="text-[11px] font-semibold text-[#C8BEB4] block mb-1">Description</label>
+              <textarea rows="2" oninput="updateVideo('description', this.value)"
+                class="w-full bg-espresso-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none">${escapeHtml(featuredVideo.description)}</textarea>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="text-[11px] font-semibold text-[#C8BEB4] block mb-1">Thumbnail Image URL</label>
+                <input type="text" value="${escapeAttr(featuredVideo.thumbnailUrl)}" oninput="updateVideo('thumbnailUrl', this.value)"
+                  class="w-full bg-espresso-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+              </div>
+              <div>
+                <label class="text-[11px] font-semibold text-[#C8BEB4] block mb-1">CTA Button Label</label>
+                <input type="text" value="${escapeAttr(featuredVideo.ctaLabel)}" oninput="updateVideo('ctaLabel', this.value)"
+                  class="w-full bg-espresso-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (activeEditorSection === 'content') {
+        container.innerHTML = `
+          <!-- Shop Favorites Editor -->
+          <div class="bg-espresso-800 border border-white/10 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-serif text-base font-bold text-white">Shop My Favorites</h3>
+                <p class="text-xs text-[#968B80]">Edit product names, prices, and images (synced with live Bag).</p>
+              </div>
+              <button onclick="addProductItem()" class="bg-sand-300 text-espresso-950 font-bold text-xs px-3 py-1.5 rounded-full">
+                + Add Product
+              </button>
+            </div>
+            <div class="space-y-2.5">
+              ${products.map((prod, idx) => `
+                <div class="bg-espresso-900 border border-white/10 rounded-xl p-2.5 flex flex-wrap sm:flex-nowrap items-center gap-2">
+                  <input type="text" value="${escapeAttr(prod.name)}" oninput="updateProduct(${idx}, 'name', this.value)" placeholder="Product Name"
+                    class="flex-1 min-w-[110px] bg-espresso-800 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white outline-none" />
+                  <div class="flex items-center bg-espresso-800 border border-white/10 rounded-lg px-2 py-1.5 w-24">
+                    <span class="text-xs text-sand-300 mr-1">$</span>
+                    <input type="number" step="1" value="${prod.price}" oninput="updateProduct(${idx}, 'price', parseFloat(this.value) || 0)"
+                      class="w-full bg-transparent text-xs text-white outline-none" />
+                  </div>
+                  <input type="text" value="${escapeAttr(prod.image)}" oninput="updateProduct(${idx}, 'image', this.value)" placeholder="Image URL"
+                    class="flex-1 min-w-[130px] bg-espresso-800 border border-white/10 rounded-lg px-2.5 py-1.5 text-[11px] text-[#968B80] outline-none" />
+                  ${products.length > 1 ? `<button onclick="removeProduct(${idx})" class="text-xs text-rose-400 hover:text-rose-300 px-2">✕</button>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Latest Posts Editor -->
+          <div class="bg-espresso-800 border border-white/10 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-serif text-base font-bold text-white">Latest Posts</h3>
+                <p class="text-xs text-[#968B80]">Customize editorial blog cards and reader drawer text.</p>
+              </div>
+              <button onclick="addPostItem()" class="bg-espresso-700 hover:bg-espresso-600 text-white font-semibold text-xs px-3 py-1.5 rounded-full border border-white/10">
+                + Add Post
+              </button>
+            </div>
+            <div class="space-y-2.5">
+              ${posts.map((post, idx) => `
+                <div class="bg-espresso-900 border border-white/10 rounded-xl p-2.5 space-y-2">
+                  <div class="flex items-center gap-2">
+                    <input type="text" value="${escapeAttr(post.title)}" oninput="updatePost(${idx}, 'title', this.value)"
+                      class="flex-1 bg-espresso-800 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white outline-none" />
+                    <input type="text" value="${escapeAttr(post.image)}" oninput="updatePost(${idx}, 'image', this.value)"
+                      class="flex-1 bg-espresso-800 border border-white/10 rounded-lg px-2.5 py-1.5 text-[11px] text-[#968B80] outline-none" />
+                    ${posts.length > 1 ? `<button onclick="removePost(${idx})" class="text-xs text-rose-400 hover:text-rose-300 px-2">✕</button>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (activeEditorSection === 'footer') {
+        container.innerHTML = `
+          <div class="bg-espresso-800 border border-white/10 rounded-2xl p-4 space-y-3.5">
+            <h3 class="font-serif text-base font-bold text-white">Newsletter & Footer</h3>
+            <div>
+              <label class="text-[11px] font-semibold text-[#C8BEB4] block mb-1">Newsletter Headline</label>
+              <input type="text" value="${escapeAttr(newsletter.title)}" oninput="updateNewsletter('title', this.value)"
+                class="w-full bg-espresso-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+            </div>
+            <div>
+              <label class="text-[11px] font-semibold text-[#C8BEB4] block mb-1">Newsletter Subtitle</label>
+              <input type="text" value="${escapeAttr(newsletter.subtitle)}" oninput="updateNewsletter('subtitle', this.value)"
+                class="w-full bg-espresso-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="text-[11px] font-semibold text-[#C8BEB4] block mb-1">Subscribe Button Text</label>
+                <input type="text" value="${escapeAttr(newsletter.ctaLabel)}" oninput="updateNewsletter('ctaLabel', this.value)"
+                  class="w-full bg-espresso-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+              </div>
+              <div>
+                <label class="text-[11px] font-semibold text-[#C8BEB4] block mb-1">Footer Brand Signature</label>
+                <input type="text" value="${escapeAttr(footer.brandLabel)}" oninput="updateFooter('brandLabel', this.value)"
+                  class="w-full bg-espresso-900 border border-white/10 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // ==================== MUTATION HANDLERS ====================
+    function applyThemePreset(key) {
+      appState.themeKey = key;
+      appState.theme = { ...THEME_PRESETS[key] };
+      renderEditorControls();
+      renderPreview();
+      showToast(`Applied ${THEME_PRESETS[key].name} theme`);
+    }
+
+    function updateThemeColor(prop, val) {
+      appState.theme[prop] = val;
+      renderPreview();
+    }
+
+    function updateThemeRadius(val) {
+      appState.theme.radius = parseInt(val, 10);
+      renderEditorControls();
+      renderPreview();
+    }
+
+    function updateProfile(prop, val) {
+      appState.profile[prop] = val;
+      renderPreview();
+    }
+
+    function updateSocial(idx, prop, val) {
+      appState.socials[idx][prop] = val;
+      renderPreview();
+    }
+
+    function updateQuickHub(idx, prop, val) {
+      appState.quickHub[idx][prop] = val;
+      renderPreview();
+    }
+
+    function updateVideo(prop, val) {
+      appState.featuredVideo[prop] = val;
+      renderPreview();
+    }
+
+    function updateProduct(idx, prop, val) {
+      appState.products[idx][prop] = val;
+      renderPreview();
+    }
+
+    function addProductItem() {
+      appState.products.push({
+        id: 'prod_' + Date.now(),
+        name: 'Linen Tote',
+        price: 45.00,
+        subtitle: 'Resort Edition',
+        image: 'https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&w=500&q=80'
+      });
+      renderEditorControls();
+      renderPreview();
+      showToast('Added new shop product');
+    }
+
+    function removeProduct(idx) {
+      appState.products.splice(idx, 1);
+      renderEditorControls();
+      renderPreview();
+    }
+
+    function updatePost(idx, prop, val) {
+      appState.posts[idx][prop] = val;
+      renderPreview();
+    }
+
+    function addPostItem() {
+      appState.posts.push({
+        id: 'post_' + Date.now(),
+        title: 'Sunset Guide to Oia',
+        readTime: '4 min read',
+        date: 'Dec 09',
+        image: 'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=500&q=80',
+        excerpt: 'Discover the quietest caldera viewpoints and local sunset spots away from the crowds.'
+      });
+      renderEditorControls();
+      renderPreview();
+      showToast('Added new blog post');
+    }
+
+    function removePost(idx) {
+      appState.posts.splice(idx, 1);
+      renderEditorControls();
+      renderPreview();
+    }
+
+    function updateNewsletter(prop, val) {
+      appState.newsletter[prop] = val;
+      renderPreview();
+    }
+
+    function updateFooter(prop, val) {
+      appState.footer[prop] = val;
+      renderPreview();
+    }
+
+    function resetToDefault() {
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      cart = [];
+      renderEditorControls();
+      renderPreview();
+      showToast('Reset to default Maya Johnson template');
+    }
+
+    // ==================== CART & INTERACTIVE DRAWERS ====================
+    function addToCart(productId) {
+      const product = appState.products.find(p => p.id === productId);
+      if (!product) return;
+      const existing = cart.find(item => item.id === productId);
+      if (existing) {
+        existing.qty += 1;
+        existing.name = product.name;
+        existing.price = product.price;
+      } else {
+        cart.push({ ...product, qty: 1 });
+      }
+      updateCartBadges();
+      showToast(`Added ${product.name} ($${Number(product.price).toFixed(2)}) to bag`);
+    }
+
+    function updateCartQty(productId, delta) {
+      const idx = cart.findIndex(i => i.id === productId);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      updateCartBadges();
+      openCartDrawer();
+    }
+
+    function updateCartBadges() {
+      const totalCount = cart.reduce((sum, item) => sum + item.qty, 0);
+      const topBadge = document.getElementById('top-cart-badge');
+      const mobileDot = document.getElementById('mobile-cart-dot');
+      if (topBadge) topBadge.textContent = totalCount;
+      if (mobileDot) {
+        mobileDot.textContent = totalCount;
+        mobileDot.classList.toggle('hidden', totalCount === 0);
+      }
+    }
+
+    function openSheet(htmlContent) {
+      document.getElementById('bottom-sheet-content').innerHTML = htmlContent;
+      document.getElementById('sheet-backdrop').classList.remove('hidden');
+      document.getElementById('bottom-sheet').classList.remove('hidden');
+    }
+
+    function closeAllSheets() {
+      document.getElementById('sheet-backdrop').classList.add('hidden');
+      document.getElementById('bottom-sheet').classList.add('hidden');
+    }
+
+    function openShareSheet() {
+      openSheet(`
+        <div class="flex items-center justify-between mb-3">
+          <h4 class="font-serif text-base font-bold text-white">Share ${escapeHtml(appState.profile.name)}'s Profile</h4>
+          <button onclick="closeAllSheets()" class="text-xs text-[#968B80] hover:text-white">✕</button>
+        </div>
+        <div class="bg-espresso-900 border border-white/10 rounded-xl p-3 flex items-center justify-between gap-2">
+          <span class="text-xs text-sand-300 truncate">${escapeHtml(appState.profile.url)}</span>
+          <button onclick="copyProfileLink()" class="bg-white text-espresso-950 text-xs font-bold px-3 py-1.5 rounded-full shrink-0">
+            Copy Link
+          </button>
+        </div>
+      `);
+    }
+
+    function copyProfileLink() {
+      const temp = document.createElement('input');
+      temp.value = appState.profile.url;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('Profile link copied to clipboard!');
+      closeAllSheets();
+    }
+
+    function openCategoryDrawer(catId) {
+      const cat = appState.quickHub.find(c => c.id === catId);
+      if (!cat) return;
+      openSheet(`
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">${cat.badge}</span>
+            <div>
+              <h4 class="font-serif text-base font-bold text-white">${escapeHtml(cat.title)}</h4>
+              <p class="text-[11px] text-[#968B80]">${escapeHtml(cat.subtitle)}</p>
+            </div>
+          </div>
+          <button onclick="closeAllSheets()" class="w-7 h-7 rounded-full bg-espresso-700 text-xs text-white">✕</button>
+        </div>
+        <div class="space-y-2">
+          ${cat.items.map(item => `
+            <div onclick="showToast('Opening ${escapeHtml(item.label)}'); closeAllSheets();"
+              class="bg-espresso-900 hover:bg-espresso-700 border border-white/10 rounded-xl p-3 flex items-center justify-between cursor-pointer transition">
+              <div>
+                <p class="text-xs font-semibold text-[#F7F3EE]">${escapeHtml(item.label)}</p>
+                <p class="text-[10.5px] text-sand-300 mt-0.5">${escapeHtml(item.meta)}</p>
+              </div>
+              <span class="text-sm text-[#C8BEB4]">→</span>
+            </div>
+          `).join('')}
+        </div>
+      `);
+    }
+
+    function openVideoModal() {
+      const v = appState.featuredVideo;
+      openSheet(`
+        <div class="flex items-center justify-between mb-2.5">
+          <span class="text-[10px] font-bold tracking-widest uppercase text-sand-300">${escapeHtml(v.badge)} · 14:28</span>
+          <button onclick="closeAllSheets()" class="w-7 h-7 rounded-full bg-espresso-700 text-xs text-white">✕</button>
+        </div>
+        <div class="relative rounded-2xl overflow-hidden bg-black aspect-video border border-white/10">
+          <img src="${v.thumbnailUrl}" class="w-full h-full object-cover opacity-75" />
+          <div class="absolute inset-0 flex flex-col items-center justify-center bg-black/30">
+            <div class="w-12 h-12 rounded-full bg-white text-espresso-950 flex items-center justify-center shadow-lg">
+              <span class="text-sm font-bold">❚❚</span>
+            </div>
+            <span class="mt-2 text-[11px] font-semibold bg-black/70 px-2.5 py-0.5 rounded-full">Playing: ${escapeHtml(v.title)}</span>
+          </div>
+        </div>
+        <h4 class="font-serif text-base font-bold mt-3">${escapeHtml(v.title)}</h4>
+        <p class="text-xs text-[#C8BEB4] mt-1">${escapeHtml(v.description)}</p>
+      `);
+    }
+
+    function openPostDrawer(postId) {
+      const post = appState.posts.find(p => p.id === postId);
+      if (!post) return;
+      openSheet(`
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[10px] font-semibold text-sand-300">${post.date} · ${post.readTime}</span>
+          <button onclick="closeAllSheets()" class="w-7 h-7 rounded-full bg-espresso-700 text-xs text-white">✕</button>
+        </div>
+        <img src="${post.image}" class="w-full h-32 object-cover rounded-xl mb-3" />
+        <h4 class="font-serif text-lg font-bold text-white leading-snug">${escapeHtml(post.title)}</h4>
+        <p class="mt-2 text-xs text-[#C8BEB4] leading-relaxed">${escapeHtml(post.excerpt)}</p>
+      `);
+    }
+
+    function openAllPostsDrawer() {
+      openSheet(`
+        <div class="flex items-center justify-between mb-3">
+          <h4 class="font-serif text-base font-bold text-white">All Stories (${appState.posts.length})</h4>
+          <button onclick="closeAllSheets()" class="w-7 h-7 rounded-full bg-espresso-700 text-xs text-white">✕</button>
+        </div>
+        <div class="space-y-2.5">
+          ${appState.posts.map(p => `
+            <div onclick="openPostDrawer('${p.id}')" class="flex items-center gap-3 bg-espresso-900 p-2 rounded-xl border border-white/10 cursor-pointer">
+              <img src="${p.image}" class="w-14 h-14 rounded-lg object-cover shrink-0" />
+              <div class="min-w-0 flex-1">
+                <p class="text-xs font-bold text-white truncate">${escapeHtml(p.title)}</p>
+                <p class="text-[10px] text-sand-300 mt-0.5">${p.date} · ${p.readTime}</p>
+              </div>
+              <span class="text-xs text-[#968B80]">›</span>
+            </div>
+          `).join('')}
+        </div>
+      `);
+    }
+
+    function openCartDrawer() {
+      const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      openSheet(`
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h4 class="font-serif text-base font-bold text-white">${escapeHtml(appState.profile.name)}'s Curated Bag</h4>
+            <p class="text-[10.5px] text-[#968B80]">Free worldwide shipping on orders over $100</p>
+          </div>
+          <button onclick="closeAllSheets()" class="w-7 h-7 rounded-full bg-espresso-700 text-xs text-white">✕</button>
+        </div>
+        ${cart.length === 0 ? `
+          <div class="py-8 text-center">
+            <p class="text-xs text-[#968B80]">Your bag is currently empty.</p>
+            <p class="text-[11px] text-sand-300 mt-1">Tap the cart icon on any favorite item to add it!</p>
+          </div>
+        ` : `
+          <div class="space-y-2 max-h-48 overflow-y-auto pr-1">
+            ${cart.map(item => `
+              <div class="flex items-center justify-between bg-espresso-900 p-2.5 rounded-xl border border-white/10">
+                <div class="flex items-center gap-2.5">
+                  <img src="${item.image}" class="w-10 h-10 rounded-lg object-cover bg-white" />
+                  <div>
+                    <p class="text-xs font-bold text-white">${escapeHtml(item.name)}</p>
+                    <p class="text-[10.5px] text-sand-300">$${(item.price * item.qty).toFixed(2)}</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 bg-espresso-800 px-2 py-1 rounded-full border border-white/10">
+                  <button onclick="updateCartQty('${item.id}', -1)" class="text-xs font-bold px-1">−</button>
+                  <span class="text-xs font-semibold">${item.qty}</span>
+                  <button onclick="updateCartQty('${item.id}', 1)" class="text-xs font-bold px-1">+</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-xs">
+            <span class="text-[#C8BEB4]">Subtotal</span>
+            <span class="text-base font-bold text-white">$${subtotal.toFixed(2)}</span>
+          </div>
+          <button onclick="checkoutCart()" class="mt-3 w-full bg-white hover:bg-sand-200 text-espresso-950 font-bold text-xs py-2.5 rounded-full transition">
+            Express Checkout →
+          </button>
+        `}
+      `);
+    }
+
+    function checkoutCart() {
+      cart = [];
+      updateCartBadges();
+      closeAllSheets();
+      showToast('Order placed! Confirmation sent.');
+    }
+
+    function openLegalModal(title) {
+      openSheet(`
+        <div class="flex items-center justify-between mb-2">
+          <h4 class="font-serif text-base font-bold text-white">${title}</h4>
+          <button onclick="closeAllSheets()" class="w-7 h-7 rounded-full bg-espresso-700 text-xs text-white">✕</button>
+        </div>
+        <p class="text-xs text-[#C8BEB4] leading-relaxed">
+          ${escapeHtml(appState.profile.name)} Studio respects your privacy. Affiliate links may earn a small commission at zero extra cost to you.
+        </p>
+      `);
+    }
+
+    function handleNewsletterSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('newsletter-email');
+      if (!input.value.trim()) return;
+      document.getElementById('newsletter-form').classList.add('hidden');
+      document.getElementById('newsletter-success').classList.remove('hidden');
+      showToast('Subscribed to Newsletter!');
+    }
+
+    // ==================== LIVE CODE GENERATOR & EXPORTS ====================
+    function getGeneratedCode(key) {
+      const { theme, profile, socials, quickHub, featuredVideo, posts, products, newsletter } = appState;
+      if (key === 'tokens') {
+        return `// src/theme/tokens.ts (Auto-Generated from Live Builder)
+export const CreatorBioTheme = {
+  preset: '${appState.themeKey}',
+  colors: {
+    canvasDark: '${theme.canvasBg}',
+    surfaceCard: '${theme.cardBg}',
+    surfaceElevated: '${theme.elevBg}',
+    borderSubtle: '${theme.borderSubtle}',
+    textPrimary: '${theme.textPrimary}',
+    textSecondary: '${theme.textSecondary}',
+    textMuted: '${theme.textMuted}',
+    accentSand: '${theme.accentColor}',
+    accentBlue: '#2B85F5',
+    ctaBackground: '${theme.ctaBg}',
+    ctaText: '${theme.ctaText}',
+  },
+  radii: {
+    sm: ${Math.max(8, theme.radius - 4)},
+    md: ${theme.radius},
+    lg: ${theme.radius + 8},
+    pill: 999,
+  },
+} as const;`;
+      }
+      if (key === 'mockData') {
+        const cleanData = {
+          profile,
+          socials: socials.filter(s => s.enabled).map(({ id, name, handle, url }) => ({ id, name, handle, url })),
+          quickHub: quickHub.map(({ id, title, subtitle, image, badge }) => ({ id, title, subtitle, image, badge })),
+          featuredVideo,
+          posts: posts.map(({ id, title, date, readTime, image }) => ({ id, title, date, readTime, image })),
+          products,
+          newsletter
+        };
+        return `// src/components/mockData.ts (Live Synced State)\nexport const CREATOR_STOREFRONT_DATA = ${JSON.stringify(cleanData, null, 2)};`;
+      }
+      return `// src/components/CreatorBioScreen.tsx
+import React from 'react';
+import { ScrollView, View, Text, Image, TouchableOpacity } from 'react-native';
+import { CreatorBioTheme as T } from '../theme/tokens';
+import { CREATOR_STOREFRONT_DATA as DATA } from './mockData';
+
+export function CreatorBioScreen({ onAddToCart }) {
+  return (
+    <ScrollView style={{ flex: 1, backgroundColor: T.colors.canvasDark }}>
+      <View style={{ alignItems: 'center', paddingBottom: 16 }}>
+        <Image source={{ uri: DATA.profile.bannerUrl }} style={{ width: '100%', height: 240 }} />
+        <Image
+          source={{ uri: DATA.profile.avatarUrl }}
+          style={{
+            width: 92, height: 92, borderRadius: 46,
+            borderWidth: 3, borderColor: '#FFFFFF', marginTop: -46,
+          }}
+        />
+        <Text style={{ color: T.colors.textPrimary, fontSize: 24, fontWeight: '700', marginTop: 8 }}>
+          {DATA.profile.name}
+        </Text>
+        <Text style={{ color: T.colors.textSecondary, fontSize: 10, letterSpacing: 1.8 }}>
+          {DATA.profile.tagline}
+        </Text>
+      </View>
+    </ScrollView>
+  );
+}`;
+    }
+
+    function refreshLiveCodeOutput() {
+      const el = document.getElementById('code-display-area');
+      if (el) el.textContent = getGeneratedCode(activeCodeTab);
+    }
+
+    function selectCodeFile(key) {
+      activeCodeTab = key;
+      refreshLiveCodeOutput();
+      ['tokens', 'mockData', 'screen'].forEach(k => {
+        const btn = document.getElementById(`code-btn-${k}`);
+        if (btn) {
+          btn.className = k === key
+            ? 'px-3 py-1 rounded-lg text-xs font-semibold bg-espresso-700 text-white transition'
+            : 'px-3 py-1 rounded-lg text-xs font-semibold text-[#968B80] hover:text-white transition';
+        }
+      });
+    }
+
+    function copyActiveCode() {
+      const text = getGeneratedCode(activeCodeTab);
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      const lbl = document.getElementById('copy-btn-label');
+      lbl.textContent = 'Copied ✓';
+      showToast(`Copied ${activeCodeTab}.ts code`);
+      setTimeout(() => { lbl.textContent = 'Copy Code'; }, 1800);
+    }
+
+    function exportJSONConfig() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${appState.profile.name.toLowerCase().replace(/\s+/g, '_')}_bio_config.json`;
+      a.click();
+      showToast('Exported JSON Configuration');
+    }
+
+    function downloadStandaloneHTML() {
+      const { theme, profile, socials, quickHub, featuredVideo, posts, products, newsletter, footer } = appState;
+      const standalone = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(profile.name)} — Official Links</title>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Inter:wght@400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+</head>
+<body style="background:${theme.canvasBg};color:${theme.textPrimary};font-family:'Inter',sans-serif;" class="min-h-screen flex justify-center">
+  <main class="w-full max-w-[420px] pb-12">
+    <div class="relative h-60 overflow-hidden">
+      <img src="${profile.bannerUrl}" class="w-full h-full object-cover" />
+      <div class="absolute inset-0" style="background:linear-gradient(to bottom, rgba(0,0,0,0.25), ${theme.canvasBg});"></div>
+      <p style="font-family:'Caveat',cursive;" class="absolute top-6 left-5 text-3xl text-white/95 whitespace-pre-line -rotate-3">${escapeHtml(profile.scriptText)}</p>
+    </div>
+    <div class="-mt-12 relative z-10 flex flex-col items-center px-5 text-center">
+      <img src="${profile.avatarUrl}" class="w-24 h-24 rounded-full object-cover border-4 border-white shadow-xl" />
+      <h1 style="font-family:'Playfair Display',serif;" class="mt-3 text-2xl font-bold">${escapeHtml(profile.name)} ${profile.verified ? '<span class="inline-block w-4 h-4 rounded-full bg-[#2B85F5] text-white text-[10px] leading-4">✓</span>' : ''}</h1>
+      <p style="color:${theme.textSecondary};" class="mt-1 text-[10px] tracking-[0.18em] uppercase font-semibold">${escapeHtml(profile.tagline)}</p>
+      <p style="color:${theme.textMuted};" class="mt-2 text-xs leading-relaxed">${escapeHtml(profile.bio)}</p>
+      <div class="mt-4 flex gap-2 flex-wrap justify-center">
+        ${socials.filter(s => s.enabled).map(s => `<a href="${s.url}" target="_blank" style="background:${theme.cardBg};border-color:${theme.borderSubtle};" class="px-3 py-1.5 rounded-full border text-xs font-semibold">${escapeHtml(s.name)}</a>`).join('')}
+      </div>
+    </div>
+    <div class="px-4 mt-6 grid grid-cols-4 gap-2">
+      ${quickHub.map(c => `<div style="border-radius:${theme.radius}px;" class="relative h-32 overflow-hidden"><img src="${c.image}" class="w-full h-full object-cover"/><div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent"></div><div class="absolute bottom-2 inset-x-2 text-white"><p class="text-[10px] font-bold truncate">${escapeHtml(c.title)}</p><p class="text-[8px] opacity-75 truncate">${escapeHtml(c.subtitle)}</p></div></div>`).join('')}
+    </div>
+    <div class="px-4 mt-4">
+      <div style="background:${theme.cardBg};border-color:${theme.borderSubtle};border-radius:${theme.radius}px;" class="border overflow-hidden flex">
+        <img src="${featuredVideo.thumbnailUrl}" class="w-2/5 object-cover" />
+        <div class="p-3 flex-1">
+          <span style="color:${theme.accentColor};" class="text-[9px] font-bold uppercase tracking-wider">${escapeHtml(featuredVideo.badge)}</span>
+          <h2 style="font-family:'Playfair Display',serif;" class="text-base font-bold mt-1">${escapeHtml(featuredVideo.title)}</h2>
+          <p style="color:${theme.textMuted};" class="text-[11px] mt-1">${escapeHtml(featuredVideo.description)}</p>
+          <span style="background:${theme.ctaBg};color:${theme.ctaText};" class="inline-block mt-2.5 px-3 py-1 rounded-full text-[11px] font-bold">${escapeHtml(featuredVideo.ctaLabel)} ›</span>
+        </div>
+      </div>
+    </div>
+    <div class="px-4 mt-5">
+      <h3 style="font-family:'Playfair Display',serif;" class="text-base font-bold mb-2">Shop My Favorites</h3>
+      <div class="grid grid-cols-4 gap-2">
+        ${products.map(p => `<div style="background:${theme.cardBg};border-color:${theme.borderSubtle};border-radius:${Math.max(8, theme.radius - 4)}px;" class="border overflow-hidden"><img src="${p.image}" class="w-full h-16 object-cover"/><div class="p-1.5"><p class="text-[10px] font-bold truncate">${escapeHtml(p.name)}</p><p style="color:${theme.textMuted};" class="text-[9px]">$${Number(p.price).toFixed(2)}</p></div></div>`).join('')}
+      </div>
+    </div>
+    <footer class="mt-8 text-center text-xs opacity-70">${escapeHtml(footer.brandLabel)} ♥</footer>
+  </main>
+</body>
+</html>`;
+
+      const blob = new Blob([standalone], { type: 'text/html' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${profile.name.toLowerCase().replace(/\s+/g, '_')}_storefront.html`;
+      a.click();
+      showToast('Downloaded standalone HTML page!');
+    }
+
+    // ==================== WORKSPACE SWITCHER & UTILITIES ====================
+    function switchWorkspace(mode) {
+      const studioView = document.getElementById('view-studio');
+      const codeView = document.getElementById('view-code');
+      const editorPanel = document.getElementById('studio-editor-panel');
+      const previewPanel = document.getElementById('studio-preview-panel');
+
+      const tabStudio = document.getElementById('tab-studio');
+      const tabEdMob = document.getElementById('tab-editor-mobile');
+      const tabCode = document.getElementById('tab-code');
+
+      const activeClass = 'px-3 py-1.5 rounded-full text-xs font-semibold transition-all bg-white text-espresso-900 shadow-sm flex items-center gap-1.5';
+      const inactiveClass = 'px-3 py-1.5 rounded-full text-xs font-semibold transition-all text-[#C8BEB4] hover:text-white flex items-center gap-1.5';
+
+      if (mode === 'code') {
+        studioView.classList.add('hidden');
+        codeView.classList.remove('hidden');
+        tabCode.className = activeClass;
+        tabStudio.className = inactiveClass;
+        tabEdMob.className = 'md:hidden ' + inactiveClass;
+        refreshLiveCodeOutput();
+      } else if (mode === 'editor') {
+        studioView.classList.remove('hidden');
+        codeView.classList.add('hidden');
+        editorPanel.classList.remove('hidden');
+        editorPanel.classList.add('flex');
+        previewPanel.classList.add('hidden');
+        tabEdMob.className = 'md:hidden ' + activeClass;
+        tabStudio.className = inactiveClass;
+        tabCode.className = inactiveClass;
+      } else {
+        studioView.classList.remove('hidden');
+        codeView.classList.add('hidden');
+        previewPanel.classList.remove('hidden');
+        editorPanel.classList.add('hidden', 'md:flex');
+        tabStudio.className = activeClass;
+        tabEdMob.className = 'md:hidden ' + inactiveClass;
+        tabCode.className = inactiveClass;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return String(str ?? '').replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = msg;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2000);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderEditorControls();
+      renderPreview();
+    });
+  </script>
+</body>
+</html>

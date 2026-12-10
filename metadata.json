@@ -1,0 +1,6 @@
+{
+  "name": "CreatorKit Mobile Studio",
+  "description": "Clean and modern iOS & Android Creator Bio and Storefront Builder with live mobile device previews, PWA installability, and native code export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
