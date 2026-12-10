@@ -10,6 +10,9 @@ on:
 jobs:
   android-apk:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
 
     steps:
       - name: Checkout repository
@@ -30,9 +33,6 @@ jobs:
         with:
           distribution: "temurin"
           java-version: "17"
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
 
       - name: Locate project directory
         id: project
@@ -134,9 +134,9 @@ jobs:
         working-directory: ${{ steps.project.outputs.dir }}
         run: npx expo prebuild --platform android --no-install
 
-      - name: Build Debug/Release APK with Gradle
+      - name: Build Release APK with Gradle
         working-directory: ${{ steps.project.outputs.dir }}/android
-        run: chmod +x gradlew && ./gradlew assembleRelease
+        run: chmod +x gradlew && ./gradlew assembleRelease --no-daemon
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
