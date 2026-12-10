@@ -80,9 +80,7 @@ jobs:
                 "distribution": "internal"
               },
               "preview": {
-                "bun": {
-                  "version": "1.4.4"
-                },
+                "bun": "1.4.4",
                 "android": {
                   "buildType": "apk"
                 }
