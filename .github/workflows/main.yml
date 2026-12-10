@@ -37,11 +37,11 @@ jobs:
       - name: Ensure eas.json exists
         working-directory: ${{ steps.project.outputs.dir }}
         run: |
-          if [ ! -f "eas.json" ]; then
-            cat << 'EOF' > eas.json
+          cat << 'EOF' > eas.json
           {
             "cli": {
-              "version": ">= 12.0.0"
+              "version": ">= 12.0.0",
+              "appVersionSource": "remote"
             },
             "build": {
               "development": {
@@ -57,6 +57,17 @@ jobs:
             }
           }
           EOF
+
+      - name: Initialize or link EAS project
+        working-directory: ${{ steps.project.outputs.dir }}
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EAS_PROJECT_ID: ${{ secrets.EAS_PROJECT_ID }}
+        run: |
+          if [ -n "$EAS_PROJECT_ID" ]; then
+            npx eas-cli@latest init --id "$EAS_PROJECT_ID" --non-interactive --force || true
+          else
+            npx eas-cli@latest init --account meei --non-interactive --force || true
           fi
 
       - name: Build Android APK with EAS
