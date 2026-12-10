@@ -5,7 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#000000" />
     <link rel="preload" as="video" href="/assets/aistudio/From_Klickpin.com-_From_beginner_to_obsessed_Bookmark_these_dreamy_mountain_escape_ideas_youll_want_to_recreate_this_weekend_for_a_polished_look_t_2_52cec1a2.mp4" type="video/mp4" />
-    <style>html,body,#root{margin:0;min-height:100%;background:#000}body{min-height:100vh}</style>
+    <style>
+      html,body,#root{margin:0;min-height:100%;background:#000}
+      body{min-height:100vh}
+      #meei-boot-splash{position:fixed;inset:0;z-index:99999;background:#000;overflow:hidden}
+      #meei-boot-splash video{display:block;width:100%;height:100%;object-fit:cover}
+    </style>
     <title>CreatorKit Mobile Studio — iOS & Android Bio Storefront</title>
     <meta name="description" content="Clean and modern iOS & Android Creator Bio and Storefront Builder with live mobile device previews, PWA installability, and native code export." />
     <meta property="og:title" content="CreatorKit Mobile Studio — iOS & Android Bio Storefront" />
@@ -24,6 +29,11 @@
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   </head>
   <body>
+    <div id="meei-boot-splash" aria-hidden="true">
+      <video id="meei-boot-video" autoplay muted playsinline preload="auto">
+        <source src="/assets/aistudio/From_Klickpin.com-_From_beginner_to_obsessed_Bookmark_these_dreamy_mountain_escape_ideas_youll_want_to_recreate_this_weekend_for_a_polished_look_t_2_52cec1a2.mp4" type="video/mp4" />
+      </video>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
