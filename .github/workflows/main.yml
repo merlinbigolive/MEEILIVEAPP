@@ -65,7 +65,7 @@ jobs:
               text = path.read_text()
               if "AppTheme.NoActionBarLaunch" not in text:
                   continue
-              pattern = r'(<style[^>]*name="AppTheme\\.NoActionBarLaunch"[^>]*>)(.*?)(</style>)'
+              pattern = r'(<style[^>]*name="AppTheme\.NoActionBarLaunch"[^>]*>)(.*?)(</style>)'
               def patch(match):
                   body = match.group(2)
                   body = re.sub(r'<item name="android:background">.*?</item>', '<item name="android:background">#000000</item>', body)
@@ -77,7 +77,7 @@ jobs:
                       ]:
                           item = f'<item name="{name}">{value}</item>'
                           if name not in body:
-                              body += "\\n        " + item
+                              body += "\n        " + item
                   return match.group(1) + body + match.group(3)
               text, count = re.subn(pattern, patch, text, flags=re.S)
               if count:
