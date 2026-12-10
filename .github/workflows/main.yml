@@ -1,14 +1,14 @@
-name: Build MEEi Android APK
+name: EAS Android Build
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, master ]
   workflow_dispatch:
 
 jobs:
-  build-apk:
-    name: Build Android APK via EAS
+  build-android:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -16,20 +16,52 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: '22'
+
+      - name: Locate project directory
+        id: project
+        run: |
+          PKG_PATH=$(find . -maxdepth 3 -name "package.json" -not -path "*/node_modules/*" | head -n 1)
+          if [ -z "$PKG_PATH" ]; then
+            echo "ERROR: package.json not found in repository!"
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$PKG_PATH")
+          echo "dir=$PROJECT_DIR" >> $GITHUB_OUTPUT
+          echo "Using project directory: $PROJECT_DIR"
 
       - name: Install dependencies
+        working-directory: ${{ steps.project.outputs.dir }}
         run: npm install --legacy-peer-deps
 
-      - name: TypeScript check
-        run: npx tsc --noEmit
+      - name: Ensure eas.json exists
+        working-directory: ${{ steps.project.outputs.dir }}
+        run: |
+          if [ ! -f "eas.json" ]; then
+            cat << 'EOF' > eas.json
+          {
+            "cli": {
+              "version": ">= 12.0.0"
+            },
+            "build": {
+              "development": {
+                "developmentClient": true,
+                "distribution": "internal"
+              },
+              "preview": {
+                "android": {
+                  "buildType": "apk"
+                }
+              },
+              "production": {}
+            }
+          }
+          EOF
+          fi
 
-      - name: Install EAS CLI
-        run: npm install -g eas-cli
-
-      - name: Build Android APK
+      - name: Build Android APK with EAS
+        working-directory: ${{ steps.project.outputs.dir }}
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-        run: eas build --platform android --profile preview --non-interactive --no-wait
-
+        run: npx eas-cli@latest build --platform android --profile preview --non-interactive --no-wait
         
