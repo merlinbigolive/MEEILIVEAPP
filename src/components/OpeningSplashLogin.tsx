@@ -110,23 +110,29 @@ export const OpeningSplashLogin: React.FC<OpeningSplashLoginProps> = ({
       advanceToLogin();
     };
 
-    // Never leave a black boot layer covering the app if Android WebView
-    // refuses or stalls autoplay. If playback has not begun promptly, show
-    // the normal opening screen instead of trapping the user on black.
+    // Give Android WebView enough time to prepare the local MP4 before
+    // falling back. The previous 4.5s timeout could skip the intro on slower
+    // phones even while the video was still loading.
     const startupFallback = window.setTimeout(() => {
       if (!playbackStarted) advanceToLogin();
-    }, 4500);
+    }, 15000);
 
     bootVideo.addEventListener('playing', handlePlaying);
     bootVideo.addEventListener('ended', handleEnded);
     bootVideo.addEventListener('error', handleError);
     if (bootVideo.ended) bootVideo.currentTime = 0;
     bootVideo.muted = true;
+    bootVideo.defaultMuted = true;
     bootVideo.playsInline = true;
-    bootVideo.play().catch(() => {
-      window.clearTimeout(startupFallback);
-      advanceToLogin();
-    });
+    bootVideo.setAttribute("webkit-playsinline", "");
+    // index.html starts the same single video immediately. Only retry here
+    // if Android WebView has not started it yet; do not restart active playback.
+    if (bootVideo.paused) {
+      bootVideo.play().catch(() => {
+        window.clearTimeout(startupFallback);
+        advanceToLogin();
+      });
+    }
 
     return () => {
       window.clearTimeout(startupFallback);
