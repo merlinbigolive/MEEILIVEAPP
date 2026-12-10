@@ -93,7 +93,8 @@ export const OpeningSplashLogin: React.FC<OpeningSplashLoginProps> = ({
         // Keep the opening screen available if device autoplay restrictions apply.
       });
     }
-    bootVideo?.parentElement?.remove();
+    // Keep the already-playing HTML boot video visible until the React video
+    // confirms playback. Removing it here creates a blank/player-logo flash.
   }, [stage, hasActivePaidAd, activeOpeningAd?.adId, activeOpeningAd?.mediaKind, adMediaUrl]);
 
   const handleContinueWithGmail = async () => {
