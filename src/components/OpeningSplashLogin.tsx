@@ -75,26 +75,46 @@ export const OpeningSplashLogin: React.FC<OpeningSplashLoginProps> = ({
 
   useEffect(() => {
     if (stage !== 'video') return;
-    if (hasActivePaidAd && activeOpeningAd?.mediaKind === 'photo') {
-      const autoTimer = window.setTimeout(() => {
-        setStage('login');
-      }, 8500);
-      return () => window.clearTimeout(autoTimer);
+
+    if (hasActivePaidAd) {
+      if (activeOpeningAd?.mediaKind === 'photo') {
+        const autoTimer = window.setTimeout(() => setStage('login'), 8500);
+        return () => window.clearTimeout(autoTimer);
+      }
+      return;
     }
+
+    // Use the single HTML boot video from index.html. Do not create a second
+    // React video player: switching between two WebView video decoders caused
+    // the blank/player-logo flash during startup.
     const bootVideo = document.getElementById('meei-boot-video') as HTMLVideoElement | null;
-    if (bootVideo?.ended) {
-      bootVideo.parentElement?.remove();
+    const bootSplash = document.getElementById('meei-boot-splash');
+    if (!bootVideo || !bootSplash) {
       setStage('login');
       return;
     }
-    if (videoRef.current) {
-      videoRef.current.currentTime = bootVideo ? bootVideo.currentTime : 0;
-      videoRef.current.play().catch(() => {
-        // Keep the opening screen available if device autoplay restrictions apply.
-      });
-    }
-    // Keep the already-playing HTML boot video visible until the React video
-    // confirms playback. Removing it here creates a blank/player-logo flash.
+
+    bootSplash.style.display = 'block';
+    const handleEnded = () => {
+      bootSplash.style.display = 'none';
+      setStage('login');
+    };
+    const handleError = () => {
+      bootSplash.style.display = 'none';
+      setStage('login');
+    };
+
+    bootVideo.addEventListener('ended', handleEnded);
+    bootVideo.addEventListener('error', handleError);
+    if (bootVideo.ended) bootVideo.currentTime = 0;
+    bootVideo.play().catch(() => {
+      // Keep the boot surface visible; the video error handler advances safely.
+    });
+
+    return () => {
+      bootVideo.removeEventListener('ended', handleEnded);
+      bootVideo.removeEventListener('error', handleError);
+    };
   }, [stage, hasActivePaidAd, activeOpeningAd?.adId, activeOpeningAd?.mediaKind, adMediaUrl]);
 
   const handleContinueWithGmail = async () => {
@@ -223,26 +243,9 @@ export const OpeningSplashLogin: React.FC<OpeningSplashLoginProps> = ({
       );
     }
 
-    // Default: Original MEEi App Opening Video Animation untouched (no Skip / Countdown UI)
-    return (
-      <div className="fixed inset-0 z-50 bg-black flex flex-col items-center justify-center overflow-hidden">
-        <video
-          ref={videoRef}
-          src={INTRO_VIDEO_URL}
-          autoPlay
-          muted={muted}
-          playsInline
-          preload="auto"
-          onPlaying={() => document.getElementById('meei-boot-splash')?.remove()}
-          onEnded={() => setStage('login')}
-          onError={() => setStage('login')}
-          className="w-full h-full object-cover"
-        />
-
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/30 pointer-events-none" />
-
-      </div>
-    );
+    // The single startup video is rendered in index.html for immediate playback.
+    // React only controls its lifecycle and then renders the login screen.
+    return null;
   }
 
   return (
