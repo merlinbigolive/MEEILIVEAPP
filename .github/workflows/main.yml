@@ -17,6 +17,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: 'npm'
 
       - name: Locate project directory
         id: project
@@ -30,15 +31,27 @@ jobs:
           echo "dir=$PROJECT_DIR" >> $GITHUB_OUTPUT
           echo "Using project directory: $PROJECT_DIR"
 
-      - name: Install dependencies
-        working-directory: ${{ steps.project.outputs.dir }}
-        run: npm install --legacy-peer-deps
-
-      - name: Configure app.json and eas.json
+      - name: Configure app.json, eas.json and scripts
         working-directory: ${{ steps.project.outputs.dir }}
         run: |
           node -e '
             const fs = require("fs");
+            
+            // 1. Ensure scripts and expo dependency in package.json
+            if (fs.existsSync("package.json")) {
+              let pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+              pkg.scripts = pkg.scripts || {};
+              pkg.scripts.expo = "expo";
+              pkg.scripts.android = "expo run:android";
+              if (!pkg.dependencies || !pkg.dependencies.expo) {
+                pkg.dependencies = pkg.dependencies || {};
+                pkg.dependencies.expo = "latest";
+              }
+              fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2));
+              console.log("Updated package.json scripts and dependencies.");
+            }
+
+            // 2. Configure app.json
             const appFile = "app.json";
             let cfg = fs.existsSync(appFile) ? JSON.parse(fs.readFileSync(appFile, "utf8")) : { expo: {} };
             if (!cfg.expo) cfg.expo = {};
@@ -71,6 +84,12 @@ jobs:
             }
           }
           EOF
+
+      - name: Install dependencies
+        working-directory: ${{ steps.project.outputs.dir }}
+        run: |
+          npm install --legacy-peer-deps
+          npx expo install --fix || true
 
       - name: Initialize or link EAS project
         working-directory: ${{ steps.project.outputs.dir }}
