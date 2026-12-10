@@ -34,9 +34,23 @@ jobs:
         working-directory: ${{ steps.project.outputs.dir }}
         run: npm install --legacy-peer-deps
 
-      - name: Ensure eas.json exists
+      - name: Configure app.json and eas.json
         working-directory: ${{ steps.project.outputs.dir }}
         run: |
+          node -e '
+            const fs = require("fs");
+            const appFile = "app.json";
+            let cfg = fs.existsSync(appFile) ? JSON.parse(fs.readFileSync(appFile, "utf8")) : { expo: {} };
+            if (!cfg.expo) cfg.expo = {};
+            cfg.expo.name = cfg.expo.name || "MEEi";
+            cfg.expo.slug = cfg.expo.slug || "meei-live-app";
+            cfg.expo.owner = cfg.expo.owner || "meei";
+            cfg.expo.android = cfg.expo.android || {};
+            cfg.expo.android.package = cfg.expo.android.package || "com.meei.app";
+            fs.writeFileSync(appFile, JSON.stringify(cfg, null, 2));
+            console.log("Updated app.json:", JSON.stringify(cfg.expo.android));
+          '
+
           cat << 'EOF' > eas.json
           {
             "cli": {
