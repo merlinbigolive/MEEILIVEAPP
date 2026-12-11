@@ -1,0 +1,3081 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MEEi Creator Studio — Complete Android UI/UX Prototype</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            espresso: {
+              950: '#090503',
+              900: '#110A07',
+              850: '#1D120C',
+              800: '#2A1A11',
+              700: '#3C2518',
+            },
+            gold: {
+              200: '#FCE9B2',
+              300: '#F5D680',
+              400: '#E5B95C',
+              500: '#CFA03E',
+              600: '#AD7F22',
+            },
+            ivory: '#FFF6EB',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+
+    body {
+      background-color: #080403;
+      background-image:
+        radial-gradient(circle at 16% 14%, rgba(229, 185, 92, 0.13), transparent 38%),
+        radial-gradient(circle at 84% 86%, rgba(173, 127, 34, 0.11), transparent 44%);
+      color: #FFF6EB;
+      font-family: 'Inter', sans-serif;
+    }
+
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: rgba(17, 10, 7, 0.35); }
+    ::-webkit-scrollbar-thumb { background: rgba(229, 185, 92, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(245, 214, 128, 0.65); }
+
+    .glass-card {
+      background: linear-gradient(155deg, rgba(29, 18, 12, 0.92), rgba(17, 10, 7, 0.97));
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(229, 185, 92, 0.22);
+    }
+
+    .gold-btn {
+      background: linear-gradient(135deg, #F5D680 0%, #E5B95C 52%, #C6932C 100%);
+      color: #110A07;
+      box-shadow: 0 8px 22px rgba(229, 185, 92, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+    .gold-btn:active { transform: scale(0.985); }
+
+    @keyframes goldSweep {
+      0% { transform: translateX(-140%) skewX(-22deg); }
+      55%, 100% { transform: translateX(250%) skewX(-22deg); }
+    }
+    .gold-sweep { animation: goldSweep 3s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+
+    @keyframes cameraMotionFront {
+      0%, 100% { transform: scale(1.03) translate(0px, 0px); }
+      50% { transform: scale(1.07) translate(-5px, -3px); }
+    }
+    .cam-front-motion { animation: cameraMotionFront 9s ease-in-out infinite; }
+
+    @keyframes cameraMotionBack {
+      0%, 100% { transform: scale(1.04) translate(0px, 0px); }
+      50% { transform: scale(1.09) translate(5px, -4px); }
+    }
+    .cam-back-motion { animation: cameraMotionBack 11s ease-in-out infinite; }
+
+    @keyframes auraRing {
+      0%, 100% { transform: scale(1); opacity: 0.72; }
+      50% { transform: scale(1.14); opacity: 0.22; }
+    }
+    .aura-ring { animation: auraRing 2.5s ease-in-out infinite; }
+
+    @keyframes reactionRise {
+      0% { transform: translateY(0) scale(0.85); opacity: 0; }
+      20% { opacity: 0.95; }
+      100% { transform: translateY(-120px) translateX(-10px) scale(1.15); opacity: 0; }
+    }
+    .rise-1 { animation: reactionRise 3.2s ease-out infinite; }
+    .rise-2 { animation: reactionRise 3.9s ease-out 1.1s infinite; }
+    .rise-3 { animation: reactionRise 3.6s ease-out 2.2s infinite; }
+
+    @keyframes sheetSlideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .sheet-up { animation: sheetSlideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Workbench Header: Quick-Screen Switcher & UI State Simulator -->
+  <header class="sticky top-0 z-40 bg-espresso-950/92 backdrop-blur-md border-b border-gold-400/20 px-3 sm:px-6 py-2.5">
+    <div class="max-w-7xl mx-auto flex flex-col gap-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl gold-btn flex items-center justify-center font-extrabold text-xs tracking-tight shrink-0">
+            MEEi
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-sm font-bold text-ivory">MEEi Creator Studio</h1>
+              <span class="px-2 py-0.5 text-[10px] font-mono rounded-full bg-gold-400/15 text-gold-300 border border-gold-400/30">
+                UI/UX Design Prototype · Sample/Demo Data Only
+              </span>
+            </div>
+            <p class="text-[11px] text-ivory/60 hidden sm:block">
+              Independent Creator Studio UI Kit · Espresso &amp; Gold (#110A07 / #1D120C / #E5B95C / #FFF6EB)
+            </p>
+          </div>
+        </div>
+
+        <button id="reset-prototype-btn" type="button" class="px-3 py-1.5 rounded-xl bg-espresso-850 hover:bg-rose-950/60 border border-gold-400/25 hover:border-rose-500/40 text-[11px] font-semibold text-gold-300 hover:text-rose-200 transition cursor-pointer">
+          Reset Prototype
+        </button>
+      </div>
+
+      <!-- Quick-Screen Switcher & UI State Simulator -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2 pt-1.5 border-t border-gold-400/10">
+        <div id="quick-jump-bar" class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0"></div>
+
+        <div class="flex items-center gap-1 overflow-x-auto pb-0.5 lg:pb-0 shrink-0">
+          <span class="text-[10px] font-mono uppercase tracking-wider text-gold-400 mr-1">UI State:</span>
+          <div id="ui-state-bar" class="flex items-center gap-1"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- Left Spec & Guardrails Sidebar (Desktop) -->
+    <aside class="hidden lg:block lg:col-span-4 space-y-4">
+      <div class="glass-card rounded-2xl p-4 space-y-3 shadow-xl">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-mono uppercase tracking-wider text-gold-400 font-bold">Creator Studio Spec</span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            Frontend Prototype
+          </span>
+        </div>
+        <div id="spec-list" class="space-y-2 text-xs text-ivory/80 leading-relaxed"></div>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4 space-y-2.5 shadow-xl">
+        <div class="text-[11px] font-mono uppercase tracking-wider text-gold-400 font-bold">Scope &amp; Safety Guardrails</div>
+        <ul class="space-y-1.5 text-[11px] text-ivory/75 leading-relaxed">
+          <li>• Independent Creator Studio UI kit; existing MEEi app, v6 profile &amp; login are untouched.</li>
+          <li>• Audio Room &amp; Private Audio Room are strictly audio-only with zero video/camera controls.</li>
+          <li>• Private 5-digit numeric code is manually chosen by host (never auto-generated).</li>
+          <li>• Sample/demo data only; no real payment gateway, Razorpay, OTP, or payouts.</li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Android Mobile Frame -->
+    <section class="lg:col-span-8 flex flex-col items-center justify-center">
+      <div class="w-full max-w-[412px] rounded-[46px] bg-gradient-to-b from-[#362319] via-[#1D120C] to-[#090503] p-[11px] shadow-[0_32px_96px_rgba(0,0,0,0.92),0_0_0_1px_rgba(229,185,92,0.34)]">
+        <div id="android-screen" class="relative w-full h-[812px] max-h-[85vh] rounded-[35px] bg-espresso-900 overflow-hidden flex flex-col border border-gold-400/20">
+
+          <!-- Android Status Bar -->
+          <div id="android-status-bar" class="shrink-0 px-5 pt-3 pb-1.5 flex items-center justify-between text-[11px] font-medium text-ivory/90 bg-espresso-950/90 backdrop-blur-md z-30 select-none">
+            <div class="flex items-center gap-1.5">
+              <span class="font-semibold">10:39</span>
+              <span id="network-pill" class="px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[9px] font-mono">
+                HD · 20ms
+              </span>
+            </div>
+            <div class="w-3.5 h-3.5 rounded-full bg-black border border-gold-400/35 flex items-center justify-center">
+              <div class="w-1.5 h-1.5 rounded-full bg-gold-300/35"></div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-mono text-gold-300 font-bold">5G</span>
+              <div class="w-5 h-2.5 rounded-[3px] border border-ivory/60 p-[1.5px] flex items-center">
+                <div class="w-full h-full bg-gold-400 rounded-[1px]"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Screen Viewport -->
+          <div id="screen-viewport" class="flex-1 relative overflow-y-auto overflow-x-hidden flex flex-col"></div>
+
+          <!-- Toast Banner -->
+          <div id="phone-toast" class="pointer-events-none absolute bottom-14 left-3 right-3 z-50 opacity-0 translate-y-2 transition-all duration-200">
+            <div class="rounded-2xl bg-espresso-850/95 border border-gold-400/55 px-3.5 py-2.5 shadow-2xl backdrop-blur-md flex items-center gap-2.5">
+              <span class="w-2 h-2 rounded-full bg-gold-400 shrink-0"></span>
+              <p id="phone-toast-text" class="text-xs font-medium text-ivory leading-snug"></p>
+            </div>
+          </div>
+
+          <!-- Bottom Sheet / Modal Overlay -->
+          <div id="modal-overlay" class="hidden absolute inset-0 z-40 bg-black/75 backdrop-blur-sm flex flex-col justify-end">
+            <div id="modal-sheet" class="sheet-up w-full max-h-[88%] rounded-t-[28px] bg-espresso-850 border-t border-x border-gold-400/40 shadow-2xl flex flex-col overflow-hidden"></div>
+          </div>
+
+          <!-- Confirmation Dialog Overlay -->
+          <div id="confirm-overlay" class="hidden absolute inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-5">
+            <div id="confirm-card" class="sheet-up w-full max-w-[330px] rounded-3xl bg-espresso-850 border border-gold-400/50 p-5 shadow-2xl space-y-4"></div>
+          </div>
+
+          <!-- Android Bottom Gesture / Navigation Bar -->
+          <div id="android-gesture-bar" class="shrink-0 bg-espresso-950/95 border-t border-gold-400/15 backdrop-blur-md z-30 pt-2 pb-3 px-6 flex items-center justify-between select-none">
+            <button id="android-back-btn" type="button" class="text-[11px] font-mono text-gold-300/85 hover:text-gold-300 px-2 py-0.5 rounded-lg hover:bg-gold-400/10 transition cursor-pointer">
+              ‹ Back
+            </button>
+            <button id="android-home-pill" type="button" class="w-28 h-1.5 rounded-full bg-ivory/35 hover:bg-gold-400/75 transition cursor-pointer" title="Pre-Live Setup"></button>
+            <span class="text-[10px] font-mono text-ivory/45">Android 5G</span>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. DEMO / SAMPLE DATA (Isolated UI Prototype Data)
+      // =========================================================================
+      const CAMERA_FILTERS = [
+        {
+          id: 'natural',
+          name: 'Natural',
+          overlayStyle: 'background: radial-gradient(circle at 50% 38%, rgba(255, 246, 235, 0.08), transparent 65%);',
+          avatarFilter: 'none'
+        },
+        {
+          id: 'golden_hour',
+          name: 'Golden Hour',
+          overlayStyle: 'background: linear-gradient(145deg, rgba(245, 214, 128, 0.24), rgba(173, 127, 34, 0.14), transparent 70%);',
+          avatarFilter: 'saturate(1.22) contrast(1.05)'
+        },
+        {
+          id: 'espresso_glow',
+          name: 'Espresso Glow',
+          overlayStyle: 'background: radial-gradient(circle at 50% 36%, rgba(229, 185, 92, 0.28), rgba(29, 18, 12, 0.25) 70%);',
+          avatarFilter: 'sepia(0.18) contrast(1.08)'
+        },
+        {
+          id: 'crisp_hd',
+          name: 'Crisp HD',
+          overlayStyle: 'background: radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.10), transparent 68%);',
+          avatarFilter: 'contrast(1.14) brightness(1.04)'
+        },
+        {
+          id: 'soft_portrait',
+          name: 'Soft Portrait',
+          overlayStyle: 'background: radial-gradient(circle at 50% 38%, rgba(252, 233, 178, 0.22), rgba(17, 10, 7, 0.12) 72%);',
+          avatarFilter: 'brightness(1.06) saturate(1.08)'
+        },
+        {
+          id: 'studio_warm',
+          name: 'Studio Warm',
+          overlayStyle: 'background: linear-gradient(to top, rgba(207, 160, 62, 0.22), transparent 55%), radial-gradient(circle at 50% 35%, rgba(229, 185, 92, 0.18), transparent 65%);',
+          avatarFilter: 'sepia(0.12) saturate(1.15)'
+        }
+      ];
+
+      const EMOJI_CATEGORIES = {
+        Popular: ['🔥', '👑', '💎', '🎁', '❤️', '✨', '🎶', '👏', '🙌', '😍', '🥳', '💯'],
+        Faces: ['😀', '😎', '🤩', '🥺', '😂', '🥰', '😇', '🤔', '😮', '😴', '🤗', '🫡'],
+        Stage: ['🎤', '🎧', '🎸', '🎹', '🥁', '🏆', '🚀', '⚡', '🌟', '🎉', '🥂', '🌹']
+      };
+
+      const FREE_GIFTS = [
+        { id: 'fg1', icon: '🌹', name: 'Espresso Rose', label: 'FREE' },
+        { id: 'fg2', icon: '👏', name: 'Studio Applause', label: 'FREE' },
+        { id: 'fg3', icon: '☕', name: 'Golden Mocha', label: 'FREE' },
+        { id: 'fg4', icon: '✨', name: 'Ivory Spark', label: 'FREE' }
+      ];
+
+      const PAID_GIFTS = [
+        { id: 'pg1', icon: '👑', name: 'Sovereign Crown', label: '500 Coins (Demo)' },
+        { id: 'pg2', icon: '💎', name: 'Royal Diamond', label: '1,200 Coins (Demo)' },
+        { id: 'pg3', icon: '🚀', name: 'Gold Cruiser', label: '3,000 Coins (Demo)' },
+        { id: 'pg4', icon: '🏆', name: 'MEEi Trophy', label: '5,000 Coins (Demo)' }
+      ];
+
+      const LIVE_CATEGORIES = ['Chatting', 'Music', 'Gaming', 'Dance', 'Talk Show', 'Talent'];
+
+      const LIVE_CREATORS_POOL = [
+        { id: 'c1', name: 'Zara Beats', publicId: 'MEEI-492011', viewers: '1.2K' },
+        { id: 'c2', name: 'Kabir Acoustic', publicId: 'MEEI-773104', viewers: '840' },
+        { id: 'c3', name: 'Elena Vibe', publicId: 'MEEI-610298', viewers: '2.4K' }
+      ];
+
+      const OFFICIAL_COUNTRIES = [
+        { code: 'IN', name: 'India', tzLabel: 'IST (UTC+5:30)', offset: 5.5 },
+        { code: 'AE', name: 'UAE', tzLabel: 'GST (UTC+4:00)', offset: 4.0 },
+        { code: 'US', name: 'USA', tzLabel: 'EST (UTC-5:00)', offset: -5.0 },
+        { code: 'UK', name: 'UK', tzLabel: 'GMT (UTC+0:00)', offset: 0.0 },
+        { code: 'ID', name: 'Indonesia', tzLabel: 'WIB (UTC+7:00)', offset: 7.0 }
+      ];
+
+      const OFFICIAL_HOSTS_BY_COUNTRY = {
+        IN: [
+          { id: 'oh_in1', name: 'Rohan Malhotra', publicId: 'MEEI-901122', tier: 'Gold Host #2' },
+          { id: 'oh_in2', name: 'Ananya Kapoor', publicId: 'MEEI-901455', tier: 'Platinum Host #1' }
+        ],
+        AE: [
+          { id: 'oh_ae1', name: 'Tariq Al-Mansoor', publicId: 'MEEI-334910', tier: 'Diamond Host #1' },
+          { id: 'oh_ae2', name: 'Layla Noor', publicId: 'MEEI-334988', tier: 'Gold Host #4' }
+        ],
+        US: [
+          { id: 'oh_us1', name: 'Chloe Carter', publicId: 'MEEI-119402', tier: 'Platinum Host #3' }
+        ],
+        UK: [
+          { id: 'oh_uk1', name: 'Oliver Vance', publicId: 'MEEI-228410', tier: 'Gold Host #2' }
+        ],
+        ID: [
+          { id: 'oh_id1', name: 'Dimas Pratama', publicId: 'MEEI-552019', tier: 'Platinum Host #1' }
+        ]
+      };
+
+      const QUICK_JUMPS = [
+        { id: 'live_setup', label: 'Pre-Live Setup' },
+        { id: 'creator_live', label: 'Full-Screen Live' },
+        { id: 'pk_1v1', label: '1V1 PK' },
+        { id: 'multi_pk', label: 'Multi PK' },
+        { id: 'punishment_pk', label: 'Punishment PK' },
+        { id: 'audio_room', label: 'Audio Room' },
+        { id: 'private_room', label: 'Private Room' },
+        { id: 'viewer_popup_demo', label: 'Viewer Popup & Manage' }
+      ];
+
+      const UI_STATES = ['Default', 'Loading', 'Empty', 'Error', 'Permission', 'Reconnecting'];
+
+      // =========================================================================
+      // 2. STATE
+      // =========================================================================
+      function buildInitialState() {
+        return {
+          currentScreen: 'creator_live',
+          previousScreen: 'live_setup',
+          uiState: 'Default',
+
+          preLive: {
+            title: 'Golden Hour Acoustic & Lounge',
+            category: 'Music',
+            cameraFacing: 'Front',
+            cameraOn: true,
+            micOn: true,
+            beautyGlow: true,
+            mirrorFrontCam: true,
+            hdStream: true,
+            selectedFilterId: 'golden_hour'
+          },
+
+          creatorLive: {
+            creatorName: 'Aarav Sharma',
+            creatorId: 'MEEI-100001',
+            isFollowing: false,
+            totalViewers: 788,
+            cameraOn: true,
+            micOn: true,
+            cameraFacing: 'Front',
+            filterId: 'golden_hour',
+            streamQuality: '1080p HD',
+            roomNotice: 'Welcome to Aarav Sharma’s Gold Lounge!',
+            messageInput: '',
+            showEmojiPicker: false,
+            activeEmojiTab: 'Popular',
+            guestLayout: 'Picture-in-Picture',
+            guestRequests: [
+              { id: 'gr1', name: 'Tanya Kapoor', publicId: 'MEEI-741022' },
+              { id: 'gr2', name: 'Harsh Vardhan', publicId: 'MEEI-741889' }
+            ],
+            activeGuests: [],
+            viewers: [
+              { name: 'Rohan_99', publicId: 'MEEI-882910', kind: 'REAL_USER', muted: false, isAdmin: false },
+              { name: 'MeeraMusic', publicId: 'MEEI-449102', kind: 'REAL_USER', muted: false, isAdmin: true },
+              { name: 'Karan_Delhi', publicId: 'MEEI-850114', kind: 'REAL_USER', muted: false, isAdmin: false },
+              { name: 'Neha_Vibes', publicId: 'MEEI-671209', kind: 'REAL_USER', muted: false, isAdmin: false },
+              { name: 'BOT-SYS-01', publicId: 'BOT-SYS-01', kind: 'BOT_SYS', muted: false, isAdmin: false },
+              { name: 'BOT-SYS-02', publicId: 'BOT-SYS-02', kind: 'BOT_SYS', muted: false, isAdmin: false }
+            ],
+            chatMessages: [
+              { id: 'm1', user: 'Rohan_99', publicId: 'MEEI-882910', kind: 'REAL_USER', text: 'Full-screen live stream looks super crisp! 🔥' },
+              { id: 'm2', user: 'MeeraMusic', publicId: 'MEEI-449102', kind: 'REAL_USER', text: 'Golden Hour tone feels super warm tonight 🎶' },
+              { id: 'm3', user: 'BOT-SYS-01', publicId: 'BOT-SYS-01', kind: 'BOT_SYS', text: 'System Notice: Enjoy the live stream & keep chat kind.' },
+              { id: 'm4', user: 'Karan_Delhi', publicId: 'MEEI-850114', kind: 'REAL_USER', text: 'Watching from Delhi 🙌' }
+            ]
+          },
+
+          pk1v1: {
+            receiveNormalPk: true,
+            receiveOfficialPk: true,
+            activeTab: 'normal',
+            normalDuration: 5,
+            sentNormalCreatorId: null,
+            normalExpirySec: 0,
+            incomingNormal: {
+              name: 'Maya Sterling',
+              publicId: 'MEEI-519044',
+              duration: 10,
+              status: 'pending'
+            },
+            selectedCountry: 'AE',
+            selectedOfficialHostId: 'oh_ae1',
+            officialDate: '2026-12-08',
+            officialTime: '21:00',
+            officialDuration: 15,
+            officialSent: false,
+            officialExpirySec: 0
+          },
+
+          multiPk: {
+            slotLimit: 4,
+            arrangement: 'Team A vs Team B',
+            battleRunning: false,
+            timerSec: 595,
+            teamAScore: 14800,
+            teamBScore: 13200,
+            showResultScreen: false,
+            participants: [
+              { id: 'mp1', name: 'Aarav Sharma (Host)', publicId: 'MEEI-100001', team: 'Team A', status: 'accepted', mic: true, cam: true, score: 8900 },
+              { id: 'mp2', name: 'Zara Beats', publicId: 'MEEI-492011', team: 'Team A', status: 'accepted', mic: true, cam: true, score: 5900 },
+              { id: 'mp3', name: 'Kabir Acoustic', publicId: 'MEEI-773104', team: 'Team B', status: 'accepted', mic: true, cam: true, score: 7400 },
+              { id: 'mp4', name: 'Elena Vibe', publicId: 'MEEI-610298', team: 'Team B', status: 'invited', mic: false, cam: true, score: 5800 }
+            ]
+          },
+
+          punishmentPk: {
+            opponentId: 'c1',
+            timingMin: 5,
+            selectedPresetId: 'preset_a',
+            customNote: 'Configurable rule slot — final rules & consequences pending approval.',
+            active: false,
+            showResult: false,
+            presets: [
+              { id: 'preset_a', title: 'Configurable Rule Slot A', desc: 'Placeholder rule template pending approval.' },
+              { id: 'preset_b', title: 'Configurable Rule Slot B', desc: 'Placeholder rule template pending approval.' },
+              { id: 'preset_c', title: 'Custom Host Rule (Draft)', desc: 'Configurable challenge; zero financial consequences.' }
+            ]
+          },
+
+          audioRoom: {
+            title: 'Late Night Acoustic & Poetry Audio Stage',
+            allowSeatRequests: true,
+            hostMuted: false,
+            viewerCount: 342,
+            commentInput: '',
+            showEmojiPicker: false,
+            seats: [
+              { seatNo: 1, name: 'Aarav Sharma (Host)', publicId: 'MEEI-100001', muted: false, isHost: true },
+              { seatNo: 2, name: 'Nikhil Rao', publicId: 'MEEI-204811', muted: false, isHost: false },
+              { seatNo: 3, name: 'Sana Khan', publicId: 'MEEI-309122', muted: true, isHost: false },
+              { seatNo: 4, name: null, publicId: null, muted: false, isHost: false },
+              { seatNo: 5, name: null, publicId: null, muted: false, isHost: false },
+              { seatNo: 6, name: null, publicId: null, muted: false, isHost: false }
+            ],
+            seatRequests: [
+              { id: 'sr1', name: 'Aryan Verma', publicId: 'MEEI-881203' },
+              { id: 'sr2', name: 'Priya Nair', publicId: 'MEEI-881904' }
+            ],
+            comments: [
+              { id: 'ac1', user: 'Nikhil Rao', publicId: 'MEEI-204811', text: 'Audio-only room sound is super clean! 🎙️' },
+              { id: 'ac2', user: 'Sana Khan', publicId: 'MEEI-309122', text: 'Love this Espresso & Gold stage ✨' }
+            ]
+          },
+
+          privateRoom: {
+            codeDigits: ['', '', '', '', ''],
+            isOpen: false,
+            isLocked: false,
+            codeExpired: false,
+            capacity: 4,
+            hostMuted: false,
+            friendCodeInput: '',
+            wrongAttempts: 0,
+            cooldownSec: 0,
+            joinRequests: [
+              { id: 'jr1', name: 'Devansh Gill', publicId: 'MEEI-662109' }
+            ],
+            seats: [
+              { seatNo: 1, name: 'Aarav Sharma (Host)', publicId: 'MEEI-100001', muted: false, isHost: true },
+              { seatNo: 2, name: 'Riya Sharma', publicId: 'MEEI-441092', muted: false, isHost: false }
+            ],
+            commentInput: '',
+            showEmojiPicker: false,
+            comments: [
+              { id: 'pc1', user: 'Riya Sharma', publicId: 'MEEI-441092', text: 'Private room code check & seat approval active!' }
+            ]
+          }
+        };
+      }
+
+      let state = buildInitialState();
+      let toastTimer = null;
+
+      // =========================================================================
+      // 3. DOM REFERENCES & HELPERS
+      // =========================================================================
+      const elQuickJumpBar = document.getElementById('quick-jump-bar');
+      const elUiStateBar = document.getElementById('ui-state-bar');
+      const elSpecList = document.getElementById('spec-list');
+      const elScreenViewport = document.getElementById('screen-viewport');
+      const elStatusBar = document.getElementById('android-status-bar');
+      const elGestureBar = document.getElementById('android-gesture-bar');
+      const elNetworkPill = document.getElementById('network-pill');
+      const elModalOverlay = document.getElementById('modal-overlay');
+      const elModalSheet = document.getElementById('modal-sheet');
+      const elConfirmOverlay = document.getElementById('confirm-overlay');
+      const elConfirmCard = document.getElementById('confirm-card');
+      const elToast = document.getElementById('phone-toast');
+      const elToastText = document.getElementById('phone-toast-text');
+
+      function esc(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function showToast(msg) {
+        elToastText.textContent = msg;
+        elToast.classList.remove('opacity-0', 'translate-y-2');
+        elToast.classList.add('opacity-100', 'translate-y-0');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          elToast.classList.remove('opacity-100', 'translate-y-0');
+          elToast.classList.add('opacity-0', 'translate-y-2');
+        }, 2400);
+      }
+
+      function formatTime(totalSec) {
+        const s = Math.max(0, Math.floor(totalSec));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const sec = s % 60;
+        if (h > 0) {
+          return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+        }
+        return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+      }
+
+      function getFilterById(id) {
+        return CAMERA_FILTERS.find((f) => f.id === id) || CAMERA_FILTERS[1];
+      }
+
+      function navigateTo(screenId) {
+        closeModal();
+        closeConfirm();
+        if (screenId === 'viewer_popup_demo') {
+          state.previousScreen = state.currentScreen;
+          state.currentScreen = 'creator_live';
+          renderAll();
+          openViewerProfilePopup(state.creatorLive.viewers[0]);
+          return;
+        }
+        state.previousScreen = state.currentScreen;
+        state.currentScreen = screenId;
+        renderAll();
+      }
+
+      function handleBack() {
+        if (!elConfirmOverlay.classList.contains('hidden')) {
+          closeConfirm();
+          return;
+        }
+        if (!elModalOverlay.classList.contains('hidden')) {
+          closeModal();
+          return;
+        }
+        if (state.currentScreen === 'creator_live') {
+          navigateTo('live_setup');
+          return;
+        }
+        if (state.currentScreen !== 'live_setup') {
+          navigateTo('live_setup');
+          return;
+        }
+        showToast('At Pre-Live Setup');
+      }
+
+      function openModal(html) {
+        elModalSheet.innerHTML = html;
+        elModalOverlay.classList.remove('hidden');
+      }
+
+      function closeModal() {
+        elModalOverlay.classList.add('hidden');
+        elModalSheet.innerHTML = '';
+      }
+
+      function openConfirm({ title, message, confirmText, danger = true, onConfirm }) {
+        elConfirmCard.innerHTML = `
+          <div class="space-y-1.5">
+            <div class="text-[10px] font-mono uppercase tracking-wider text-gold-400">Confirmation Dialog</div>
+            <h3 class="text-base font-bold text-ivory">${esc(title)}</h3>
+            <p class="text-xs text-ivory/75 leading-relaxed">${esc(message)}</p>
+          </div>
+          <div class="flex items-center gap-2.5 pt-1">
+            <button id="cfm-cancel" type="button" class="flex-1 py-2.5 px-3 rounded-xl bg-espresso-900 hover:bg-espresso-800 border border-gold-400/25 text-xs font-semibold text-ivory/85 cursor-pointer">
+              Cancel
+            </button>
+            <button id="cfm-ok" type="button" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold cursor-pointer ${
+              danger ? 'bg-rose-600 hover:bg-rose-500 text-white shadow-lg shadow-rose-600/25' : 'gold-btn'
+            }">
+              ${esc(confirmText)}
+            </button>
+          </div>
+        `;
+        elConfirmOverlay.classList.remove('hidden');
+        document.getElementById('cfm-cancel').addEventListener('click', closeConfirm);
+        document.getElementById('cfm-ok').addEventListener('click', () => {
+          closeConfirm();
+          if (typeof onConfirm === 'function') onConfirm();
+        });
+      }
+
+      function closeConfirm() {
+        elConfirmOverlay.classList.add('hidden');
+        elConfirmCard.innerHTML = '';
+      }
+
+      // =========================================================================
+      // 4. TIMERS (1V1 PK Expiry, Multi PK Timer, Private Room Rate-Limit)
+      // =========================================================================
+      setInterval(() => {
+        let refresh = false;
+
+        if (state.pk1v1.normalExpirySec > 0) {
+          state.pk1v1.normalExpirySec -= 1;
+          if (state.pk1v1.normalExpirySec === 0 && state.pk1v1.sentNormalCreatorId) {
+            state.pk1v1.sentNormalCreatorId = null;
+            showToast('1-minute Normal PK request expired. You can send another request.');
+          }
+          if (state.currentScreen === 'pk_1v1') refresh = true;
+        }
+
+        if (state.pk1v1.officialExpirySec > 0) {
+          state.pk1v1.officialExpirySec -= 1;
+          if (state.pk1v1.officialExpirySec === 0 && state.pk1v1.officialSent) {
+            state.pk1v1.officialSent = false;
+            showToast('4-hour Official PK request expired. You can send another request.');
+          }
+          if (state.currentScreen === 'pk_1v1') refresh = true;
+        }
+
+        if (state.multiPk.battleRunning && state.multiPk.timerSec > 0) {
+          state.multiPk.timerSec -= 1;
+          if (state.currentScreen === 'multi_pk') refresh = true;
+        }
+
+        if (state.privateRoom.cooldownSec > 0) {
+          state.privateRoom.cooldownSec -= 1;
+          if (state.privateRoom.cooldownSec === 0) state.privateRoom.wrongAttempts = 0;
+          if (state.currentScreen === 'private_room') refresh = true;
+        }
+
+        if (refresh && state.uiState === 'Default') renderScreen();
+      }, 1000);
+
+      // =========================================================================
+      // 5. TOP WORKBENCH & SIDEBAR RENDERERS
+      // =========================================================================
+      function renderWorkbench() {
+        const activeJumpId =
+          !elModalOverlay.classList.contains('hidden') && state.currentScreen === 'creator_live'
+            ? 'viewer_popup_demo'
+            : state.currentScreen;
+
+        elQuickJumpBar.innerHTML = QUICK_JUMPS.map(
+          (q) => `
+          <button data-jump="${q.id}" type="button" class="shrink-0 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold transition cursor-pointer ${
+            activeJumpId === q.id
+              ? 'gold-btn'
+              : 'bg-espresso-850 hover:bg-espresso-800 text-ivory/80 border border-gold-400/20'
+          }">
+            ${esc(q.label)}
+          </button>
+        `
+        ).join('');
+
+        elQuickJumpBar.querySelectorAll('[data-jump]').forEach((btn) => {
+          btn.addEventListener('click', () => navigateTo(btn.getAttribute('data-jump')));
+        });
+
+        elUiStateBar.innerHTML = UI_STATES.map(
+          (st) => `
+          <button data-uistate="${st}" type="button" class="shrink-0 px-2 py-1 rounded-lg text-[10px] font-mono font-semibold border transition cursor-pointer ${
+            state.uiState === st
+              ? 'bg-gold-400/25 text-gold-200 border-gold-400'
+              : 'bg-espresso-850 text-ivory/60 border-gold-400/15 hover:border-gold-400/35'
+          }">
+            ${esc(st)}
+          </button>
+        `
+        ).join('');
+
+        elUiStateBar.querySelectorAll('[data-uistate]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.uiState = btn.getAttribute('data-uistate');
+            updateChromeStyle();
+            renderWorkbench();
+            renderScreen();
+          });
+        });
+
+        const specs = [
+          'Pre-Live Setup: Full-screen live camera preview, Filters icon & presets right above Go Live, and mode bar (Live, Multi PK, Punishment PK, Private Room) right below Go Live.',
+          'Full-Screen Live: Top-left creator name + Follow button immediately underneath (~3px gap, no "LIVE" word); top-right dynamic viewer count (788) with Real User IDs vs System Bot IDs.',
+          'Camera & Audio Controls (Front/Back Camera, Cam On/Off, Mic On/Off) live inside the Three-Line Menu (☰) drawer on Full-Screen Live with no standalone buttons floating outside.',
+          'Exact Bottom Nav Order on Full-Screen Live: 1) "Write a message..." + inline Emoji icon, 2) Three-line menu, 3) Guest Live, 4) PK icon, 5) Gift 🎁.',
+          'Viewer Profile Popup & Manage: Circular photo, username, MEEi Public User ID, Manage -> Kick Out, Mute/Unmute, Make Admin, Slot 4 pending confirmation.'
+        ];
+        elSpecList.innerHTML = specs
+          .map((s) => `<div class="flex items-start gap-2"><span class="text-gold-400">✦</span><span>${esc(s)}</span></div>`)
+          .join('');
+      }
+
+      function updateChromeStyle() {
+        if (state.uiState === 'Reconnecting') {
+          elNetworkPill.className =
+            'px-1.5 py-0.2 rounded bg-amber-500/20 text-gold-300 border border-gold-400/45 text-[9px] font-mono animate-pulse';
+          elNetworkPill.textContent = 'Reconnecting...';
+        } else if (state.uiState === 'Error') {
+          elNetworkPill.className =
+            'px-1.5 py-0.2 rounded bg-rose-500/20 text-rose-300 border border-rose-500/45 text-[9px] font-mono';
+          elNetworkPill.textContent = 'Connection Error';
+        } else {
+          elNetworkPill.className =
+            'px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[9px] font-mono';
+          elNetworkPill.textContent = 'HD · 20ms';
+        }
+
+        const isLiveCanvas =
+          (state.currentScreen === 'creator_live' || state.currentScreen === 'live_setup') &&
+          state.uiState === 'Default';
+
+        if (isLiveCanvas) {
+          elStatusBar.className =
+            'shrink-0 px-5 pt-3 pb-1.5 flex items-center justify-between text-[11px] font-medium text-ivory bg-black/55 backdrop-blur-md z-30 select-none';
+          elGestureBar.className =
+            'shrink-0 bg-black/90 border-t border-gold-400/15 backdrop-blur-md z-30 pt-2 pb-3 px-6 flex items-center justify-between select-none';
+        } else {
+          elStatusBar.className =
+            'shrink-0 px-5 pt-3 pb-1.5 flex items-center justify-between text-[11px] font-medium text-ivory/90 bg-espresso-950/90 backdrop-blur-md z-30 select-none';
+          elGestureBar.className =
+            'shrink-0 bg-espresso-950/95 border-t border-gold-400/15 backdrop-blur-md z-30 pt-2 pb-3 px-6 flex items-center justify-between select-none';
+        }
+      }
+
+      // =========================================================================
+      // 6. UI STATE SIMULATOR VIEWS
+      // =========================================================================
+      function renderSimulatedState() {
+        const st = state.uiState;
+        const cfgMap = {
+          Loading: {
+            icon: '⏳',
+            title: 'Loading Studio View...',
+            desc: 'Preparing camera preview, filters, and live controls.',
+            cta: 'Complete Loading'
+          },
+          Empty: {
+            icon: '📭',
+            title: 'Nothing Here Yet',
+            desc: 'No active requests, hosts, or chat messages in this view.',
+            cta: 'Restore Demo Data'
+          },
+          Error: {
+            icon: '⚠️',
+            title: 'Unable to Connect',
+            desc: 'A network error occurred while loading the studio screen.',
+            cta: 'Retry Connection'
+          },
+          Permission: {
+            icon: '📷',
+            title: 'Camera & Mic Permissions Required',
+            desc: 'Grant Camera and Microphone access to preview and broadcast live.',
+            cta: 'Allow Permissions'
+          },
+          Reconnecting: {
+            icon: '📡',
+            title: 'Reconnecting Live Stream...',
+            desc: 'Trying to restore mobile 5G connection automatically.',
+            cta: 'Connected'
+          }
+        };
+        const cfg = cfgMap[st] || cfgMap.Loading;
+
+        elScreenViewport.innerHTML = `
+          <div class="px-4 py-3 flex items-center justify-between border-b border-gold-400/15 bg-espresso-950/85">
+            <button id="sim-back" type="button" class="px-2.5 py-1.5 rounded-xl bg-espresso-850 border border-gold-400/25 text-xs font-semibold text-gold-300 cursor-pointer">
+              ← Back
+            </button>
+            <span class="text-xs font-bold text-ivory">${esc(st)} State</span>
+            <button id="sim-default" type="button" class="px-2.5 py-1.5 rounded-xl bg-gold-400/20 border border-gold-400/40 text-[11px] font-semibold text-gold-200 cursor-pointer">
+              Default
+            </button>
+          </div>
+          <div class="flex-1 p-6 flex flex-col items-center justify-center text-center space-y-3.5">
+            <div class="w-16 h-16 rounded-3xl bg-espresso-850 border border-gold-400/35 flex items-center justify-center text-2xl shadow-xl">
+              ${cfg.icon}
+            </div>
+            <h3 class="text-base font-extrabold text-ivory">${esc(cfg.title)}</h3>
+            <p class="text-xs text-ivory/70 max-w-[270px] leading-relaxed">${esc(cfg.desc)}</p>
+            ${
+              st === 'Loading'
+                ? `<div class="w-full max-w-[250px] space-y-2 pt-1">
+                    <div class="h-10 rounded-2xl bg-espresso-850 border border-gold-400/15 animate-pulse"></div>
+                    <div class="h-10 rounded-2xl bg-espresso-850 border border-gold-400/15 animate-pulse"></div>
+                  </div>`
+                : ''
+            }
+            <button id="sim-cta" type="button" class="px-5 py-2.5 rounded-2xl gold-btn text-xs font-extrabold cursor-pointer">
+              ${esc(cfg.cta)}
+            </button>
+          </div>
+        `;
+
+        document.getElementById('sim-back').addEventListener('click', handleBack);
+        const resetState = () => {
+          state.uiState = 'Default';
+          updateChromeStyle();
+          renderAll();
+        };
+        document.getElementById('sim-default').addEventListener('click', resetState);
+        document.getElementById('sim-cta').addEventListener('click', resetState);
+      }
+
+      // =========================================================================
+      // 7. PRE-LIVE SETUP SCREEN ("BEFORE GOING LIVE")
+      // =========================================================================
+      function renderPreLiveSetup() {
+        const pl = state.preLive;
+        const activeFilter = getFilterById(pl.selectedFilterId);
+        const isFront = pl.cameraFacing === 'Front';
+
+        elScreenViewport.innerHTML = `
+          <div class="relative flex-1 w-full h-full flex flex-col justify-between overflow-hidden bg-espresso-950 select-none">
+            ${
+              pl.cameraOn
+                ? `
+              <div class="${isFront ? 'cam-front-motion' : 'cam-back-motion'} absolute inset-0 ${
+                    isFront
+                      ? 'bg-gradient-to-b from-[#3B2112] via-[#1C110B] to-[#090503]'
+                      : 'bg-gradient-to-br from-[#2A1B12] via-[#140D09] to-[#080503]'
+                  }">
+                <div class="absolute inset-0 pointer-events-none" style="${activeFilter.overlayStyle}"></div>
+                ${
+                  pl.beautyGlow
+                    ? `<div class="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_42%,rgba(255,246,235,0.12),transparent_62%)]"></div>`
+                    : ''
+                }
+                <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none pb-24">
+                  <div class="relative">
+                    <div class="aura-ring absolute -inset-3 rounded-full border border-gold-400/35"></div>
+                    <div class="w-24 h-24 rounded-full bg-gradient-to-br from-gold-300 via-gold-400 to-amber-900 p-[2.5px] shadow-[0_0_36px_rgba(229,185,92,0.32)]" style="filter:${activeFilter.avatarFilter};">
+                      <div class="w-full h-full rounded-full bg-espresso-900/95 flex items-center justify-center text-2xl font-extrabold text-gold-200">
+                        ${isFront ? 'AS' : '🎬'}
+                      </div>
+                    </div>
+                  </div>
+                  <div class="mt-2.5 px-3 py-0.5 rounded-full bg-black/55 backdrop-blur-md border border-gold-400/30 text-[10px] font-mono text-gold-200">
+                    ${esc(pl.cameraFacing)} Cam · ${esc(activeFilter.name)}
+                  </div>
+                </div>
+              </div>
+            `
+                : `
+              <div class="absolute inset-0 bg-espresso-950 flex flex-col items-center justify-center text-center p-6 pointer-events-none pb-28">
+                <span class="text-3xl mb-2">📷</span>
+                <div class="text-sm font-bold text-ivory">Camera Preview Off</div>
+                <div class="text-[11px] text-ivory/60">Tap Cam toggle above to enable preview</div>
+              </div>
+            `
+            }
+
+            <div class="relative z-20 px-3 pt-2.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <button id="pl-back-btn" type="button" class="w-8 h-8 rounded-xl bg-black/60 hover:bg-black/80 backdrop-blur-md border border-gold-400/30 flex items-center justify-center text-gold-300 text-xs cursor-pointer" title="Back">
+                  ←
+                </button>
+                <div class="flex-1 bg-black/55 backdrop-blur-md border border-gold-400/30 rounded-xl px-3 py-1.5 flex items-center gap-2">
+                  <span class="text-[10px] font-mono text-gold-400 font-bold shrink-0">TITLE</span>
+                  <input id="pl-title-input" type="text" value="${esc(pl.title)}" maxlength="55" placeholder="Enter live title..." class="w-full bg-transparent text-xs font-semibold text-ivory placeholder:text-ivory/50 focus:outline-none" />
+                </div>
+                <button id="pl-settings-btn" type="button" class="w-8 h-8 rounded-xl bg-black/60 hover:bg-black/80 backdrop-blur-md border border-gold-400/30 flex items-center justify-center text-gold-300 text-xs cursor-pointer" title="Live Settings">
+                  ⚙️
+                </button>
+              </div>
+
+              <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                ${LIVE_CATEGORIES.map(
+                  (cat) => `
+                  <button data-pl-cat="${cat}" type="button" class="pl-cat-btn shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold backdrop-blur-md border transition cursor-pointer ${
+                    pl.category === cat
+                      ? 'gold-btn border-gold-200'
+                      : 'bg-black/55 text-ivory/80 border-gold-400/25 hover:border-gold-400/50'
+                  }">
+                    ${esc(cat)}
+                  </button>
+                `
+                ).join('')}
+              </div>
+
+              <div class="flex items-center justify-end gap-1.5">
+                <button id="pl-flip-btn" type="button" class="px-2.5 py-1 rounded-xl bg-black/60 hover:bg-black/80 backdrop-blur-md border border-gold-400/30 text-[10px] font-bold text-ivory cursor-pointer">
+                  🔄 ${esc(pl.cameraFacing)} Cam
+                </button>
+                <button id="pl-cam-btn" type="button" class="px-2.5 py-1 rounded-xl backdrop-blur-md border text-[10px] font-bold cursor-pointer ${
+                  pl.cameraOn
+                    ? 'bg-black/60 border-gold-400/30 text-gold-300'
+                    : 'bg-rose-950/80 border-rose-500/45 text-rose-200'
+                }">
+                  📹 ${pl.cameraOn ? 'Cam ON' : 'Cam OFF'}
+                </button>
+                <button id="pl-mic-btn" type="button" class="px-2.5 py-1 rounded-xl backdrop-blur-md border text-[10px] font-bold cursor-pointer ${
+                  pl.micOn
+                    ? 'bg-black/60 border-gold-400/30 text-gold-300'
+                    : 'bg-rose-950/80 border-rose-500/45 text-rose-200'
+                }">
+                  🎙️ ${pl.micOn ? 'Mic ON' : 'Mic OFF'}
+                </button>
+              </div>
+            </div>
+
+            <div class="relative z-20 px-3 pb-2.5 pt-8 bg-gradient-to-t from-black/95 via-black/78 to-transparent space-y-2">
+              <div class="rounded-2xl bg-espresso-950/88 backdrop-blur-md border border-gold-400/30 p-2 space-y-1.5">
+                <div class="flex items-center justify-between px-1">
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-5 h-5 rounded-lg bg-gold-400/20 border border-gold-400/40 flex items-center justify-center text-gold-300">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
+                      </svg>
+                    </span>
+                    <span class="text-[10px] font-mono uppercase tracking-wider font-bold text-gold-300">Filters</span>
+                  </div>
+                  <span class="text-[10px] font-mono text-ivory/70">${esc(activeFilter.name)}</span>
+                </div>
+
+                <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                  ${CAMERA_FILTERS.map(
+                    (f) => `
+                    <button data-pl-filter="${f.id}" type="button" class="pl-filter-chip shrink-0 px-2.5 py-1.5 rounded-xl text-[10px] font-bold border transition flex items-center gap-1 cursor-pointer ${
+                      pl.selectedFilterId === f.id
+                        ? 'gold-btn border-gold-200'
+                        : 'bg-espresso-850/90 hover:bg-espresso-800 text-ivory/80 border-gold-400/20'
+                    }">
+                      <span>✦</span>
+                      <span>${esc(f.name)}</span>
+                    </button>
+                  `
+                  ).join('')}
+                </div>
+              </div>
+
+              <button id="pl-go-live-btn" type="button" class="relative overflow-hidden w-full py-3.5 rounded-2xl gold-btn font-extrabold text-sm tracking-wide flex items-center justify-center gap-2 cursor-pointer">
+                <span class="gold-sweep pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/55 to-transparent"></span>
+                <span>Go Live</span>
+              </button>
+
+              <div class="grid grid-cols-4 gap-1.5 pt-0.5">
+                <button id="pl-nav-live" type="button" class="py-2 px-1.5 rounded-xl bg-gold-400/20 border border-gold-400/50 text-[10px] font-extrabold text-gold-200 flex flex-col items-center gap-0.5 cursor-pointer">
+                  <span>📹</span>
+                  <span>Live</span>
+                </button>
+                <button id="pl-nav-multi-pk" type="button" class="py-2 px-1.5 rounded-xl bg-espresso-900/90 hover:bg-espresso-800 border border-gold-400/25 text-[10px] font-bold text-ivory/85 flex flex-col items-center gap-0.5 cursor-pointer">
+                  <span>⚔️</span>
+                  <span>Multi PK</span>
+                </button>
+                <button id="pl-nav-punish-pk" type="button" class="py-2 px-1.5 rounded-xl bg-espresso-900/90 hover:bg-espresso-800 border border-gold-400/25 text-[10px] font-bold text-ivory/85 flex flex-col items-center gap-0.5 cursor-pointer">
+                  <span>⚡</span>
+                  <span>Punishment PK</span>
+                </button>
+                <button id="pl-nav-private" type="button" class="py-2 px-1.5 rounded-xl bg-espresso-900/90 hover:bg-espresso-800 border border-gold-400/25 text-[10px] font-bold text-ivory/85 flex flex-col items-center gap-0.5 cursor-pointer">
+                  <span>🔒</span>
+                  <span>Private Room</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('pl-back-btn').addEventListener('click', handleBack);
+        document.getElementById('pl-title-input').addEventListener('input', (e) => {
+          state.preLive.title = e.target.value;
+        });
+        document.getElementById('pl-settings-btn').addEventListener('click', openPreLiveSettingsSheet);
+
+        elScreenViewport.querySelectorAll('.pl-cat-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.preLive.category = btn.getAttribute('data-pl-cat');
+            renderScreen();
+          });
+        });
+
+        document.getElementById('pl-flip-btn').addEventListener('click', () => {
+          state.preLive.cameraFacing = state.preLive.cameraFacing === 'Front' ? 'Back' : 'Front';
+          renderScreen();
+        });
+        document.getElementById('pl-cam-btn').addEventListener('click', () => {
+          state.preLive.cameraOn = !state.preLive.cameraOn;
+          renderScreen();
+        });
+        document.getElementById('pl-mic-btn').addEventListener('click', () => {
+          state.preLive.micOn = !state.preLive.micOn;
+          renderScreen();
+        });
+
+        elScreenViewport.querySelectorAll('.pl-filter-chip').forEach((chip) => {
+          chip.addEventListener('click', () => {
+            state.preLive.selectedFilterId = chip.getAttribute('data-pl-filter');
+            const f = getFilterById(state.preLive.selectedFilterId);
+            showToast(`Filter applied: ${f.name}`);
+            renderScreen();
+          });
+        });
+
+        document.getElementById('pl-go-live-btn').addEventListener('click', () => {
+          state.creatorLive.cameraOn = state.preLive.cameraOn;
+          state.creatorLive.micOn = state.preLive.micOn;
+          state.creatorLive.cameraFacing = state.preLive.cameraFacing;
+          state.creatorLive.filterId = state.preLive.selectedFilterId;
+          state.creatorLive.streamQuality = state.preLive.hdStream ? '1080p HD' : '720p SD';
+          navigateTo('creator_live');
+          showToast('Started Full-Screen Live broadcast');
+        });
+
+        document.getElementById('pl-nav-live').addEventListener('click', () => showToast('Live setup active'));
+        document.getElementById('pl-nav-multi-pk').addEventListener('click', () => navigateTo('multi_pk'));
+        document.getElementById('pl-nav-punish-pk').addEventListener('click', () => navigateTo('punishment_pk'));
+        document.getElementById('pl-nav-private').addEventListener('click', () => navigateTo('private_room'));
+      }
+
+      function openPreLiveSettingsSheet() {
+        const pl = state.preLive;
+        openModal(`
+          <div class="px-5 py-4 border-b border-gold-400/20 flex items-center justify-between bg-espresso-900">
+            <div>
+              <span class="text-[10px] font-mono uppercase text-gold-400">Live Settings</span>
+              <h3 class="text-sm font-bold text-ivory">Broadcast Preferences</h3>
+            </div>
+            <button id="close-pl-set" type="button" class="w-8 h-8 rounded-full bg-espresso-850 border border-gold-400/25 text-gold-300 cursor-pointer">✕</button>
+          </div>
+          <div class="p-4 space-y-2.5 text-xs">
+            <button id="plset-beauty" type="button" class="w-full p-3 rounded-2xl bg-espresso-900 border border-gold-400/20 flex items-center justify-between cursor-pointer">
+              <span class="font-bold text-ivory">Beauty Skin Glow</span>
+              <span class="px-2.5 py-1 rounded-lg font-mono text-[10px] font-bold ${
+                pl.beautyGlow ? 'gold-btn' : 'bg-espresso-850 text-ivory/60'
+              }">${pl.beautyGlow ? 'ON' : 'OFF'}</span>
+            </button>
+            <button id="plset-mirror" type="button" class="w-full p-3 rounded-2xl bg-espresso-900 border border-gold-400/20 flex items-center justify-between cursor-pointer">
+              <span class="font-bold text-ivory">Mirror Front Camera</span>
+              <span class="px-2.5 py-1 rounded-lg font-mono text-[10px] font-bold ${
+                pl.mirrorFrontCam ? 'gold-btn' : 'bg-espresso-850 text-ivory/60'
+              }">${pl.mirrorFrontCam ? 'ON' : 'OFF'}</span>
+            </button>
+            <button id="plset-hd" type="button" class="w-full p-3 rounded-2xl bg-espresso-900 border border-gold-400/20 flex items-center justify-between cursor-pointer">
+              <span class="font-bold text-ivory">Stream Resolution</span>
+              <span class="px-2.5 py-1 rounded-lg font-mono text-[10px] font-bold ${
+                pl.hdStream ? 'gold-btn' : 'bg-espresso-850 text-ivory/60'
+              }">${pl.hdStream ? '1080p' : '720p'}</span>
+            </button>
+            <button id="plset-1v1" type="button" class="w-full p-2.5 rounded-xl bg-espresso-850 border border-gold-400/30 text-xs font-bold text-gold-300 cursor-pointer">
+              Open 1V1 PK Setup ›
+            </button>
+            <button id="plset-audio" type="button" class="w-full p-2.5 rounded-xl bg-espresso-850 border border-gold-400/30 text-xs font-bold text-ivory/85 cursor-pointer">
+              Open Public Audio Room ›
+            </button>
+          </div>
+        `);
+
+        document.getElementById('close-pl-set').addEventListener('click', closeModal);
+        document.getElementById('plset-beauty').addEventListener('click', () => {
+          state.preLive.beautyGlow = !state.preLive.beautyGlow;
+          openPreLiveSettingsSheet();
+          renderScreen();
+        });
+        document.getElementById('plset-mirror').addEventListener('click', () => {
+          state.preLive.mirrorFrontCam = !state.preLive.mirrorFrontCam;
+          openPreLiveSettingsSheet();
+          renderScreen();
+        });
+        document.getElementById('plset-hd').addEventListener('click', () => {
+          state.preLive.hdStream = !state.preLive.hdStream;
+          openPreLiveSettingsSheet();
+          renderScreen();
+        });
+        document.getElementById('plset-1v1').addEventListener('click', () => navigateTo('pk_1v1'));
+        document.getElementById('plset-audio').addEventListener('click', () => navigateTo('audio_room'));
+      }
+
+      // =========================================================================
+      // 8. FULL-SCREEN LIVE SCREEN (AFTER STARTING LIVE)
+      // =========================================================================
+      function renderFullScreenCreatorLive() {
+        const cl = state.creatorLive;
+        const activeFilter = getFilterById(cl.filterId);
+        const emojis = EMOJI_CATEGORIES[cl.activeEmojiTab] || EMOJI_CATEGORIES.Popular;
+        const isFront = cl.cameraFacing === 'Front';
+
+        elScreenViewport.innerHTML = `
+          <div class="relative flex-1 w-full h-full flex flex-col justify-between overflow-hidden bg-espresso-950 select-none">
+            ${
+              cl.cameraOn
+                ? `
+              <div class="${isFront ? 'cam-front-motion' : 'cam-back-motion'} absolute inset-0 ${
+                    isFront
+                      ? 'bg-gradient-to-b from-[#3E2314] via-[#1C110B] to-[#080503]'
+                      : 'bg-gradient-to-br from-[#2B1B12] via-[#150E0A] to-[#080503]'
+                  }">
+                <div class="absolute inset-0 pointer-events-none" style="${activeFilter.overlayStyle}"></div>
+                <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none pb-16">
+                  <div class="relative">
+                    <div class="aura-ring absolute -inset-4 rounded-full border border-gold-400/40"></div>
+                    <div class="w-32 h-32 rounded-full bg-gradient-to-br from-gold-300 via-gold-400 to-amber-900 p-[3px] shadow-[0_0_52px_rgba(229,185,92,0.36)]" style="filter:${activeFilter.avatarFilter};">
+                      <div class="w-full h-full rounded-full bg-espresso-900/95 flex items-center justify-center text-3xl font-extrabold text-gold-200">
+                        ${isFront ? 'AS' : '🎥'}
+                      </div>
+                    </div>
+                  </div>
+                  <div class="mt-3 text-xs font-semibold text-ivory/85">${esc(state.preLive.title)}</div>
+                  <div class="text-[10px] font-mono text-gold-300/80">
+                    ${esc(cl.cameraFacing)} Camera · ${esc(activeFilter.name)} · ${cl.micOn ? 'Mic Live' : 'Mic Muted'}
+                  </div>
+                </div>
+
+                <div class="pointer-events-none absolute right-5 bottom-36 flex flex-col items-center">
+                  <span class="rise-1 text-base">💛</span>
+                  <span class="rise-2 text-sm">✨</span>
+                  <span class="rise-3 text-base">❤️</span>
+                </div>
+              </div>
+            `
+                : `
+              <div class="absolute inset-0 bg-espresso-950 flex flex-col items-center justify-center text-center p-6 pointer-events-none pb-20">
+                <div class="w-16 h-16 rounded-3xl bg-espresso-850 border border-rose-500/40 flex items-center justify-center text-2xl mb-2.5 shadow-xl">
+                  📷
+                </div>
+                <div class="text-sm font-extrabold text-ivory">Cam Off · Standby Mode</div>
+                <div class="text-[11px] font-mono text-rose-300 mt-1">
+                  Video paused · Audio ${cl.micOn ? 'Mic ON' : 'Mic OFF'}
+                </div>
+              </div>
+            `
+            }
+
+            <div class="relative z-20 px-3 pt-2.5 flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2 bg-black/52 backdrop-blur-md border border-gold-400/30 rounded-2xl p-1.5 pr-3">
+                <div class="w-9 h-9 rounded-full bg-gradient-to-br from-gold-300 to-gold-600 text-espresso-950 font-extrabold text-xs flex items-center justify-center shrink-0">
+                  AS
+                </div>
+                <div class="flex flex-col items-start">
+                  <span class="text-xs font-extrabold text-ivory leading-tight">${esc(cl.creatorName)}</span>
+                  <button id="fl-follow-btn" type="button" class="mt-[3px] px-2.5 py-[2px] rounded-full text-[10px] font-extrabold leading-tight transition cursor-pointer ${
+                    cl.isFollowing ? 'bg-espresso-850 text-gold-300 border border-gold-400/45' : 'gold-btn'
+                  }">
+                    ${cl.isFollowing ? 'Following ✓' : '+ Follow'}
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <button id="fl-viewers-btn" type="button" class="px-3 py-1.5 rounded-2xl bg-black/58 hover:bg-black/78 backdrop-blur-md border border-gold-400/35 flex items-center gap-1.5 transition cursor-pointer" title="View Real User IDs & System Bot IDs">
+                  <span class="w-2 h-2 rounded-full bg-gold-400"></span>
+                  <span class="text-xs font-extrabold font-mono text-ivory">${cl.totalViewers}</span>
+                  <span class="text-[9px] font-mono text-gold-300">▾</span>
+                </button>
+                <button id="fl-exit-btn" type="button" class="w-8 h-8 rounded-2xl bg-black/58 hover:bg-rose-950/80 backdrop-blur-md border border-gold-400/25 flex items-center justify-center text-xs text-ivory cursor-pointer" title="Safe Exit">
+                  ✕
+                </button>
+              </div>
+            </div>
+
+            ${
+              cl.activeGuests.length > 0
+                ? `
+              <div class="relative z-20 px-3 mt-2 flex justify-end">
+                <div class="w-36 rounded-2xl bg-espresso-900/90 backdrop-blur-md border border-gold-400/45 p-2.5 shadow-xl space-y-1">
+                  <div class="flex items-center justify-between text-[9px] font-mono text-gold-300">
+                    <span>GUEST LIVE</span>
+                    <button id="fl-end-guest" type="button" class="text-rose-300 cursor-pointer">✕</button>
+                  </div>
+                  <div class="text-xs font-bold text-ivory truncate">${esc(cl.activeGuests[0].name)}</div>
+                  <div class="text-[9px] font-mono text-ivory/60">${esc(cl.activeGuests[0].publicId)}</div>
+                </div>
+              </div>
+            `
+                : ''
+            }
+
+            <div class="relative z-20 px-3 pb-3 pt-8 bg-gradient-to-t from-black/95 via-black/65 to-transparent space-y-2">
+              <div class="max-w-[90%] max-h-[144px] overflow-y-auto space-y-1.5 pr-1">
+                ${cl.chatMessages
+                  .map(
+                    (m) => `
+                  <div class="inline-flex items-baseline gap-1.5 bg-black/52 backdrop-blur-sm border border-gold-400/15 rounded-xl px-2.5 py-1 max-w-full">
+                    <button data-fl-uname="${esc(m.user)}" data-fl-uid="${esc(m.publicId)}" data-fl-ukind="${esc(m.kind)}" type="button" class="fl-chat-user text-[11px] font-bold shrink-0 hover:underline cursor-pointer ${
+                      m.kind === 'BOT_SYS' ? 'text-amber-300/80 font-mono' : 'text-gold-300'
+                    }">
+                      ${esc(m.user)}
+                    </button>
+                    <span class="text-[11px] text-ivory/95 break-words">${esc(m.text)}</span>
+                  </div>
+                `
+                  )
+                  .join('')}
+              </div>
+
+              ${
+                cl.showEmojiPicker
+                  ? `
+                <div class="rounded-2xl bg-espresso-850/95 border border-gold-400/40 p-2.5 space-y-2 backdrop-blur-md shadow-2xl">
+                  <div class="flex items-center gap-1.5 border-b border-gold-400/15 pb-1.5">
+                    ${Object.keys(EMOJI_CATEGORIES)
+                      .map(
+                        (cat) => `
+                      <button data-fl-ecat="${cat}" type="button" class="fl-ecat px-2.5 py-1 rounded-lg text-[10px] font-bold cursor-pointer ${
+                          cl.activeEmojiTab === cat ? 'gold-btn' : 'bg-espresso-900 text-ivory/70'
+                        }">
+                        ${esc(cat)}
+                      </button>
+                    `
+                      )
+                      .join('')}
+                  </div>
+                  <div class="grid grid-cols-6 gap-1">
+                    ${emojis
+                      .map(
+                        (em) => `<button data-fl-epick="${em}" type="button" class="fl-epick py-1 text-base hover:bg-gold-400/20 rounded-lg cursor-pointer">${em}</button>`
+                      )
+                      .join('')}
+                  </div>
+                </div>
+              `
+                  : ''
+              }
+
+              <div class="flex items-center gap-1.5">
+                <div class="flex-1 min-w-0 flex items-center bg-espresso-950/92 border border-gold-400/35 rounded-2xl px-2.5 py-1.5 backdrop-blur-md">
+                  <input id="fl-msg-input" type="text" value="${esc(cl.messageInput)}" placeholder="Write a message..." class="flex-1 min-w-0 bg-transparent text-xs text-ivory placeholder:text-ivory/50 focus:outline-none" />
+                  <button id="fl-emoji-btn" type="button" class="px-1 text-sm shrink-0 cursor-pointer" title="Emoji Collection">
+                    😊
+                  </button>
+                  <button id="fl-send-btn" type="button" class="text-[11px] font-extrabold text-gold-300 pl-1 shrink-0 cursor-pointer" title="Send">
+                    ➤
+                  </button>
+                </div>
+
+                <button id="fl-menu-btn" type="button" class="w-9 h-9 rounded-2xl bg-espresso-900/92 hover:bg-espresso-800 border border-gold-400/30 flex items-center justify-center text-ivory shrink-0 cursor-pointer" title="Creator Menu">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                  </svg>
+                </button>
+
+                <button id="fl-guest-btn" type="button" class="relative w-9 h-9 rounded-2xl bg-espresso-900/92 hover:bg-espresso-800 border border-gold-400/30 flex items-center justify-center text-gold-300 shrink-0 cursor-pointer" title="Guest Live">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+                  </svg>
+                  ${
+                    cl.guestRequests.length > 0
+                      ? `<span class="absolute -top-1 -right-1 w-4 h-4 rounded-full gold-btn text-[9px] font-extrabold flex items-center justify-center">${cl.guestRequests.length}</span>`
+                      : ''
+                  }
+                </button>
+
+                <button id="fl-pk-btn" type="button" class="w-9 h-9 rounded-2xl bg-espresso-900/92 hover:bg-espresso-800 border border-gold-400/45 flex items-center justify-center text-gold-300 text-[11px] font-extrabold shrink-0 cursor-pointer" title="PK Menu">
+                  PK
+                </button>
+
+                <button id="fl-gift-btn" type="button" class="w-9 h-9 rounded-2xl gold-btn flex items-center justify-center text-sm shrink-0 cursor-pointer" title="Gift">
+                  🎁
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('fl-follow-btn').addEventListener('click', () => {
+          state.creatorLive.isFollowing = !state.creatorLive.isFollowing;
+          showToast(state.creatorLive.isFollowing ? 'Followed Aarav Sharma' : 'Unfollowed Aarav Sharma');
+          renderScreen();
+        });
+
+        document.getElementById('fl-viewers-btn').addEventListener('click', () => openViewerBreakdownSheet('All'));
+        document.getElementById('fl-exit-btn').addEventListener('click', confirmSafeExit);
+
+        const endGuestBtn = document.getElementById('fl-end-guest');
+        if (endGuestBtn) {
+          endGuestBtn.addEventListener('click', () => {
+            state.creatorLive.activeGuests = [];
+            showToast('Guest Live ended');
+            renderScreen();
+          });
+        }
+
+        elScreenViewport.querySelectorAll('.fl-chat-user').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const uid = btn.getAttribute('data-fl-uid');
+            const found = state.creatorLive.viewers.find((v) => v.publicId === uid);
+            openViewerProfilePopup(
+              found || {
+                name: btn.getAttribute('data-fl-uname'),
+                publicId: uid,
+                kind: btn.getAttribute('data-fl-ukind') || 'REAL_USER',
+                muted: false,
+                isAdmin: false
+              }
+            );
+          });
+        });
+
+        const msgInp = document.getElementById('fl-msg-input');
+        msgInp.addEventListener('input', (e) => {
+          state.creatorLive.messageInput = e.target.value;
+        });
+        msgInp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') sendLiveChatMessage();
+        });
+        document.getElementById('fl-send-btn').addEventListener('click', sendLiveChatMessage);
+        document.getElementById('fl-emoji-btn').addEventListener('click', () => {
+          state.creatorLive.showEmojiPicker = !state.creatorLive.showEmojiPicker;
+          renderScreen();
+        });
+
+        elScreenViewport.querySelectorAll('.fl-ecat').forEach((b) =>
+          b.addEventListener('click', () => {
+            state.creatorLive.activeEmojiTab = b.getAttribute('data-fl-ecat');
+            renderScreen();
+          })
+        );
+        elScreenViewport.querySelectorAll('.fl-epick').forEach((b) =>
+          b.addEventListener('click', () => {
+            state.creatorLive.messageInput += b.getAttribute('data-fl-epick');
+            renderScreen();
+          })
+        );
+
+        document.getElementById('fl-menu-btn').addEventListener('click', openThreeLineMenuSheet);
+        document.getElementById('fl-guest-btn').addEventListener('click', openGuestLiveSheet);
+        document.getElementById('fl-pk-btn').addEventListener('click', openPkMenuSheet);
+        document.getElementById('fl-gift-btn').addEventListener('click', () => openGiftsDrawer('Full-Screen Live'));
+      }
+
+      function sendLiveChatMessage() {
+        const txt = state.creatorLive.messageInput.trim();
+        if (!txt) return;
+        state.creatorLive.chatMessages.push({
+          id: 'm_' + Date.now(),
+          user: state.creatorLive.creatorName,
+          publicId: state.creatorLive.creatorId,
+          kind: 'REAL_USER',
+          text: txt
+        });
+        state.creatorLive.messageInput = '';
+        state.creatorLive.showEmojiPicker = false;
+        renderScreen();
+      }
+
+      function confirmSafeExit() {
+        openConfirm({
+          title: 'Safe Exit Live Stream?',
+          message: 'End the current live session and return to Pre-Live Setup?',
+          confirmText: 'Exit Live',
+          onConfirm: () => {
+            showToast('Exited live session safely');
+            navigateTo('live_setup');
+          }
+        });
+      }
+
+      function openViewerBreakdownSheet(filterTab = 'All') {
+        const cl = state.creatorLive;
+        const bots = cl.viewers.filter((v) => v.kind === 'BOT_SYS');
+        const reals = cl.viewers.filter((v) => v.kind === 'REAL_USER');
+        const list = filterTab === 'Real Users' ? reals : filterTab === 'System Bots' ? bots : cl.viewers;
+
+        openModal(`
+          <div class="px-5 py-4 border-b border-gold-400/20 flex items-center justify-between bg-espresso-900">
+            <div>
+              <span class="text-[10px] font-mono uppercase text-gold-400">Viewer Breakdown</span>
+              <h3 class="text-sm font-bold text-ivory">Total Viewers: ${cl.totalViewers}</h3>
+            </div>
+            <button id="close-vb" type="button" class="w-8 h-8 rounded-full bg-espresso-850 border border-gold-400/25 text-gold-300 cursor-pointer">✕</button>
+          </div>
+          <div class="p-4 overflow-y-auto space-y-3 text-xs">
+            <div class="rounded-2xl bg-espresso-900 border border-gold-400/20 p-2.5 flex items-center justify-between">
+              <span class="text-[11px] text-ivory/75">Dynamic Viewer Count:</span>
+              <div class="flex items-center gap-1.5">
+                <button id="vb-minus" type="button" class="px-2.5 py-1 rounded-lg bg-espresso-850 border border-gold-400/25 font-mono font-bold text-gold-300 cursor-pointer">-10</button>
+                <button id="vb-plus" type="button" class="px-2.5 py-1 rounded-lg gold-btn font-mono font-bold cursor-pointer">+15</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-espresso-900 border border-gold-400/20">
+              ${[`All (${cl.totalViewers})`, 'Real Users', 'System Bots']
+                .map((lbl) => {
+                  const key = lbl.startsWith('All') ? 'All' : lbl;
+                  return `
+                  <button data-vbtab="${key}" type="button" class="vb-tab py-1.5 rounded-xl text-[11px] font-bold cursor-pointer ${
+                    filterTab === key ? 'gold-btn' : 'text-ivory/70'
+                  }">
+                    ${esc(lbl)}
+                  </button>
+                `;
+                })
+                .join('')}
+            </div>
+
+            <div class="space-y-1.5">
+              ${list
+                .map(
+                  (u) => `
+                <button data-vbu="${esc(u.publicId)}" type="button" class="vb-user w-full text-left p-2.5 rounded-xl bg-espresso-900 hover:bg-espresso-800 border ${
+                    u.kind === 'BOT_SYS' ? 'border-amber-500/20' : 'border-emerald-500/25'
+                  } flex items-center justify-between cursor-pointer">
+                  <div>
+                    <div class="font-bold text-ivory flex items-center gap-1.5">
+                      <span>${esc(u.name)}</span>
+                      ${u.isAdmin ? '<span class="px-1.5 py-0.2 rounded bg-gold-400/20 text-gold-300 text-[9px] font-mono">ADMIN</span>' : ''}
+                    </div>
+                    <div class="text-[10px] font-mono ${u.kind === 'BOT_SYS' ? 'text-amber-300/75' : 'text-emerald-300'}">
+                      ${esc(u.publicId)} · ${u.kind === 'BOT_SYS' ? 'System Bot ID' : 'Real User ID'}
+                    </div>
+                  </div>
+                  <span class="text-gold-300 text-xs font-semibold">Profile ›</span>
+                </button>
+              `
+                )
+                .join('')}
+            </div>
+          </div>
+        `);
+
+        document.getElementById('close-vb').addEventListener('click', closeModal);
+        document.getElementById('vb-minus').addEventListener('click', () => {
+          state.creatorLive.totalViewers = Math.max(1, state.creatorLive.totalViewers - 10);
+          renderScreen();
+          openViewerBreakdownSheet(filterTab);
+        });
+        document.getElementById('vb-plus').addEventListener('click', () => {
+          state.creatorLive.totalViewers += 15;
+          renderScreen();
+          openViewerBreakdownSheet(filterTab);
+        });
+        elModalSheet.querySelectorAll('.vb-tab').forEach((b) =>
+          b.addEventListener('click', () => openViewerBreakdownSheet(b.getAttribute('data-vbtab')))
+        );
+        elModalSheet.querySelectorAll('.vb-user').forEach((b) =>
+          b.addEventListener('click', () => {
+            const uid = b.getAttribute('data-vbu');
+            const found = state.creatorLive.viewers.find((x) => x.publicId === uid);
+            if (found) openViewerProfilePopup(found);
+          })
+        );
+      }
+
+      function openThreeLineMenuSheet() {
+        const cl = state.creatorLive;
+        openModal(`
+          <div class="px-5 py-4 border-b border-gold-400/20 flex items-center justify-between bg-espresso-900">
+            <div>
+              <span class="text-[10px] font-mono uppercase text-gold-400">Creator Menu</span>
+              <h3 class="text-sm font-bold text-ivory">Organized Studio Controls</h3>
+            </div>
+            <button id="close-3m" type="button" class="w-8 h-8 rounded-full bg-espresso-850 border border-gold-400/25 text-gold-300 cursor-pointer">✕</button>
+          </div>
+          <div class="p-4 overflow-y-auto space-y-4 text-xs">
+            <div class="space-y-2">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-gold-400 font-bold">Camera &amp; Audio Controls</div>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="m3-flip" type="button" class="p-3 rounded-2xl bg-espresso-900 hover:bg-espresso-800 border border-gold-400/25 flex items-center gap-2 cursor-pointer">
+                  <span>🔄</span>
+                  <div class="text-left">
+                    <div class="font-bold text-ivory">Front / Back Cam</div>
+                    <div class="text-[10px] font-mono text-gold-300">${esc(cl.cameraFacing)}</div>
+                  </div>
+                </button>
+                <button id="m3-cam" type="button" class="p-3 rounded-2xl bg-espresso-900 hover:bg-espresso-800 border border-gold-400/25 flex items-center gap-2 cursor-pointer">
+                  <span>📹</span>
+                  <div class="text-left">
+                    <div class="font-bold text-ivory">Cam On / Off</div>
+                    <div class="text-[10px] font-mono ${cl.cameraOn ? 'text-emerald-300' : 'text-rose-300'}">${cl.cameraOn ? 'ON' : 'OFF'}</div>
+                  </div>
+                </button>
+                <button id="m3-mic" type="button" class="p-3 rounded-2xl bg-espresso-900 hover:bg-espresso-800 border border-gold-400/25 flex items-center gap-2 cursor-pointer">
+                  <span>${cl.micOn ? '🎙️' : '🔇'}</span>
+                  <div class="text-left">
+                    <div class="font-bold text-ivory">Mic On / Off</div>
+                    <div class="text-[10px] font-mono ${cl.micOn ? 'text-emerald-300' : 'text-rose-300'}">${cl.micOn ? 'ON' : 'OFF'}</div>
+                  </div>
+                </button>
+                <button id="m3-filter" type="button" class="p-3 rounded-2xl bg-espresso-900 hover:bg-espresso-800 border border-gold-400/25 flex items-center gap-2 cursor-pointer">
+                  <span>✦</span>
+                  <div class="text-left">
+                    <div class="font-bold text-ivory">Filter</div>
+                    <div class="text-[10px] font-mono text-gold-300">${esc(getFilterById(cl.filterId).name)}</div>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-gold-400 font-bold">PK &amp; Room</div>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="m3-punish" type="button" class="p-3 rounded-2xl bg-espresso-900 border border-gold-400/35 flex items-center gap-2 cursor-pointer">
+                  <span>⚡</span>
+                  <span class="font-bold text-gold-300">Punishment PK</span>
+                </button>
+                <button id="m3-notice" type="button" class="p-3 rounded-2xl bg-espresso-900 border border-gold-400/20 flex items-center gap-2 cursor-pointer">
+                  <span>📌</span>
+                  <span class="font-bold text-ivory">Room Notice</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-gold-400 font-bold">Moderation &amp; Exit</div>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="m3-safety" type="button" class="p-3 rounded-2xl bg-espresso-900 border border-gold-400/20 flex items-center gap-2 cursor-pointer">
+                  <span>🛡️</span>
+                  <span class="font-bold text-ivory">Viewers &amp; Block</span>
+                </button>
+                <button id="m3-exit" type="button" class="p-3 rounded-2xl bg-rose-950/75 border border-rose-500/40 flex items-center gap-2 cursor-pointer">
+                  <span>⏹️</span>
+                  <span class="font-bold text-rose-200">Safe Exit</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `);
+
+        document.getElementById('close-3m').addEventListener('click', closeModal);
+        document.getElementById('m3-flip').addEventListener('click', () => {
+          state.creatorLive.cameraFacing = state.creatorLive.cameraFacing === 'Front' ? 'Back' : 'Front';
+          showToast(`Camera switched to ${state.creatorLive.cameraFacing}`);
+          openThreeLineMenuSheet();
+          renderScreen();
+        });
+        document.getElementById('m3-cam').addEventListener('click', () => {
+          state.creatorLive.cameraOn = !state.creatorLive.cameraOn;
+          showToast(`Camera ${state.creatorLive.cameraOn ? 'ON' : 'OFF'}`);
+          openThreeLineMenuSheet();
+          renderScreen();
+        });
+        document.getElementById('m3-mic').addEventListener('click', () => {
+          state.creatorLive.micOn = !state.creatorLive.micOn;
+          showToast(`Microphone ${state.creatorLive.micOn ? 'ON' : 'OFF'}`);
+          openThreeLineMenuSheet();
+          renderScreen();
+        });
+        document.getElementById('m3-filter').addEventListener('click', () => {
+          const idx = CAMERA_FILTERS.findIndex((f) => f.id === state.creatorLive.filterId);
+          const next = CAMERA_FILTERS[(idx + 1) % CAMERA_FILTERS.length];
+          state.creatorLive.filterId = next.id;
+          showToast(`Filter: ${next.name}`);
+          openThreeLineMenuSheet();
+          renderScreen();
+        });
+        document.getElementById('m3-punish').addEventListener('click', () => navigateTo('punishment_pk'));
+        document.getElementById('m3-notice').addEventListener('click', () => {
+          closeModal();
+          showToast(`Notice: ${state.creatorLive.roomNotice}`);
+        });
+        document.getElementById('m3-safety').addEventListener('click', () => openViewerBreakdownSheet('Real Users'));
+        document.getElementById('m3-exit').addEventListener('click', () => {
+          closeModal();
+          confirmSafeExit();
+        });
+      }
+
+      function openGuestLiveSheet() {
+        const cl = state.creatorLive;
+        openModal(`
+          <div class="px-5 py-4 border-b border-gold-400/20 flex items-center justify-between bg-espresso-900">
+            <div>
+              <span class="text-[10px] font-mono uppercase text-gold-400">Guest Live</span>
+              <h3 class="text-sm font-bold text-ivory">Co-Host Seats &amp; Layout</h3>
+            </div>
+            <button id="close-gl" type="button" class="w-8 h-8 rounded-full bg-espresso-850 border border-gold-400/25 text-gold-300 cursor-pointer">✕</button>
+          </div>
+          <div class="p-4 space-y-3 text-xs">
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-espresso-900 border border-gold-400/20">
+              <span class="text-ivory/80">Guest Layout:</span>
+              <button id="gl-layout-btn" type="button" class="px-3 py-1 rounded-lg gold-btn text-[11px] font-bold cursor-pointer">${esc(cl.guestLayout)}</button>
+            </div>
+            ${
+              cl.guestRequests.length === 0
+                ? `<div class="p-4 rounded-2xl bg-espresso-900 text-center text-ivory/60">No pending guest requests.</div>`
+                : cl.guestRequests
+                    .map(
+                      (g) => `
+                  <div class="p-3 rounded-2xl bg-espresso-900 border border-gold-400/25 flex items-center justify-between gap-2">
+                    <div>
+                      <div class="font-bold text-ivory">${esc(g.name)}</div>
+                      <div class="text-[10px] font-mono text-gold-300">${esc(g.publicId)}</div>
+                    </div>
+                    <div class="flex gap-1.5">
+                      <button data-gl-app="${g.id}" type="button" class="gl-app px-3 py-1.5 rounded-xl gold-btn text-[11px] font-bold cursor-pointer">Approve</button>
+                      <button data-gl-rej="${g.id}" type="button" class="gl-rej px-2.5 py-1.5 rounded-xl bg-espresso-850 text-rose-200 text-[11px] font-bold cursor-pointer">Reject</button>
+                    </div>
+                  </div>
+                `
+                    )
+                    .join('')
+            }
+          </div>
+        `);
+
+        document.getElementById('close-gl').addEventListener('click', closeModal);
+        document.getElementById('gl-layout-btn').addEventListener('click', () => {
+          state.creatorLive.guestLayout =
+            state.creatorLive.guestLayout === 'Picture-in-Picture' ? 'Split Grid' : 'Picture-in-Picture';
+          openGuestLiveSheet();
+        });
+        elModalSheet.querySelectorAll('.gl-app').forEach((b) =>
+          b.addEventListener('click', () => {
+            const id = b.getAttribute('data-gl-app');
+            const g = state.creatorLive.guestRequests.find((x) => x.id === id);
+            if (g) {
+              state.creatorLive.activeGuests = [g];
+              state.creatorLive.guestRequests = state.creatorLive.guestRequests.filter((x) => x.id !== id);
+              closeModal();
+              renderScreen();
+              showToast(`${g.name} joined Guest Live`);
+            }
+          })
+        );
+        elModalSheet.querySelectorAll('.gl-rej').forEach((b) =>
+          b.addEventListener('click', () => {
+            const id = b.getAttribute('data-gl-rej');
+            state.creatorLive.guestRequests = state.creatorLive.guestRequests.filter((x) => x.id !== id);
+            openGuestLiveSheet();
+          })
+        );
+      }
+
+      function openPkMenuSheet() {
+        openModal(`
+          <div class="px-5 py-4 border-b border-gold-400/20 flex items-center justify-between bg-espresso-900">
+            <div>
+              <span class="text-[10px] font-mono uppercase text-gold-400">PK Functions</span>
+              <h3 class="text-sm font-bold text-ivory">Select PK Mode</h3>
+            </div>
+            <button id="close-pkm" type="button" class="w-8 h-8 rounded-full bg-espresso-850 border border-gold-400/25 text-gold-300 cursor-pointer">✕</button>
+          </div>
+          <div class="p-4 space-y-2.5 text-xs">
+            <button id="pkm-1v1" type="button" class="w-full p-3.5 rounded-2xl bg-espresso-900 hover:bg-espresso-800 border border-gold-400/25 flex items-center justify-between cursor-pointer">
+              <div class="text-left">
+                <div class="font-bold text-ivory">1V1 PK</div>
+                <div class="text-[11px] text-ivory/65">Normal PK (1m expiry) &amp; Official PK (4h expiry)</div>
+              </div>
+              <span class="text-gold-300 font-bold">›</span>
+            </button>
+            <button id="pkm-multi" type="button" class="w-full p-3.5 rounded-2xl bg-espresso-900 hover:bg-espresso-800 border border-gold-400/25 flex items-center justify-between cursor-pointer">
+              <div class="text-left">
+                <div class="font-bold text-ivory">Multi PK</div>
+                <div class="text-[11px] text-ivory/65">Configurable slots, teams, timer &amp; scores</div>
+              </div>
+              <span class="text-gold-300 font-bold">›</span>
+            </button>
+            <button id="pkm-punish" type="button" class="w-full p-3.5 rounded-2xl bg-espresso-900 hover:bg-espresso-800 border border-gold-400/35 flex items-center justify-between cursor-pointer">
+              <div class="text-left">
+                <div class="font-bold text-gold-300">Punishment PK</div>
+                <div class="text-[11px] text-ivory/65">Configurable rules, confirmation &amp; result</div>
+              </div>
+              <span class="text-gold-300 font-bold">›</span>
+            </button>
+            <div class="p-3.5 rounded-2xl bg-espresso-900 border border-gold-400/25 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-ivory">PK Timing Settings</span>
+                <span class="text-[10px] font-mono text-gold-300">${state.pk1v1.normalDuration} mins</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                ${[5, 10, 15]
+                  .map(
+                    (d) => `
+                  <button data-pkmdur="${d}" type="button" class="pkm-dur py-1.5 rounded-xl text-[11px] font-bold border cursor-pointer ${
+                      state.pk1v1.normalDuration === d ? 'gold-btn border-gold-200' : 'bg-espresso-950 text-ivory/70 border-gold-400/20'
+                    }">${d}m</button>
+                `
+                  )
+                  .join('')}
+              </div>
+            </div>
+          </div>
+        `);
+
+        document.getElementById('close-pkm').addEventListener('click', closeModal);
+        document.getElementById('pkm-1v1').addEventListener('click', () => navigateTo('pk_1v1'));
+        document.getElementById('pkm-multi').addEventListener('click', () => navigateTo('multi_pk'));
+        document.getElementById('pkm-punish').addEventListener('click', () => navigateTo('punishment_pk'));
+        elModalSheet.querySelectorAll('.pkm-dur').forEach((b) =>
+          b.addEventListener('click', () => {
+            state.pk1v1.normalDuration = Number(b.getAttribute('data-pkmdur'));
+            showToast(`PK timing set to ${state.pk1v1.normalDuration} mins`);
+            openPkMenuSheet();
+          })
+        );
+      }
+
+      function openGiftsDrawer(contextLabel) {
+        let tab = 'free';
+        function renderGiftSheet() {
+          const items = tab === 'free' ? FREE_GIFTS : PAID_GIFTS;
+          openModal(`
+            <div class="px-5 py-4 border-b border-gold-400/20 flex items-center justify-between bg-espresso-900">
+              <div>
+                <span class="text-[10px] font-mono uppercase text-gold-400">${esc(contextLabel)} · Demo UI Only</span>
+                <h3 class="text-sm font-bold text-ivory">Gift</h3>
+              </div>
+              <button id="close-gs" type="button" class="w-8 h-8 rounded-full bg-espresso-850 border border-gold-400/25 text-gold-300 cursor-pointer">✕</button>
+            </div>
+            <div class="p-4 space-y-3 text-xs">
+              <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-espresso-900 border border-gold-400/20">
+                <button id="gs-free" type="button" class="py-2 rounded-xl font-bold cursor-pointer ${
+                  tab === 'free' ? 'gold-btn' : 'text-ivory/70'
+                }">Free Gifts 🎁</button>
+                <button id="gs-paid" type="button" class="py-2 rounded-xl font-bold cursor-pointer ${
+                  tab === 'paid' ? 'gold-btn' : 'text-ivory/70'
+                }">Paid Gifts 💎🎁</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                ${items
+                  .map(
+                    (g) => `
+                  <button data-gsitem="${esc(g.name)}" type="button" class="gs-item p-3 rounded-2xl bg-espresso-900 hover:bg-espresso-800 border border-gold-400/25 flex flex-col items-center gap-1 cursor-pointer">
+                    <span class="text-2xl">${g.icon}</span>
+                    <span class="font-bold text-ivory">${esc(g.name)}</span>
+                    <span class="text-[10px] font-mono ${tab === 'free' ? 'text-emerald-300' : 'text-gold-300'}">${esc(g.label)}</span>
+                  </button>
+                `
+                  )
+                  .join('')}
+              </div>
+              <p class="text-[10px] font-mono text-center text-ivory/55">
+                Frontend preview only · No real payment or Razorpay integration
+              </p>
+            </div>
+          `);
+          document.getElementById('close-gs').addEventListener('click', closeModal);
+          document.getElementById('gs-free').addEventListener('click', () => {
+            tab = 'free';
+            renderGiftSheet();
+          });
+          document.getElementById('gs-paid').addEventListener('click', () => {
+            tab = 'paid';
+            renderGiftSheet();
+          });
+          elModalSheet.querySelectorAll('.gs-item').forEach((b) =>
+            b.addEventListener('click', () => {
+              const nm = b.getAttribute('data-gsitem');
+              closeModal();
+              showToast(`Preview gift selected: ${nm}`);
+            })
+          );
+        }
+        renderGiftSheet();
+      }
+
+      // =========================================================================
+      // 9. VIEWER PROFILE POPUP & MANAGE CONTROLS
+      // =========================================================================
+      function openViewerProfilePopup(viewer) {
+        let showManage = false;
+        function drawPopup() {
+          openModal(`
+            <div class="px-5 py-4 border-b border-gold-400/20 flex items-center justify-between bg-espresso-900">
+              <span class="text-[10px] font-mono uppercase tracking-wider text-gold-400 font-bold">Viewer Profile</span>
+              <button id="close-vp" type="button" class="w-8 h-8 rounded-full bg-espresso-850 border border-gold-400/25 text-gold-300 cursor-pointer">✕</button>
+            </div>
+            <div class="p-5 space-y-4 text-xs">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-14 h-14 rounded-full bg-gradient-to-br from-gold-300 via-gold-400 to-amber-800 p-[2px] shrink-0">
+                    <div class="w-full h-full rounded-full bg-espresso-900 flex items-center justify-center text-base font-extrabold text-gold-200">
+                      ${esc(viewer.name.slice(0, 2).toUpperCase())}
+                    </div>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <h4 class="text-sm font-extrabold text-ivory truncate">${esc(viewer.name)}</h4>
+                      ${viewer.isAdmin ? '<span class="px-1.5 py-0.2 rounded bg-gold-400/20 text-gold-300 text-[9px] font-mono">ADMIN</span>' : ''}
+                    </div>
+                    <div class="text-[11px] font-mono text-gold-300 mt-0.5">${esc(viewer.publicId)}</div>
+                    <div class="text-[10px] font-mono text-ivory/60 mt-0.5">
+                      ${viewer.kind === 'BOT_SYS' ? 'System Bot ID' : 'MEEi Public User ID'} · ${viewer.muted ? 'Muted' : 'Active'}
+                    </div>
+                  </div>
+                </div>
+
+                <button id="vp-manage-toggle" type="button" class="px-3.5 py-2 rounded-xl gold-btn text-xs font-extrabold shrink-0 cursor-pointer">
+                  ${showManage ? 'Hide Manage' : 'Manage'}
+                </button>
+              </div>
+
+              ${
+                showManage
+                  ? `
+                <div class="pt-3 border-t border-gold-400/20 space-y-2">
+                  <div class="text-[10px] font-mono uppercase tracking-wider text-gold-400 font-bold">
+                    Manage Actions
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button id="vp-kick" type="button" class="p-3 rounded-2xl bg-rose-950/75 hover:bg-rose-900/85 border border-rose-500/40 text-left flex items-center gap-2 cursor-pointer">
+                      <span>🚫</span>
+                      <div>
+                        <div class="font-bold text-rose-200">Kick Out</div>
+                        <div class="text-[9px] text-rose-200/70">Remove viewer</div>
+                      </div>
+                    </button>
+
+                    <button id="vp-mute" type="button" class="p-3 rounded-2xl bg-espresso-900 hover:bg-espresso-800 border border-gold-400/25 text-left flex items-center gap-2 cursor-pointer">
+                      <span>${viewer.muted ? '🔊' : '🔇'}</span>
+                      <div>
+                        <div class="font-bold text-ivory">${viewer.muted ? 'Unmute' : 'Mute'}</div>
+                        <div class="text-[9px] text-ivory/65">Toggle mute</div>
+                      </div>
+                    </button>
+
+                    <button id="vp-admin" type="button" class="p-3 rounded-2xl bg-espresso-900 hover:bg-espresso-800 border border-gold-400/25 text-left flex items-center gap-2 cursor-pointer">
+                      <span>🛡️</span>
+                      <div>
+                        <div class="font-bold text-gold-300">${viewer.isAdmin ? 'Remove Admin' : 'Make Admin'}</div>
+                        <div class="text-[9px] text-ivory/65">Admin access</div>
+                      </div>
+                    </button>
+
+                    <div class="p-3 rounded-2xl bg-espresso-950/80 border border-gold-400/20 border-dashed text-left flex items-center gap-2 opacity-65">
+                      <span>⏳</span>
+                      <div>
+                        <div class="font-semibold text-ivory/75">Slot 4</div>
+                        <div class="text-[9px] font-mono text-gold-400">Pending Confirmation</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `
+                  : ''
+              }
+            </div>
+          `);
+
+          document.getElementById('close-vp').addEventListener('click', closeModal);
+          document.getElementById('vp-manage-toggle').addEventListener('click', () => {
+            showManage = !showManage;
+            drawPopup();
+          });
+
+          if (showManage) {
+            document.getElementById('vp-kick').addEventListener('click', () => {
+              openConfirm({
+                title: `Kick Out ${viewer.name}?`,
+                message: `Confirm kicking out ${viewer.name} (${viewer.publicId})?`,
+                confirmText: 'Kick Out',
+                onConfirm: () => {
+                  state.creatorLive.viewers = state.creatorLive.viewers.filter((x) => x.publicId !== viewer.publicId);
+                  state.creatorLive.totalViewers = Math.max(0, state.creatorLive.totalViewers - 1);
+                  closeModal();
+                  renderScreen();
+                  showToast(`${viewer.name} kicked out`);
+                }
+              });
+            });
+
+            document.getElementById('vp-mute').addEventListener('click', () => {
+              viewer.muted = !viewer.muted;
+              showToast(`${viewer.name} ${viewer.muted ? 'muted' : 'unmuted'}`);
+              drawPopup();
+              renderScreen();
+            });
+
+            document.getElementById('vp-admin').addEventListener('click', () => {
+              viewer.isAdmin = !viewer.isAdmin;
+              showToast(`${viewer.name} ${viewer.isAdmin ? 'promoted to Admin' : 'Admin removed'}`);
+              drawPopup();
+              renderScreen();
+            });
+          }
+        }
+        drawPopup();
+      }
+
+      // =========================================================================
+      // 10. 1V1 PK SCREEN (NORMAL PK + OFFICIAL PK WITH COUNTRY & TIMEZONE)
+      // =========================================================================
+      function render1v1PkScreen() {
+        const pk = state.pk1v1;
+        const countryObj = OFFICIAL_COUNTRIES.find((c) => c.code === pk.selectedCountry) || OFFICIAL_COUNTRIES[1];
+        const countryHosts = OFFICIAL_HOSTS_BY_COUNTRY[pk.selectedCountry] || [];
+        const selectedHost = countryHosts.find((h) => h.id === pk.selectedOfficialHostId) || countryHosts[0];
+
+        elScreenViewport.innerHTML = `
+          <div class="flex-1 flex flex-col bg-espresso-900 text-xs">
+            <div class="px-4 py-3 border-b border-gold-400/20 flex items-center justify-between bg-espresso-950/90">
+              <button id="pk1-back" type="button" class="px-2.5 py-1.5 rounded-xl bg-espresso-850 border border-gold-400/25 text-gold-300 font-semibold cursor-pointer">← Back</button>
+              <h2 class="text-sm font-extrabold text-ivory">1V1 PK</h2>
+              <button id="pk1-multi" type="button" class="px-2.5 py-1.5 rounded-xl bg-gold-400/15 border border-gold-400/35 text-[11px] font-bold text-gold-300 cursor-pointer">Multi PK</button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-4 space-y-3.5">
+              <div class="glass-card rounded-2xl p-3 space-y-2">
+                <div class="text-[10px] font-mono uppercase tracking-wider text-gold-400 font-bold">Incoming PK Request Toggles</div>
+                <button id="pk1-toggle-normal" type="button" class="w-full p-2.5 rounded-xl bg-espresso-950/80 border border-gold-400/20 flex items-center justify-between cursor-pointer">
+                  <span class="font-semibold text-ivory">Receive Normal 1V1 PK Requests</span>
+                  <span class="px-2.5 py-0.5 rounded-lg font-mono text-[10px] font-bold ${
+                    pk.receiveNormalPk ? 'gold-btn' : 'bg-espresso-850 text-ivory/55'
+                  }">${pk.receiveNormalPk ? 'ON' : 'OFF'}</span>
+                </button>
+                <button id="pk1-toggle-official" type="button" class="w-full p-2.5 rounded-xl bg-espresso-950/80 border border-gold-400/20 flex items-center justify-between cursor-pointer">
+                  <span class="font-semibold text-ivory">Receive Official PK Requests</span>
+                  <span class="px-2.5 py-0.5 rounded-lg font-mono text-[10px] font-bold ${
+                    pk.receiveOfficialPk ? 'gold-btn' : 'bg-espresso-850 text-ivory/55'
+                  }">${pk.receiveOfficialPk ? 'ON' : 'OFF'}</span>
+                </button>
+              </div>
+
+              <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-espresso-950 border border-gold-400/20">
+                <button id="pk1-tab-normal" type="button" class="py-2 rounded-xl font-bold cursor-pointer ${
+                  pk.activeTab === 'normal' ? 'gold-btn' : 'text-ivory/70'
+                }">Normal PK</button>
+                <button id="pk1-tab-official" type="button" class="py-2 rounded-xl font-bold cursor-pointer ${
+                  pk.activeTab === 'official' ? 'gold-btn' : 'text-ivory/70'
+                }">Official PK</button>
+              </div>
+
+              ${
+                pk.activeTab === 'normal'
+                  ? `
+                ${
+                  pk.receiveNormalPk && pk.incomingNormal.status === 'pending'
+                    ? `
+                  <div class="glass-card rounded-2xl p-3.5 border-gold-400/45 space-y-2">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[10px] font-mono uppercase text-gold-300 font-bold">Incoming Normal PK</span>
+                      <span class="text-[10px] font-mono text-ivory/60">${pk.incomingNormal.duration}m match</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <div>
+                        <div class="font-bold text-ivory">${esc(pk.incomingNormal.name)}</div>
+                        <div class="text-[10px] font-mono text-gold-300">${esc(pk.incomingNormal.publicId)}</div>
+                      </div>
+                      <div class="flex gap-1.5">
+                        <button id="inc-accept" type="button" class="px-3 py-1.5 rounded-xl gold-btn text-[11px] font-bold cursor-pointer">Accept</button>
+                        <button id="inc-decline" type="button" class="px-2.5 py-1.5 rounded-xl bg-espresso-850 text-rose-200 text-[11px] font-bold cursor-pointer">Decline</button>
+                      </div>
+                    </div>
+                  </div>
+                `
+                    : ''
+                }
+
+                <div class="glass-card rounded-2xl p-3.5 space-y-3">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-mono uppercase tracking-wider text-gold-400 font-bold">Match Duration</span>
+                    <span class="text-[10px] font-mono text-ivory/65">Request expires in 1 min</span>
+                  </div>
+                  <div class="grid grid-cols-3 gap-1.5">
+                    ${[5, 10, 15]
+                      .map(
+                        (d) => `
+                      <button data-ndur="${d}" type="button" class="ndur-btn py-2 rounded-xl font-mono font-bold border cursor-pointer ${
+                          pk.normalDuration === d ? 'gold-btn border-gold-200' : 'bg-espresso-950 text-ivory/75 border-gold-400/20'
+                        }">${d} mins</button>
+                    `
+                      )
+                      .join('')}
+                  </div>
+
+                  <div class="text-[10px] font-mono uppercase tracking-wider text-gold-400 font-bold pt-1">Live Creators</div>
+                  <div class="space-y-2">
+                    ${LIVE_CREATORS_POOL.map((c) => {
+                      const isSent = pk.sentNormalCreatorId === c.id && pk.normalExpirySec > 0;
+                      return `
+                        <div class="p-2.5 rounded-xl bg-espresso-950/85 border border-gold-400/20 flex items-center justify-between gap-2">
+                          <div>
+                            <div class="font-bold text-ivory">${esc(c.name)}</div>
+                            <div class="text-[10px] font-mono text-gold-300">${esc(c.publicId)} · ${esc(c.viewers)} viewers</div>
+                          </div>
+                          <button data-sendnorm="${c.id}" type="button" class="send-norm px-3 py-1.5 rounded-xl text-[11px] font-bold cursor-pointer ${
+                            isSent
+                              ? 'bg-espresso-800 border border-gold-400/45 text-gold-300 font-mono'
+                              : 'gold-btn'
+                          }">
+                            ${isSent ? `Sent (${formatTime(pk.normalExpirySec)})` : 'Send PK'}
+                          </button>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `
+                  : `
+                <div class="glass-card rounded-2xl p-3.5 space-y-3">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-mono uppercase tracking-wider text-gold-400 font-bold">Country &amp; Timezone</span>
+                    <span class="text-[10px] font-mono text-gold-300">${esc(countryObj.tzLabel)}</span>
+                  </div>
+                  <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                    ${OFFICIAL_COUNTRIES.map(
+                      (ct) => `
+                      <button data-offc="${ct.code}" type="button" class="offc-btn shrink-0 px-3 py-1.5 rounded-xl font-bold border cursor-pointer ${
+                        pk.selectedCountry === ct.code ? 'gold-btn border-gold-200' : 'bg-espresso-950 text-ivory/75 border-gold-400/20'
+                      }">${esc(ct.name)}</button>
+                    `
+                    ).join('')}
+                  </div>
+
+                  <div class="space-y-1.5">
+                    <div class="text-[10px] font-mono uppercase tracking-wider text-gold-400 font-bold">Official Host (${esc(countryObj.name)})</div>
+                    ${countryHosts
+                      .map(
+                        (h) => `
+                      <button data-offh="${h.id}" type="button" class="offh-btn w-full text-left p-2.5 rounded-xl border flex items-center justify-between cursor-pointer ${
+                        selectedHost && selectedHost.id === h.id
+                          ? 'bg-gold-400/15 border-gold-400'
+                          : 'bg-espresso-950/85 border-gold-400/20'
+                      }">
+                        <div>
+                          <div class="font-bold text-ivory">${esc(h.name)}</div>
+                          <div class="text-[10px] font-mono text-gold-300">${esc(h.publicId)} · ${esc(h.tier)}</div>
+                        </div>
+                        <span class="text-gold-300 font-bold">${selectedHost && selectedHost.id === h.id ? '✓' : '›'}</span>
+                      </button>
+                    `
+                      )
+                      .join('')}
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-2">
+                    <div>
+                      <label class="block text-[10px] font-mono text-ivory/65 mb-1">Schedule Date</label>
+                      <input id="off-date" type="date" value="${esc(pk.officialDate)}" class="w-full px-2.5 py-2 rounded-xl bg-espresso-950 border border-gold-400/25 text-xs text-ivory" />
+                    </div>
+                    <div>
+                      <label class="block text-[10px] font-mono text-ivory/65 mb-1">Time (${esc(countryObj.tzLabel)})</label>
+                      <input id="off-time" type="time" value="${esc(pk.officialTime)}" class="w-full px-2.5 py-2 rounded-xl bg-espresso-950 border border-gold-400/25 text-xs text-ivory" />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div class="text-[10px] font-mono uppercase tracking-wider text-gold-400 font-bold mb-1.5">Duration</div>
+                    <div class="grid grid-cols-3 gap-1.5">
+                      ${[10, 15, 20]
+                        .map(
+                          (d) => `
+                        <button data-offd="${d}" type="button" class="offd-btn py-1.5 rounded-xl font-mono font-bold border cursor-pointer ${
+                            pk.officialDuration === d ? 'gold-btn border-gold-200' : 'bg-espresso-950 text-ivory/75 border-gold-400/20'
+                          }">${d} mins</button>
+                      `
+                        )
+                        .join('')}
+                    </div>
+                  </div>
+
+                  <button id="off-send-btn" type="button" class="w-full py-3 rounded-2xl gold-btn font-extrabold text-xs cursor-pointer">
+                    ${
+                      pk.officialSent && pk.officialExpirySec > 0
+                        ? `Official PK Sent · Expires ${formatTime(pk.officialExpirySec)}`
+                        : 'Send Official PK Request (4h Expiry)'
+                    }
+                  </button>
+                </div>
+              `
+              }
+            </div>
+          </div>
+        `;
+
+        document.getElementById('pk1-back').addEventListener('click', handleBack);
+        document.getElementById('pk1-multi').addEventListener('click', () => navigateTo('multi_pk'));
+        document.getElementById('pk1-toggle-normal').addEventListener('click', () => {
+          state.pk1v1.receiveNormalPk = !state.pk1v1.receiveNormalPk;
+          renderScreen();
+        });
+        document.getElementById('pk1-toggle-official').addEventListener('click', () => {
+          state.pk1v1.receiveOfficialPk = !state.pk1v1.receiveOfficialPk;
+          renderScreen();
+        });
+        document.getElementById('pk1-tab-normal').addEventListener('click', () => {
+          state.pk1v1.activeTab = 'normal';
+          renderScreen();
+        });
+        document.getElementById('pk1-tab-official').addEventListener('click', () => {
+          state.pk1v1.activeTab = 'official';
+          renderScreen();
+        });
+
+        const incAcc = document.getElementById('inc-accept');
+        if (incAcc) {
+          incAcc.addEventListener('click', () => {
+            state.pk1v1.incomingNormal.status = 'accepted';
+            showToast(`Accepted Normal PK with ${state.pk1v1.incomingNormal.name}`);
+            renderScreen();
+          });
+        }
+        const incDec = document.getElementById('inc-decline');
+        if (incDec) {
+          incDec.addEventListener('click', () => {
+            state.pk1v1.incomingNormal.status = 'declined';
+            showToast('Declined Normal PK request');
+            renderScreen();
+          });
+        }
+
+        elScreenViewport.querySelectorAll('.ndur-btn').forEach((b) =>
+          b.addEventListener('click', () => {
+            state.pk1v1.normalDuration = Number(b.getAttribute('data-ndur'));
+            renderScreen();
+          })
+        );
+        elScreenViewport.querySelectorAll('.send-norm').forEach((b) =>
+          b.addEventListener('click', () => {
+            const cid = b.getAttribute('data-sendnorm');
+            const cr = LIVE_CREATORS_POOL.find((x) => x.id === cid);
+            state.pk1v1.sentNormalCreatorId = cid;
+            state.pk1v1.normalExpirySec = 60;
+            showToast(`Normal PK sent to ${cr ? cr.name : 'creator'} (1m expiry)`);
+            renderScreen();
+          })
+        );
+
+        elScreenViewport.querySelectorAll('.offc-btn').forEach((b) =>
+          b.addEventListener('click', () => {
+            const code = b.getAttribute('data-offc');
+            state.pk1v1.selectedCountry = code;
+            const list = OFFICIAL_HOSTS_BY_COUNTRY[code] || [];
+            if (list.length > 0) state.pk1v1.selectedOfficialHostId = list[0].id;
+            renderScreen();
+          })
+        );
+        elScreenViewport.querySelectorAll('.offh-btn').forEach((b) =>
+          b.addEventListener('click', () => {
+            state.pk1v1.selectedOfficialHostId = b.getAttribute('data-offh');
+            renderScreen();
+          })
+        );
+        const dInp = document.getElementById('off-date');
+        if (dInp) dInp.addEventListener('change', (e) => (state.pk1v1.officialDate = e.target.value));
+        const tInp = document.getElementById('off-time');
+        if (tInp) tInp.addEventListener('change', (e) => (state.pk1v1.officialTime = e.target.value));
+        elScreenViewport.querySelectorAll('.offd-btn').forEach((b) =>
+          b.addEventListener('click', () => {
+            state.pk1v1.officialDuration = Number(b.getAttribute('data-offd'));
+            renderScreen();
+          })
+        );
+        const offSend = document.getElementById('off-send-btn');
+        if (offSend) {
+          offSend.addEventListener('click', () => {
+            state.pk1v1.officialSent = true;
+            state.pk1v1.officialExpirySec = 4 * 3600;
+            showToast(`Official PK scheduled (${countryObj.tzLabel}, 4h expiry)`);
+            renderScreen();
+          });
+        }
+      }
+
+      // =========================================================================
+      // 11. MULTI PK SCREEN
+      // =========================================================================
+      function renderMultiPkScreen() {
+        const mp = state.multiPk;
+        const visibleParts = mp.participants.slice(0, mp.slotLimit);
+
+        elScreenViewport.innerHTML = `
+          <div class="flex-1 flex flex-col bg-espresso-900 text-xs">
+            <div class="px-4 py-3 border-b border-gold-400/20 flex items-center justify-between bg-espresso-950/90">
+              <button id="mp-back" type="button" class="px-2.5 py-1.5 rounded-xl bg-espresso-850 border border-gold-400/25 text-gold-300 font-semibold cursor-pointer">← Back</button>
+              <h2 class="text-sm font-extrabold text-ivory">Multi PK</h2>
+              <button id="mp-result-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-gold-400/15 border border-gold-400/35 text-[11px] font-bold text-gold-300 cursor-pointer">Result</button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-4 space-y-3">
+              ${
+                mp.showResultScreen
+                  ? `
+                <div class="glass-card rounded-2xl p-4 border-gold-400/50 space-y-3 text-center">
+                  <div class="text-[10px] font-mono uppercase tracking-wider text-gold-400 font-bold">Multi PK Result Summary</div>
+                  <div class="text-lg font-extrabold text-gold-200">
+                    ${mp.teamAScore >= mp.teamBScore ? 'Team A Wins!' : 'Team B Wins!'}
+                  </div>
+                  <div class="grid grid-cols-2 gap-2 text-xs">
+                    <div class="p-3 rounded-xl bg-espresso-950 border border-gold-400/25">
+                      <div class="text-[10px] font-mono text-gold-300">Team A</div>
+                      <div class="text-sm font-extrabold text-ivory">${mp.teamAScore.toLocaleString()}</div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-espresso-950 border border-gold-400/25">
+                      <div class="text-[10px] font-mono text-ivory/65">Team B</div>
+                      <div class="text-sm font-extrabold text-ivory">${mp.teamBScore.toLocaleString()}</div>
+                    </div>
+                  </div>
+                  <button id="mp-back-setup" type="button" class="w-full py-2.5 rounded-xl gold-btn font-bold cursor-pointer">
+                    Back to Multi PK Stage
+                  </button>
+                </div>
+              `
+                  : `
+                <div class="glass-card rounded-2xl p-3 space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-mono uppercase text-gold-400 font-bold">Participant Slots &amp; Arrangement</span>
+                    <span class="font-mono text-xs font-extrabold text-gold-300">${formatTime(mp.timerSec)}</span>
+                  </div>
+                  <div class="grid grid-cols-3 gap-1.5">
+                    ${[2, 4, 6]
+                      .map(
+                        (s) => `
+                      <button data-mpslot="${s}" type="button" class="mpslot-btn py-1.5 rounded-xl font-mono font-bold border cursor-pointer ${
+                          mp.slotLimit === s ? 'gold-btn border-gold-200' : 'bg-espresso-950 text-ivory/75 border-gold-400/20'
+                        }">${s} Slots</button>
+                    `
+                      )
+                      .join('')}
+                  </div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    ${['Team A vs Team B', 'Solo Free-For-All']
+                      .map(
+                        (arr) => `
+                      <button data-mparr="${arr}" type="button" class="mparr-btn py-1.5 rounded-xl text-[11px] font-bold border cursor-pointer ${
+                          mp.arrangement === arr ? 'gold-btn border-gold-200' : 'bg-espresso-950 text-ivory/75 border-gold-400/20'
+                        }">${esc(arr)}</button>
+                    `
+                      )
+                      .join('')}
+                  </div>
+                </div>
+
+                <div class="glass-card rounded-2xl p-3 space-y-2">
+                  <div class="flex items-center justify-between text-[11px] font-bold">
+                    <span class="text-gold-300">Team A: ${mp.teamAScore.toLocaleString()}</span>
+                    <span class="text-ivory/80">Team B: ${mp.teamBScore.toLocaleString()}</span>
+                  </div>
+                  <div class="h-2 rounded-full bg-espresso-950 overflow-hidden flex">
+                    <div class="h-full bg-gradient-to-r from-gold-500 to-gold-300" style="width:${Math.round(
+                      (mp.teamAScore / Math.max(1, mp.teamAScore + mp.teamBScore)) * 100
+                    )}%;"></div>
+                    <div class="h-full bg-espresso-700 flex-1"></div>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  ${visibleParts
+                    .map(
+                      (p) => `
+                    <div class="p-2.5 rounded-2xl bg-espresso-850 border border-gold-400/25 space-y-1.5">
+                      <div class="flex items-center justify-between">
+                        <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-gold-400/15 text-gold-300">${esc(p.team)}</span>
+                        <span class="text-[9px] font-mono text-ivory/65">${esc(p.status)}</span>
+                      </div>
+                      <div class="font-bold text-ivory truncate">${esc(p.name)}</div>
+                      <div class="text-[10px] font-mono text-ivory/60">${esc(p.publicId)} · ${p.score.toLocaleString()}</div>
+                      <div class="flex items-center gap-1 pt-1">
+                        <button data-mpmic="${p.id}" type="button" class="mpmic-btn flex-1 py-1 rounded-lg bg-espresso-950 border border-gold-400/20 text-[10px] font-bold cursor-pointer">
+                          ${p.mic ? '🎙️ On' : '🔇 Off'}
+                        </button>
+                        <button data-mpkick="${p.id}" type="button" class="mpkick-btn px-2 py-1 rounded-lg bg-rose-950/70 text-rose-200 text-[10px] font-bold cursor-pointer">
+                          ✕
+                        </button>
+                      </div>
+                    </div>
+                  `
+                    )
+                    .join('')}
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                  <button id="mp-toggle-btn" type="button" class="py-2.5 rounded-2xl gold-btn font-extrabold cursor-pointer">
+                    ${mp.battleRunning ? 'Pause Battle' : 'Start Battle'}
+                  </button>
+                  <button id="mp-end-btn" type="button" class="py-2.5 rounded-2xl bg-espresso-850 border border-gold-400/35 font-bold text-gold-300 cursor-pointer">
+                    Finish &amp; Result
+                  </button>
+                </div>
+              `
+              }
+            </div>
+          </div>
+        `;
+
+        document.getElementById('mp-back').addEventListener('click', handleBack);
+        document.getElementById('mp-result-btn').addEventListener('click', () => {
+          state.multiPk.showResultScreen = !state.multiPk.showResultScreen;
+          renderScreen();
+        });
+
+        const backSetup = document.getElementById('mp-back-setup');
+        if (backSetup) {
+          backSetup.addEventListener('click', () => {
+            state.multiPk.showResultScreen = false;
+            renderScreen();
+          });
+        }
+
+        elScreenViewport.querySelectorAll('.mpslot-btn').forEach((b) =>
+          b.addEventListener('click', () => {
+            state.multiPk.slotLimit = Number(b.getAttribute('data-mpslot'));
+            renderScreen();
+          })
+        );
+        elScreenViewport.querySelectorAll('.mparr-btn').forEach((b) =>
+          b.addEventListener('click', () => {
+            state.multiPk.arrangement = b.getAttribute('data-mparr');
+            renderScreen();
+          })
+        );
+        elScreenViewport.querySelectorAll('.mpmic-btn').forEach((b) =>
+          b.addEventListener('click', () => {
+            const p = state.multiPk.participants.find((x) => x.id === b.getAttribute('data-mpmic'));
+            if (p) {
+              p.mic = !p.mic;
+              renderScreen();
+            }
+          })
+        );
+        elScreenViewport.querySelectorAll('.mpkick-btn').forEach((b) =>
+          b.addEventListener('click', () => {
+            const id = b.getAttribute('data-mpkick');
+            state.multiPk.participants = state.multiPk.participants.filter((x) => x.id !== id);
+            showToast('Participant removed');
+            renderScreen();
+          })
+        );
+
+        const togBtn = document.getElementById('mp-toggle-btn');
+        if (togBtn) {
+          togBtn.addEventListener('click', () => {
+            state.multiPk.battleRunning = !state.multiPk.battleRunning;
+            showToast(state.multiPk.battleRunning ? 'Multi PK battle running' : 'Multi PK battle paused');
+            renderScreen();
+          });
+        }
+        const endBtn = document.getElementById('mp-end-btn');
+        if (endBtn) {
+          endBtn.addEventListener('click', () => {
+            state.multiPk.battleRunning = false;
+            state.multiPk.showResultScreen = true;
+            renderScreen();
+          });
+        }
+      }
+
+      // =========================================================================
+      // 12. PUNISHMENT PK SCREEN
+      // =========================================================================
+      function renderPunishmentPkScreen() {
+        const pp = state.punishmentPk;
+        const opp = LIVE_CREATORS_POOL.find((c) => c.id === pp.opponentId) || LIVE_CREATORS_POOL[0];
+        const preset = pp.presets.find((p) => p.id === pp.selectedPresetId) || pp.presets[0];
+
+        elScreenViewport.innerHTML = `
+          <div class="flex-1 flex flex-col bg-espresso-900 text-xs">
+            <div class="px-4 py-3 border-b border-gold-400/20 flex items-center justify-between bg-espresso-950/90">
+              <button id="pp-back" type="button" class="px-2.5 py-1.5 rounded-xl bg-espresso-850 border border-gold-400/25 text-gold-300 font-semibold cursor-pointer">← Back</button>
+              <h2 class="text-sm font-extrabold text-ivory">Punishment PK</h2>
+              <span class="px-2 py-0.5 rounded-full font-mono text-[10px] bg-gold-400/15 text-gold-300 border border-gold-400/30">Configurable</span>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-4 space-y-3">
+              ${
+                pp.showResult
+                  ? `
+                <div class="glass-card rounded-2xl p-4 border-gold-400/50 space-y-3 text-center">
+                  <div class="text-[10px] font-mono uppercase tracking-wider text-gold-400 font-bold">Punishment PK Result</div>
+                  <div class="text-base font-extrabold text-ivory">Session Complete · ${esc(opp.name)}</div>
+                  <p class="text-[11px] text-ivory/75">${esc(preset.title)} — ${esc(pp.customNote)}</p>
+                  <button id="pp-reset-view" type="button" class="w-full py-2.5 rounded-xl gold-btn font-bold cursor-pointer">
+                    Configure Another
+                  </button>
+                </div>
+              `
+                  : `
+                <div class="glass-card rounded-2xl p-3.5 space-y-2">
+                  <div class="text-[10px] font-mono uppercase tracking-wider text-gold-400 font-bold">1. Select Opponent</div>
+                  <div class="space-y-1.5">
+                    ${LIVE_CREATORS_POOL.map(
+                      (c) => `
+                      <button data-ppopp="${c.id}" type="button" class="ppopp-btn w-full text-left p-2.5 rounded-xl border flex items-center justify-between cursor-pointer ${
+                        pp.opponentId === c.id ? 'bg-gold-400/15 border-gold-400' : 'bg-espresso-950/85 border-gold-400/20'
+                      }">
+                        <div>
+                          <div class="font-bold text-ivory">${esc(c.name)}</div>
+                          <div class="text-[10px] font-mono text-gold-300">${esc(c.publicId)}</div>
+                        </div>
+                        <span class="text-gold-300 font-bold">${pp.opponentId === c.id ? '✓' : '›'}</span>
+                      </button>
+                    `
+                    ).join('')}
+                  </div>
+                </div>
+
+                <div class="glass-card rounded-2xl p-3.5 space-y-2">
+                  <div class="text-[10px] font-mono uppercase tracking-wider text-gold-400 font-bold">2. Timing Settings</div>
+                  <div class="grid grid-cols-3 gap-1.5">
+                    ${[3, 5, 10]
+                      .map(
+                        (m) => `
+                      <button data-pptm="${m}" type="button" class="pptm-btn py-1.5 rounded-xl font-mono font-bold border cursor-pointer ${
+                          pp.timingMin === m ? 'gold-btn border-gold-200' : 'bg-espresso-950 text-ivory/75 border-gold-400/20'
+                        }">${m} mins</button>
+                    `
+                      )
+                      .join('')}
+                  </div>
+                </div>
+
+                <div class="glass-card rounded-2xl p-3.5 space-y-2">
+                  <div class="text-[10px] font-mono uppercase tracking-wider text-gold-400 font-bold">3. Configurable Rule Slots</div>
+                  ${pp.presets
+                    .map(
+                      (pr) => `
+                    <button data-pppr="${pr.id}" type="button" class="pppr-btn w-full text-left p-2.5 rounded-xl border cursor-pointer ${
+                      pp.selectedPresetId === pr.id ? 'bg-gold-400/15 border-gold-400' : 'bg-espresso-950/85 border-gold-400/20'
+                    }">
+                      <div class="font-bold text-ivory">${esc(pr.title)}</div>
+                      <div class="text-[10px] text-ivory/65">${esc(pr.desc)}</div>
+                    </button>
+                  `
+                    )
+                    .join('')}
+                  <input id="pp-note" type="text" value="${esc(pp.customNote)}" class="w-full px-3 py-2 rounded-xl bg-espresso-950 border border-gold-400/25 text-xs text-ivory" />
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <button id="pp-confirm-btn" type="button" class="py-3 rounded-2xl gold-btn font-extrabold cursor-pointer">
+                    Confirm &amp; Start
+                  </button>
+                  <button id="pp-result-btn" type="button" class="py-3 rounded-2xl bg-espresso-850 border border-gold-400/35 font-bold text-gold-300 cursor-pointer">
+                    View Result
+                  </button>
+                </div>
+              `
+              }
+            </div>
+          </div>
+        `;
+
+        document.getElementById('pp-back').addEventListener('click', handleBack);
+        const rst = document.getElementById('pp-reset-view');
+        if (rst) {
+          rst.addEventListener('click', () => {
+            state.punishmentPk.showResult = false;
+            state.punishmentPk.active = false;
+            renderScreen();
+          });
+        }
+        elScreenViewport.querySelectorAll('.ppopp-btn').forEach((b) =>
+          b.addEventListener('click', () => {
+            state.punishmentPk.opponentId = b.getAttribute('data-ppopp');
+            renderScreen();
+          })
+        );
+        elScreenViewport.querySelectorAll('.pptm-btn').forEach((b) =>
+          b.addEventListener('click', () => {
+            state.punishmentPk.timingMin = Number(b.getAttribute('data-pptm'));
+            renderScreen();
+          })
+        );
+        elScreenViewport.querySelectorAll('.pppr-btn').forEach((b) =>
+          b.addEventListener('click', () => {
+            state.punishmentPk.selectedPresetId = b.getAttribute('data-pppr');
+            renderScreen();
+          })
+        );
+        const noteInp = document.getElementById('pp-note');
+        if (noteInp) noteInp.addEventListener('input', (e) => (state.punishmentPk.customNote = e.target.value));
+
+        const cfmBtn = document.getElementById('pp-confirm-btn');
+        if (cfmBtn) {
+          cfmBtn.addEventListener('click', () => {
+            openConfirm({
+              title: 'Confirm Punishment PK?',
+              message: `Start ${pp.timingMin}-minute Punishment PK with ${opp.name} using "${preset.title}"?`,
+              confirmText: 'Confirm & Start',
+              danger: false,
+              onConfirm: () => {
+                state.punishmentPk.active = true;
+                showToast(`Punishment PK started (${pp.timingMin}m)`);
+                renderScreen();
+              }
+            });
+          });
+        }
+        const resBtn = document.getElementById('pp-result-btn');
+        if (resBtn) {
+          resBtn.addEventListener('click', () => {
+            state.punishmentPk.showResult = true;
+            renderScreen();
+          });
+        }
+      }
+
+      // =========================================================================
+      // 13. PUBLIC AUDIO ROOM SCREEN (STRICTLY AUDIO-ONLY, ZERO VIDEO CONTROLS)
+      // =========================================================================
+      function renderPublicAudioRoom() {
+        const ar = state.audioRoom;
+        const emojis = EMOJI_CATEGORIES.Popular;
+
+        elScreenViewport.innerHTML = `
+          <div class="flex-1 flex flex-col bg-espresso-900 text-xs">
+            <div class="px-4 py-3 border-b border-gold-400/20 flex items-center justify-between bg-espresso-950/90">
+              <button id="ar-back" type="button" class="px-2.5 py-1.5 rounded-xl bg-espresso-850 border border-gold-400/25 text-gold-300 font-semibold cursor-pointer">← Back</button>
+              <div class="text-center">
+                <h2 class="text-sm font-extrabold text-ivory">Audio Room</h2>
+                <div class="text-[9px] font-mono text-gold-300">Audio-Only · ${ar.viewerCount} Listeners</div>
+              </div>
+              <button id="ar-req-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-gold-400/15 border border-gold-400/35 text-[10px] font-bold text-gold-300 cursor-pointer">
+                Requests (${ar.seatRequests.length})
+              </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-3.5 space-y-3">
+              <div class="glass-card rounded-2xl p-3 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-[10px] font-mono uppercase text-gold-400 font-bold">Public Audio Stage</div>
+                  <div class="font-bold text-ivory truncate">${esc(ar.title)}</div>
+                </div>
+                <button id="ar-host-mic" type="button" class="px-3 py-1.5 rounded-xl font-bold shrink-0 cursor-pointer ${
+                  ar.hostMuted ? 'bg-rose-950/80 text-rose-200 border border-rose-500/40' : 'gold-btn'
+                }">
+                  ${ar.hostMuted ? '🔇 Muted' : '🎙️ Live'}
+                </button>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                ${ar.seats
+                  .map(
+                    (s) => `
+                  <div class="p-2.5 rounded-2xl bg-espresso-850 border ${
+                    s.name ? 'border-gold-400/35' : 'border-gold-400/15 border-dashed'
+                  } flex flex-col items-center text-center gap-1">
+                    <div class="w-11 h-11 rounded-full ${
+                      s.name ? 'bg-gradient-to-br from-gold-300 to-gold-600 text-espresso-950' : 'bg-espresso-950 text-ivory/40'
+                    } font-extrabold text-xs flex items-center justify-center">
+                      ${s.name ? esc(s.name.slice(0, 2).toUpperCase()) : '#' + s.seatNo}
+                    </div>
+                    <div class="text-[10px] font-bold text-ivory truncate w-full">${s.name ? esc(s.name) : 'Open Seat ' + s.seatNo}</div>
+                    ${
+                      s.name && !s.isHost
+                        ? `<button data-arunseat="${s.seatNo}" type="button" class="ar-unseat text-[9px] font-mono text-rose-300 cursor-pointer">Remove</button>`
+                        : `<span class="text-[9px] font-mono text-gold-300/75">${s.isHost ? 'Host' : 'Available'}</span>`
+                    }
+                  </div>
+                `
+                  )
+                  .join('')}
+              </div>
+
+              <div class="glass-card rounded-2xl p-3 space-y-1.5 max-h-[135px] overflow-y-auto">
+                ${ar.comments
+                  .map(
+                    (c) => `
+                  <div class="text-[11px]">
+                    <span class="font-bold text-gold-300">${esc(c.user)}:</span>
+                    <span class="text-ivory/90"> ${esc(c.text)}</span>
+                  </div>
+                `
+                  )
+                  .join('')}
+              </div>
+
+              ${
+                ar.showEmojiPicker
+                  ? `
+                <div class="rounded-2xl bg-espresso-850 border border-gold-400/35 p-2 grid grid-cols-6 gap-1">
+                  ${emojis
+                    .map(
+                      (em) => `<button data-arepick="${em}" type="button" class="ar-epick py-1 text-base hover:bg-gold-400/20 rounded-lg cursor-pointer">${em}</button>`
+                    )
+                    .join('')}
+                </div>
+              `
+                  : ''
+              }
+            </div>
+
+            <div class="p-3 bg-espresso-950/95 border-t border-gold-400/15 flex items-center gap-1.5">
+              <div class="flex-1 flex items-center bg-espresso-900 border border-gold-400/30 rounded-2xl px-2.5 py-1.5">
+                <input id="ar-comment-inp" type="text" value="${esc(ar.commentInput)}" placeholder="Write a comment..." class="flex-1 min-w-0 bg-transparent text-xs text-ivory placeholder:text-ivory/50 focus:outline-none" />
+                <button id="ar-emoji-btn" type="button" class="px-1 text-sm cursor-pointer">😊</button>
+                <button id="ar-send-btn" type="button" class="text-[11px] font-extrabold text-gold-300 pl-1 cursor-pointer">➤</button>
+              </div>
+              <button id="ar-gift-btn" type="button" class="w-9 h-9 rounded-2xl gold-btn flex items-center justify-center text-sm shrink-0 cursor-pointer" title="Gift">🎁</button>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('ar-back').addEventListener('click', handleBack);
+        document.getElementById('ar-host-mic').addEventListener('click', () => {
+          state.audioRoom.hostMuted = !state.audioRoom.hostMuted;
+          renderScreen();
+        });
+        document.getElementById('ar-req-btn').addEventListener('click', openAudioSeatRequestsSheet);
+        elScreenViewport.querySelectorAll('.ar-unseat').forEach((b) =>
+          b.addEventListener('click', () => {
+            const no = Number(b.getAttribute('data-arunseat'));
+            const seat = state.audioRoom.seats.find((x) => x.seatNo === no);
+            if (seat) {
+              seat.name = null;
+              seat.publicId = null;
+              showToast(`Seat #${no} vacated`);
+              renderScreen();
+            }
+          })
+        );
+
+        const cInp = document.getElementById('ar-comment-inp');
+        cInp.addEventListener('input', (e) => (state.audioRoom.commentInput = e.target.value));
+        cInp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') sendAudioComment();
+        });
+        document.getElementById('ar-send-btn').addEventListener('click', sendAudioComment);
+        document.getElementById('ar-emoji-btn').addEventListener('click', () => {
+          state.audioRoom.showEmojiPicker = !state.audioRoom.showEmojiPicker;
+          renderScreen();
+        });
+        elScreenViewport.querySelectorAll('.ar-epick').forEach((b) =>
+          b.addEventListener('click', () => {
+            state.audioRoom.commentInput += b.getAttribute('data-arepick');
+            renderScreen();
+          })
+        );
+        document.getElementById('ar-gift-btn').addEventListener('click', () => openGiftsDrawer('Audio Room'));
+      }
+
+      function sendAudioComment() {
+        const txt = state.audioRoom.commentInput.trim();
+        if (!txt) return;
+        state.audioRoom.comments.push({
+          id: 'ac_' + Date.now(),
+          user: state.creatorLive.creatorName,
+          publicId: state.creatorLive.creatorId,
+          text: txt
+        });
+        state.audioRoom.commentInput = '';
+        state.audioRoom.showEmojiPicker = false;
+        renderScreen();
+      }
+
+      function openAudioSeatRequestsSheet() {
+        const reqs = state.audioRoom.seatRequests;
+        openModal(`
+          <div class="px-5 py-4 border-b border-gold-400/20 flex items-center justify-between bg-espresso-900">
+            <div>
+              <span class="text-[10px] font-mono uppercase text-gold-400">Audio Seats</span>
+              <h3 class="text-sm font-bold text-ivory">Seat Requests (${reqs.length})</h3>
+            </div>
+            <button id="close-asr" type="button" class="w-8 h-8 rounded-full bg-espresso-850 border border-gold-400/25 text-gold-300 cursor-pointer">✕</button>
+          </div>
+          <div class="p-4 space-y-2.5 text-xs">
+            ${
+              reqs.length === 0
+                ? `<div class="p-4 rounded-2xl bg-espresso-900 text-center text-ivory/60">No pending seat requests.</div>`
+                : reqs
+                    .map(
+                      (r) => `
+                  <div class="p-3 rounded-2xl bg-espresso-900 border border-gold-400/25 flex items-center justify-between gap-2">
+                    <div>
+                      <div class="font-bold text-ivory">${esc(r.name)}</div>
+                      <div class="text-[10px] font-mono text-gold-300">${esc(r.publicId)}</div>
+                    </div>
+                    <div class="flex gap-1.5">
+                      <button data-asrapp="${r.id}" type="button" class="asr-app px-3 py-1.5 rounded-xl gold-btn font-bold cursor-pointer">Approve</button>
+                      <button data-asrrej="${r.id}" type="button" class="asr-rej px-2.5 py-1.5 rounded-xl bg-espresso-850 text-rose-200 font-bold cursor-pointer">Reject</button>
+                    </div>
+                  </div>
+                `
+                    )
+                    .join('')
+            }
+          </div>
+        `);
+        document.getElementById('close-asr').addEventListener('click', closeModal);
+        elModalSheet.querySelectorAll('.asr-app').forEach((b) =>
+          b.addEventListener('click', () => {
+            const id = b.getAttribute('data-asrapp');
+            const req = state.audioRoom.seatRequests.find((x) => x.id === id);
+            const openSeat = state.audioRoom.seats.find((s) => !s.name);
+            if (req && openSeat) {
+              openSeat.name = req.name;
+              openSeat.publicId = req.publicId;
+              state.audioRoom.seatRequests = state.audioRoom.seatRequests.filter((x) => x.id !== id);
+              closeModal();
+              renderScreen();
+              showToast(`${req.name} seated at #${openSeat.seatNo}`);
+            } else {
+              showToast('No open seat available');
+            }
+          })
+        );
+        elModalSheet.querySelectorAll('.asr-rej').forEach((b) =>
+          b.addEventListener('click', () => {
+            const id = b.getAttribute('data-asrrej');
+            state.audioRoom.seatRequests = state.audioRoom.seatRequests.filter((x) => x.id !== id);
+            openAudioSeatRequestsSheet();
+          })
+        );
+      }
+
+      // =========================================================================
+      // 14. PRIVATE AUDIO ROOM SCREEN (MANUAL 5-DIGIT CODE, ZERO VIDEO CONTROLS)
+      // =========================================================================
+      function renderPrivateAudioRoom() {
+        const pr = state.privateRoom;
+        const currentCode = pr.codeDigits.join('');
+        const isValid5Digits = /^\d{5}$/.test(currentCode);
+
+        elScreenViewport.innerHTML = `
+          <div class="flex-1 flex flex-col bg-espresso-900 text-xs">
+            <div class="px-4 py-3 border-b border-gold-400/20 flex items-center justify-between bg-espresso-950/90">
+              <button id="pr-back" type="button" class="px-2.5 py-1.5 rounded-xl bg-espresso-850 border border-gold-400/25 text-gold-300 font-semibold cursor-pointer">← Back</button>
+              <div class="text-center">
+                <h2 class="text-sm font-extrabold text-ivory">Private Room</h2>
+                <div class="text-[9px] font-mono text-gold-300">Audio-Only · Hidden · Manual 5-Digit Code</div>
+              </div>
+              <button id="pr-req-btn" type="button" class="px-2.5 py-1.5 rounded-xl bg-gold-400/15 border border-gold-400/35 text-[10px] font-bold text-gold-300 cursor-pointer">
+                Join (${pr.joinRequests.length})
+              </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-3.5 space-y-3">
+              <div class="glass-card rounded-2xl p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] font-mono uppercase tracking-wider text-gold-400 font-bold">Manual 5-Digit Code (Host Chosen)</span>
+                  <span class="px-2 py-0.5 rounded-full font-mono text-[10px] ${
+                    pr.isOpen && !pr.codeExpired
+                      ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                      : 'bg-espresso-950 text-gold-300 border border-gold-400/25'
+                  }">
+                    ${pr.codeExpired ? 'Expired' : pr.isOpen ? 'Active' : 'Setup'}
+                  </span>
+                </div>
+
+                <div class="grid grid-cols-5 gap-2">
+                  ${[0, 1, 2, 3, 4]
+                    .map(
+                      (idx) => `
+                    <input data-prdigit="${idx}" type="text" inputmode="numeric" maxlength="1" value="${esc(pr.codeDigits[idx])}" placeholder="•" class="pr-digit h-11 rounded-xl bg-espresso-950 border border-gold-400/40 text-center font-mono text-base font-extrabold text-gold-200 focus:outline-none focus:border-gold-300" />
+                  `
+                    )
+                    .join('')}
+                </div>
+
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-mono text-ivory/65">Seats:</span>
+                  <div class="flex gap-1">
+                    ${[4, 8, 12]
+                      .map(
+                        (cap) => `
+                      <button data-prcap="${cap}" type="button" class="prcap-btn px-2.5 py-1 rounded-lg font-mono text-[10px] font-bold border cursor-pointer ${
+                          pr.capacity === cap ? 'gold-btn border-gold-200' : 'bg-espresso-950 text-ivory/75 border-gold-400/20'
+                        }">${cap}</button>
+                    `
+                      )
+                      .join('')}
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-3 gap-1.5 pt-1">
+                  <button id="pr-open-btn" type="button" class="py-2 rounded-xl gold-btn font-bold text-[11px] cursor-pointer">
+                    ${pr.isOpen ? 'Room Open ✓' : 'Open Room'}
+                  </button>
+                  <button id="pr-lock-btn" type="button" class="py-2 rounded-xl bg-espresso-950 border border-gold-400/30 font-bold text-[11px] text-ivory cursor-pointer">
+                    ${pr.isLocked ? 'Unlock' : 'Lock'}
+                  </button>
+                  <button id="pr-expire-btn" type="button" class="py-2 rounded-xl bg-espresso-950 border border-gold-400/30 font-bold text-[11px] text-gold-300 cursor-pointer">
+                    ${pr.codeExpired ? 'Re-enable' : 'Expire Code'}
+                  </button>
+                </div>
+              </div>
+
+              <div class="glass-card rounded-2xl p-3 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] font-mono uppercase tracking-wider text-gold-400 font-bold">Friend Code Check (Rate-Limited)</span>
+                  ${
+                    pr.cooldownSec > 0
+                      ? `<span class="text-[10px] font-mono text-rose-300">Cooldown ${pr.cooldownSec}s</span>`
+                      : `<span class="text-[10px] font-mono text-ivory/60">${pr.wrongAttempts}/3 tries</span>`
+                  }
+                </div>
+                <div class="flex gap-2">
+                  <input id="pr-friend-code" type="text" inputmode="numeric" maxlength="5" value="${esc(pr.friendCodeInput)}" placeholder="Enter 5-digit code" class="flex-1 px-3 py-2 rounded-xl bg-espresso-950 border border-gold-400/25 font-mono text-xs text-ivory" />
+                  <button id="pr-verify-btn" type="button" class="px-3.5 py-2 rounded-xl gold-btn font-bold text-[11px] cursor-pointer">Verify</button>
+                </div>
+              </div>
+
+              <div class="glass-card rounded-2xl p-3 space-y-1.5 max-h-[120px] overflow-y-auto">
+                ${pr.comments
+                  .map(
+                    (c) => `
+                  <div class="text-[11px]">
+                    <span class="font-bold text-gold-300">${esc(c.user)}:</span>
+                    <span class="text-ivory/90"> ${esc(c.text)}</span>
+                  </div>
+                `
+                  )
+                  .join('')}
+              </div>
+
+              ${
+                pr.showEmojiPicker
+                  ? `
+                <div class="rounded-2xl bg-espresso-850 border border-gold-400/35 p-2 grid grid-cols-6 gap-1">
+                  ${EMOJI_CATEGORIES.Popular.map(
+                    (em) => `<button data-prepick="${em}" type="button" class="pr-epick py-1 text-base hover:bg-gold-400/20 rounded-lg cursor-pointer">${em}</button>`
+                  ).join('')}
+                </div>
+              `
+                  : ''
+              }
+            </div>
+
+            <div class="p-3 bg-espresso-950/95 border-t border-gold-400/15 flex items-center gap-1.5">
+              <div class="flex-1 flex items-center bg-espresso-900 border border-gold-400/30 rounded-2xl px-2.5 py-1.5">
+                <input id="pr-comment-inp" type="text" value="${esc(pr.commentInput)}" placeholder="Write a comment..." class="flex-1 min-w-0 bg-transparent text-xs text-ivory placeholder:text-ivory/50 focus:outline-none" />
+                <button id="pr-emoji-btn" type="button" class="px-1 text-sm cursor-pointer">😊</button>
+                <button id="pr-send-btn" type="button" class="text-[11px] font-extrabold text-gold-300 pl-1 cursor-pointer">➤</button>
+              </div>
+              <button id="pr-gift-btn" type="button" class="w-9 h-9 rounded-2xl gold-btn flex items-center justify-center text-sm shrink-0 cursor-pointer" title="Gift">🎁</button>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('pr-back').addEventListener('click', handleBack);
+        document.getElementById('pr-req-btn').addEventListener('click', openPrivateJoinRequestsSheet);
+
+        const digitInputs = Array.from(elScreenViewport.querySelectorAll('.pr-digit'));
+        digitInputs.forEach((inp, idx) => {
+          inp.addEventListener('input', (e) => {
+            const clean = e.target.value.replace(/\D/g, '').slice(0, 1);
+            state.privateRoom.codeDigits[idx] = clean;
+            e.target.value = clean;
+            if (clean && idx < digitInputs.length - 1) {
+              digitInputs[idx + 1].focus();
+            }
+          });
+        });
+
+        elScreenViewport.querySelectorAll('.prcap-btn').forEach((b) =>
+          b.addEventListener('click', () => {
+            state.privateRoom.capacity = Number(b.getAttribute('data-prcap'));
+            renderScreen();
+          })
+        );
+
+        document.getElementById('pr-open-btn').addEventListener('click', () => {
+          if (!isValid5Digits) {
+            showToast('Enter a manual 5-digit numeric code first');
+            return;
+          }
+          state.privateRoom.isOpen = true;
+          state.privateRoom.codeExpired = false;
+          showToast(`Private Audio Room opened (Code: ${currentCode})`);
+          renderScreen();
+        });
+
+        document.getElementById('pr-lock-btn').addEventListener('click', () => {
+          state.privateRoom.isLocked = !state.privateRoom.isLocked;
+          showToast(state.privateRoom.isLocked ? 'Private room locked' : 'Private room unlocked');
+          renderScreen();
+        });
+
+        document.getElementById('pr-expire-btn').addEventListener('click', () => {
+          state.privateRoom.codeExpired = !state.privateRoom.codeExpired;
+          showToast(state.privateRoom.codeExpired ? '5-digit code marked expired' : '5-digit code re-enabled');
+          renderScreen();
+        });
+
+        const fInp = document.getElementById('pr-friend-code');
+        fInp.addEventListener('input', (e) => {
+          state.privateRoom.friendCodeInput = e.target.value.replace(/\D/g, '').slice(0, 5);
+          e.target.value = state.privateRoom.friendCodeInput;
+        });
+
+        document.getElementById('pr-verify-btn').addEventListener('click', () => {
+          if (state.privateRoom.cooldownSec > 0) {
+            showToast(`Rate-limited. Wait ${state.privateRoom.cooldownSec}s`);
+            return;
+          }
+          if (state.privateRoom.codeExpired) {
+            showToast('Code expired');
+            return;
+          }
+          if (isValid5Digits && state.privateRoom.friendCodeInput === currentCode) {
+            state.privateRoom.wrongAttempts = 0;
+            showToast('5-digit code verified! Seat request eligible.');
+          } else {
+            state.privateRoom.wrongAttempts += 1;
+            if (state.privateRoom.wrongAttempts >= 3) {
+              state.privateRoom.cooldownSec = 30;
+              showToast('Too many wrong attempts. 30s cooldown active.');
+            } else {
+              showToast(`Invalid 5-digit code (${state.privateRoom.wrongAttempts}/3)`);
+            }
+          }
+          renderScreen();
+        });
+
+        const pcInp = document.getElementById('pr-comment-inp');
+        pcInp.addEventListener('input', (e) => (state.privateRoom.commentInput = e.target.value));
+        pcInp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') sendPrivateComment();
+        });
+        document.getElementById('pr-send-btn').addEventListener('click', sendPrivateComment);
+        document.getElementById('pr-emoji-btn').addEventListener('click', () => {
+          state.privateRoom.showEmojiPicker = !state.privateRoom.showEmojiPicker;
+          renderScreen();
+        });
+        elScreenViewport.querySelectorAll('.pr-epick').forEach((b) =>
+          b.addEventListener('click', () => {
+            state.privateRoom.commentInput += b.getAttribute('data-prepick');
+            renderScreen();
+          })
+        );
+        document.getElementById('pr-gift-btn').addEventListener('click', () => openGiftsDrawer('Private Room'));
+      }
+
+      function sendPrivateComment() {
+        const txt = state.privateRoom.commentInput.trim();
+        if (!txt) return;
+        state.privateRoom.comments.push({
+          id: 'pc_' + Date.now(),
+          user: state.creatorLive.creatorName,
+          publicId: state.creatorLive.creatorId,
+          text: txt
+        });
+        state.privateRoom.commentInput = '';
+        state.privateRoom.showEmojiPicker = false;
+        renderScreen();
+      }
+
+      function openPrivateJoinRequestsSheet() {
+        const reqs = state.privateRoom.joinRequests;
+        openModal(`
+          <div class="px-5 py-4 border-b border-gold-400/20 flex items-center justify-between bg-espresso-900">
+            <div>
+              <span class="text-[10px] font-mono uppercase text-gold-400">Private Approval</span>
+              <h3 class="text-sm font-bold text-ivory">Join Requests (${reqs.length})</h3>
+            </div>
+            <button id="close-pjr" type="button" class="w-8 h-8 rounded-full bg-espresso-850 border border-gold-400/25 text-gold-300 cursor-pointer">✕</button>
+          </div>
+          <div class="p-4 space-y-2.5 text-xs">
+            ${
+              reqs.length === 0
+                ? `<div class="p-4 rounded-2xl bg-espresso-900 text-center text-ivory/60">No pending join requests.</div>`
+                : reqs
+                    .map(
+                      (r) => `
+                  <div class="p-3 rounded-2xl bg-espresso-900 border border-gold-400/25 flex items-center justify-between gap-2">
+                    <div>
+                      <div class="font-bold text-ivory">${esc(r.name)}</div>
+                      <div class="text-[10px] font-mono text-gold-300">${esc(r.publicId)}</div>
+                    </div>
+                    <div class="flex gap-1.5">
+                      <button data-pjrapp="${r.id}" type="button" class="pjr-app px-3 py-1.5 rounded-xl gold-btn font-bold cursor-pointer">Approve</button>
+                      <button data-pjrrej="${r.id}" type="button" class="pjr-rej px-2.5 py-1.5 rounded-xl bg-espresso-850 text-rose-200 font-bold cursor-pointer">Reject</button>
+                    </div>
+                  </div>
+                `
+                    )
+                    .join('')
+            }
+          </div>
+        `);
+        document.getElementById('close-pjr').addEventListener('click', closeModal);
+        elModalSheet.querySelectorAll('.pjr-app').forEach((b) =>
+          b.addEventListener('click', () => {
+            const id = b.getAttribute('data-pjrapp');
+            const req = state.privateRoom.joinRequests.find((x) => x.id === id);
+            if (req) {
+              state.privateRoom.seats.push({
+                seatNo: state.privateRoom.seats.length + 1,
+                name: req.name,
+                publicId: req.publicId,
+                muted: false,
+                isHost: false
+              });
+              state.privateRoom.joinRequests = state.privateRoom.joinRequests.filter((x) => x.id !== id);
+              closeModal();
+              renderScreen();
+              showToast(`${req.name} approved into Private Room`);
+            }
+          })
+        );
+        elModalSheet.querySelectorAll('.pjr-rej').forEach((b) =>
+          b.addEventListener('click', () => {
+            const id = b.getAttribute('data-pjrrej');
+            state.privateRoom.joinRequests = state.privateRoom.joinRequests.filter((x) => x.id !== id);
+            openPrivateJoinRequestsSheet();
+          })
+        );
+      }
+
+      // =========================================================================
+      // 15. MAIN SCREEN DISPATCHER & INITIALIZATION
+      // =========================================================================
+      function renderScreen() {
+        if (state.uiState !== 'Default') {
+          renderSimulatedState();
+          return;
+        }
+        switch (state.currentScreen) {
+          case 'live_setup':
+            renderPreLiveSetup();
+            break;
+          case 'creator_live':
+            renderFullScreenCreatorLive();
+            break;
+          case 'pk_1v1':
+            render1v1PkScreen();
+            break;
+          case 'multi_pk':
+            renderMultiPkScreen();
+            break;
+          case 'punishment_pk':
+            renderPunishmentPkScreen();
+            break;
+          case 'audio_room':
+            renderPublicAudioRoom();
+            break;
+          case 'private_room':
+            renderPrivateAudioRoom();
+            break;
+          default:
+            renderFullScreenCreatorLive();
+        }
+      }
+
+      function renderAll() {
+        updateChromeStyle();
+        renderWorkbench();
+        renderScreen();
+      }
+
+      document.getElementById('android-back-btn').addEventListener('click', handleBack);
+      document.getElementById('android-home-pill').addEventListener('click', () => navigateTo('live_setup'));
+
+      elModalOverlay.addEventListener('click', (e) => {
+        if (e.target === elModalOverlay) closeModal();
+      });
+      elConfirmOverlay.addEventListener('click', (e) => {
+        if (e.target === elConfirmOverlay) closeConfirm();
+      });
+
+      document.getElementById('reset-prototype-btn').addEventListener('click', () => {
+        openConfirm({
+          title: 'Reset Prototype State?',
+          message: 'Reset all screens, sample data, timers, and UI states back to initial defaults?',
+          confirmText: 'Reset All',
+          danger: false,
+          onConfirm: () => {
+            state = buildInitialState();
+            renderAll();
+            showToast('Prototype reset to initial state');
+          }
+        });
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

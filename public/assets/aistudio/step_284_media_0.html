@@ -1,0 +1,3293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chat App Design — MEEi UI/UX Interactive Showcase</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['Space Mono', 'monospace'],
+          },
+          colors: {
+            showcaseTop: '#6d7187',
+            showcaseBottom: '#83879c',
+            neonLime: '#e5f362',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Hide scrollbars cleanly while preserving scrollability */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Slate-lavender Dribbble/Behance presentation backdrop */
+    .showcase-canvas {
+      background: radial-gradient(circle at 20% 15%, #7b7f96 0%, #6d7187 42%, #83879c 100%);
+      min-height: 100vh;
+    }
+
+    /* Pastel mesh-gradient top card inside MEEi home screen */
+    .pastel-mesh-header {
+      background:
+        radial-gradient(at 12% 18%, #a6cac4 0px, transparent 58%),
+        radial-gradient(at 82% 22%, #9d99b8 0px, transparent 55%),
+        radial-gradient(at 52% 88%, #b9aca8 0px, transparent 62%),
+        linear-gradient(135deg, #a8c6c2 0%, #9c9ab5 52%, #b5a8a3 100%);
+    }
+
+    /* Realistic iPhone 15/16 Pro chassis shadow & bezel */
+    .iphone-chassis {
+      box-shadow:
+        0 35px 70px -15px rgba(15, 17, 26, 0.58),
+        0 0 0 2px #3a3c42,
+        0 0 0 5px #18191c,
+        0 0 0 6.5px #52555e,
+        inset 0 0 8px rgba(255, 255, 255, 0.15);
+    }
+
+    .screen-slide {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+
+    .hero-title-shadow {
+      text-shadow: 0 12px 30px rgba(45, 48, 66, 0.22);
+    }
+
+    @keyframes progressFill {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+    .animate-story-progress {
+      animation: progressFill 4s linear forwards;
+    }
+
+    @keyframes bounceDot {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
+    .dot-1 { animation: bounceDot 1.2s infinite ease-in-out 0s; }
+    .dot-2 { animation: bounceDot 1.2s infinite ease-in-out 0.2s; }
+    .dot-3 { animation: bounceDot 1.2s infinite ease-in-out 0.4s; }
+
+    /* Big animated sticker keyframe animations */
+    @keyframes bigEmojiPop {
+      0% { transform: scale(0.5) rotate(-8deg); }
+      55% { transform: scale(1.16) rotate(4deg); }
+      80% { transform: scale(0.95) rotate(-2deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .big-emoji-anim {
+      display: inline-block;
+      animation: bigEmojiPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.35));
+    }
+
+    @keyframes stickerLaughWobble {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      15% { transform: rotate(-14deg) scale(1.12); }
+      30% { transform: rotate(13deg) scale(1.15); }
+      45% { transform: rotate(-11deg) scale(1.1); }
+      60% { transform: rotate(10deg) scale(1.08); }
+      75% { transform: rotate(-6deg) scale(1.04); }
+    }
+    .anim-sticker-wobble {
+      display: inline-block;
+      animation: stickerLaughWobble 1.6s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    @keyframes stickerChaoticShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+      20% { transform: translate(-3px, -2px) rotate(-8deg) scale(1.1); }
+      40% { transform: translate(3px, 1px) rotate(8deg) scale(1.14); }
+      60% { transform: translate(-2px, 2px) rotate(-6deg) scale(1.08); }
+      80% { transform: translate(2px, -1px) rotate(5deg) scale(1.05); }
+    }
+    .anim-sticker-shake {
+      display: inline-block;
+      animation: stickerChaoticShake 0.9s ease-in-out infinite;
+    }
+
+    @keyframes stickerBounceHop {
+      0%, 100% { transform: translateY(0px) scale(1, 1); }
+      35% { transform: translateY(-11px) scale(0.95, 1.08); }
+      65% { transform: translateY(0px) scale(1.08, 0.92); }
+      82% { transform: translateY(-4px) scale(0.98, 1.03); }
+    }
+    .anim-sticker-bounce {
+      display: inline-block;
+      animation: stickerBounceHop 1.4s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+    }
+
+    @keyframes stickerFloatAura {
+      0%, 100% { transform: translateY(0px) rotate(-2deg) scale(1); }
+      50% { transform: translateY(-8px) rotate(2.5deg) scale(1.06); }
+    }
+    .anim-sticker-float {
+      display: inline-block;
+      animation: stickerFloatAura 2.4s ease-in-out infinite;
+    }
+
+    @keyframes stickerPopSpin {
+      0% { transform: scale(0.45) rotate(-180deg); opacity: 0.4; }
+      60% { transform: scale(1.18) rotate(14deg); opacity: 1; }
+      80% { transform: scale(0.96) rotate(-5deg); }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .anim-sticker-spin {
+      display: inline-block;
+      animation: stickerPopSpin 0.85s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, stickerFloatAura 2.6s ease-in-out 0.85s infinite;
+    }
+
+    @keyframes stickerPulseGlow {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(229, 243, 98, 0)); }
+      50% { transform: scale(1.14); filter: drop-shadow(0 0 14px rgba(247, 214, 134, 0.65)); }
+    }
+    .anim-sticker-glow {
+      display: inline-block;
+      animation: stickerPulseGlow 1.7s ease-in-out infinite;
+    }
+
+    @keyframes callRing {
+      0% { transform: scale(0.92); opacity: 0.75; }
+      100% { transform: scale(1.75); opacity: 0; }
+    }
+    .call-pulse-1 { animation: callRing 2.1s infinite ease-out; }
+    .call-pulse-2 { animation: callRing 2.1s infinite ease-out 0.7s; }
+
+    @keyframes videoGradientMove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .video-live-backdrop {
+      background: linear-gradient(-45deg, #1b2234, #2f2640, #1c3336, #231f30);
+      background-size: 300% 300%;
+      animation: videoGradientMove 8s ease infinite;
+    }
+
+    @keyframes eqDance {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-active {
+      animation: eqDance 0.45s infinite ease-in-out;
+      transform-origin: center;
+    }
+
+    /* Call Anti-Screenshot & Anti-Screen-Recording shield styles */
+    @keyframes shieldPulse {
+      0%, 100% { opacity: 0.85; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.03); }
+    }
+    .shield-active-pulse {
+      animation: shieldPulse 2.2s ease-in-out infinite;
+    }
+
+    .anti-capture-watermark-grid {
+      background-image: repeating-linear-gradient(
+        -28deg,
+        rgba(255, 255, 255, 0.035) 0px,
+        rgba(255, 255, 255, 0.035) 1px,
+        transparent 1px,
+        transparent 92px
+      );
+    }
+
+    .call-media-shielded {
+      filter: blur(22px) brightness(0.22) contrast(1.2) !important;
+      transform: scale(1.06);
+      transition: filter 0.2s ease, transform 0.2s ease;
+    }
+
+    /* Luxury floating dark-glass capsule dock */
+    .luxury-dock-capsule {
+      background: linear-gradient(
+        180deg,
+        rgba(30, 32, 44, 0.86) 0%,
+        rgba(14, 15, 22, 0.94) 100%
+      );
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border: 1px solid rgba(245, 208, 122, 0.26);
+      box-shadow:
+        0 20px 44px -10px rgba(0, 0, 0, 0.88),
+        0 0 28px -6px rgba(245, 196, 94, 0.16),
+        inset 0 1px 0 0 rgba(255, 244, 214, 0.22),
+        inset 0 -1px 0 0 rgba(0, 0, 0, 0.55);
+    }
+
+    .luxury-composer-pill {
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.09) 0%,
+        rgba(255, 255, 255, 0.04) 100%
+      );
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    .luxury-composer-pill:focus-within {
+      border-color: rgba(245, 208, 122, 0.48);
+      box-shadow:
+        0 0 0 3px rgba(245, 208, 122, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    .luxury-active-indicator {
+      transition:
+        transform 0.44s cubic-bezier(0.34, 1.56, 0.64, 1),
+        opacity 0.25s ease;
+      background: linear-gradient(
+        135deg,
+        rgba(247, 214, 134, 0.24) 0%,
+        rgba(229, 243, 98, 0.18) 55%,
+        rgba(255, 255, 255, 0.08) 100%
+      );
+      border: 1px solid rgba(247, 214, 134, 0.5);
+      box-shadow:
+        0 6px 18px -4px rgba(247, 214, 134, 0.35),
+        inset 0 1px 0 rgba(255, 250, 235, 0.42);
+    }
+
+    .luxury-nav-tab {
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease;
+    }
+    .luxury-nav-tab:active {
+      transform: scale(0.88);
+    }
+    .luxury-nav-tab .tab-icon-wrap {
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.25s ease;
+    }
+    .luxury-nav-tab:hover .tab-icon-wrap {
+      transform: translateY(-1.5px) scale(1.08);
+    }
+    .luxury-nav-tab.is-active .tab-icon-wrap {
+      transform: translateY(-1px) scale(1.12);
+      filter: drop-shadow(0 0 8px rgba(247, 214, 134, 0.55));
+    }
+  </style>
+</head>
+<body class="showcase-canvas text-white font-sans antialiased selection:bg-[#e5f362] selection:text-black overflow-x-hidden">
+
+  <!-- Main Showcase Wrapper -->
+  <div id="appWrapper" class="relative min-h-screen flex flex-col justify-between px-4 sm:px-10 md:px-14 py-6 sm:py-8 max-w-[1440px] mx-auto">
+
+    <!-- TOP SHOWCASE HEADER & QUICK CONTROLS -->
+    <header id="showcaseHeader" class="flex flex-wrap items-start justify-between gap-4 z-20">
+      <div class="flex items-start gap-6 sm:gap-12 text-[11px] sm:text-xs tracking-[0.14em] uppercase leading-relaxed">
+        <div>
+          <div class="font-bold text-white">CHAT</div>
+          <div class="font-light text-white/75">APP</div>
+        </div>
+        <div>
+          <div class="font-semibold text-white">DESIGN</div>
+          <div class="font-light text-white/75">EXPLORATION</div>
+        </div>
+        <div class="hidden sm:block">
+          <div class="font-semibold text-[#e5f362]">MEEi MODULE</div>
+          <div class="font-light text-white/75">NO-PROFILE PLUG-IN</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 bg-black/25 backdrop-blur-md border border-white/15 p-1.5 rounded-full shadow-lg">
+        <button type="button" onclick="switchScreen('home')" id="nav-home" class="px-3 py-1.5 rounded-full text-[11px] font-medium transition-all bg-white text-slate-900 shadow-sm">
+          Home List
+        </button>
+        <button type="button" onclick="openChat('adison')" id="nav-chat" class="px-3 py-1.5 rounded-full text-[11px] font-medium text-white/85 hover:text-white transition-all">
+          Active Chat
+        </button>
+        <button type="button" onclick="openChat('adison'); startCall('video')" class="px-3 py-1.5 rounded-full text-[11px] font-medium text-white/85 hover:text-white transition-all flex items-center gap-1">
+          <i data-lucide="video" class="w-3 h-3 text-[#e5f362]"></i>
+          <span class="hidden sm:inline">Video Call</span>
+        </button>
+        <button type="button" onclick="openChat('adison'); startCall('voice'); triggerSimulatedCaptureBlock('screen-record')" id="callShieldToolbarBtn" title="Test Call Anti-Capture Shield" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-400/30 transition-all flex items-center gap-1">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+          <span class="hidden md:inline">Anti-Capture Shield</span>
+        </button>
+        <div class="h-4 w-[1px] bg-white/20 mx-0.5 hidden sm:block"></div>
+        <button type="button" onclick="toggleThemeMode()" id="themeToggleBtn" title="Toggle App Surface Theme" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-medium bg-white/10 hover:bg-white/20 text-white transition-all">
+          <i data-lucide="sun-moon" class="w-3.5 h-3.5 text-[#e5f362]"></i>
+          <span id="themeLabel" class="hidden sm:inline">Dark OLED</span>
+        </button>
+        <button type="button" onclick="toggleInspector()" id="inspectorBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-medium bg-[#e5f362] text-slate-900 font-semibold hover:brightness-105 transition-all">
+          <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+          <span>UI Specs</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- HERO TYPOGRAPHY -->
+    <section id="heroSection" class="text-center mt-5 sm:mt-7 mb-6 sm:mb-8 z-10">
+      <div class="inline-flex items-center gap-2 mb-2">
+        <span class="font-mono text-[11px] sm:text-xs font-bold tracking-[0.22em] text-[#e5f362] uppercase">
+          02 UI PRACTICE
+        </span>
+      </div>
+      <h1 class="text-4xl sm:text-6xl md:text-[66px] font-bold tracking-[-0.035em] leading-[0.96] text-white/95 hero-title-shadow">
+        Chat App<br />Design
+      </h1>
+    </section>
+
+    <!-- CENTERPIECE: SPEC PANEL + INTERACTIVE IPHONE -->
+    <main class="relative flex flex-col lg:flex-row items-center justify-center gap-8 my-auto z-20">
+
+      <!-- UI/UX Specs Panel -->
+      <aside id="specPanel" class="hidden w-full max-w-[350px] bg-[#14151b]/92 backdrop-blur-xl border border-white/15 rounded-3xl p-5 text-left shadow-2xl transition-all duration-300">
+        <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
+          <div>
+            <span class="text-[10px] font-mono uppercase tracking-widest text-[#e5f362]">Plug-In Architecture</span>
+            <h3 class="text-sm font-semibold text-white">UI/UX System & Feature Guide</h3>
+          </div>
+          <button type="button" onclick="toggleInspector()" class="p-1.5 rounded-full hover:bg-white/10 text-white/70 hover:text-white">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="mb-4 bg-emerald-500/10 border border-emerald-400/25 rounded-2xl p-3 text-[11px] text-emerald-200 leading-relaxed">
+          <strong>Zero-Profile Modular UI:</strong> User profile screens are intentionally omitted so this module connects directly onto MEEi's main profile & session.
+        </div>
+
+        <div class="mb-4">
+          <p class="text-[11px] uppercase tracking-wider text-white/50 font-semibold mb-2">Color Tokens</p>
+          <div class="grid grid-cols-2 gap-2 text-[11px]">
+            <div class="flex items-center gap-2 bg-white/5 p-2 rounded-xl border border-white/5">
+              <span class="w-6 h-6 rounded-lg bg-[#6d7187] border border-white/20 shrink-0"></span>
+              <div>
+                <div class="font-medium text-white">Slate Canvas</div>
+                <div class="text-white/50 font-mono text-[10px]">#6D7187</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 bg-white/5 p-2 rounded-xl border border-white/5">
+              <span class="w-6 h-6 rounded-lg bg-[#a8c6c2] border border-white/20 shrink-0"></span>
+              <div>
+                <div class="font-medium text-white">Mint Pastel</div>
+                <div class="text-white/50 font-mono text-[10px]">#A8C6C2</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 bg-white/5 p-2 rounded-xl border border-white/5">
+              <span class="w-6 h-6 rounded-lg bg-[#e5f362] border border-white/20 shrink-0"></span>
+              <div>
+                <div class="font-medium text-white">Selected Glow</div>
+                <div class="text-white/50 font-mono text-[10px]">#E5F362</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 bg-white/5 p-2 rounded-xl border border-white/5">
+              <span class="w-6 h-6 rounded-lg bg-[#08080a] border border-white/20 shrink-0"></span>
+              <div>
+                <div class="font-medium text-white">OLED Surface</div>
+                <div class="text-white/50 font-mono text-[10px]">#08080A</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2 text-[11px] bg-white/5 p-3 rounded-2xl border border-white/5">
+          <div class="font-semibold text-white mb-1">Interactive Highlights:</div>
+          <div class="flex items-start gap-2 text-white/75">
+            <span class="text-[#e5f362] font-bold">1.</span>
+            <span><strong>Voice Msg Tap-to-Select:</strong> Tap once on any voice message to highlight it and play synthesized Web Audio or recorded audio.</span>
+          </div>
+          <div class="flex items-start gap-2 text-white/75">
+            <span class="text-[#e5f362] font-bold">2.</span>
+            <span><strong>Chote & Bade Emojis:</strong> Inline small emojis or animated big stickers across Funny, Love & Vibe, Hype & Flex, and Reactions.</span>
+          </div>
+          <div class="flex items-start gap-2 text-white/75">
+            <span class="text-[#e5f362] font-bold">3.</span>
+            <span><strong>1x One View Media:</strong> Photos run a 5s timer; Videos play once and auto-delete upon completion.</span>
+          </div>
+          <div class="flex items-start gap-2 text-white/75">
+            <span class="text-emerald-400 font-bold">4.</span>
+            <span><strong>Call Anti-Capture Shield:</strong> Blocks/masks screenshots &amp; screen recording during Voice &amp; Video calls.</span>
+          </div>
+        </div>
+
+        <div class="mt-3 space-y-1.5 text-[10.5px] bg-emerald-950/35 p-3 rounded-2xl border border-emerald-400/20 text-emerald-100/85 leading-relaxed">
+          <div class="font-bold text-emerald-300 flex items-center gap-1.5">
+            <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
+            <span>Native Android / iOS Enforcement Note</span>
+          </div>
+          <p>
+            <strong>Android:</strong> Apply <code class="font-mono text-[#e5f362]">WindowManager.LayoutParams.FLAG_SECURE</code> on call activities/windows and render call video on a protected DRM/SurfaceView layer so screenshots and screen recordings render black/secure.
+          </p>
+          <p>
+            <strong>iOS:</strong> Observe <code class="font-mono text-[#e5f362]">UIScreen.capturedDidChangeNotification</code> and <code class="font-mono text-[#e5f362]">UIScreen.main.isCaptured</code> to immediately blackout/blur call views and suspend audio/video capture when screen recording is active.
+          </p>
+        </div>
+      </aside>
+
+      <!-- iPHONE MOCKUP FRAME -->
+      <div class="relative mx-auto">
+        <div class="hidden sm:block absolute -left-[8px] top-[115px] w-[3px] h-7 bg-[#3f424a] rounded-l-sm"></div>
+        <div class="hidden sm:block absolute -left-[8px] top-[160px] w-[3px] h-12 bg-[#3f424a] rounded-l-sm"></div>
+        <div class="hidden sm:block absolute -left-[8px] top-[220px] w-[3px] h-12 bg-[#3f424a] rounded-l-sm"></div>
+        <div class="hidden sm:block absolute -right-[8px] top-[175px] w-[3px] h-16 bg-[#3f424a] rounded-r-sm"></div>
+
+        <div id="phoneFrame" class="iphone-chassis relative w-[350px] sm:w-[382px] h-[735px] sm:h-[765px] bg-black rounded-[52px] p-[11px] overflow-hidden select-none">
+          <div id="phoneScreen" class="relative w-full h-full bg-[#08080a] rounded-[42px] overflow-hidden flex flex-col">
+
+            <!-- iOS Status Bar & Dynamic Island -->
+            <div id="iosStatusBar" class="relative z-40 flex items-center justify-between px-7 pt-3.5 pb-2 text-black transition-colors duration-300">
+              <span class="text-[13px] font-semibold tracking-tight">9:41</span>
+
+              <div id="dynamicIsland" class="w-[106px] h-[28px] bg-black rounded-full flex items-center justify-between px-2.5 shadow-inner transition-all duration-300">
+                <span id="islandAudioWave" class="hidden flex items-center gap-[2px] h-3">
+                  <span class="w-[2px] h-2 bg-[#e5f362] rounded-full eq-active"></span>
+                  <span class="w-[2px] h-3 bg-[#e5f362] rounded-full eq-active" style="animation-delay:0.15s"></span>
+                  <span class="w-[2px] h-1.5 bg-[#e5f362] rounded-full eq-active" style="animation-delay:0.3s"></span>
+                </span>
+                <div class="w-2.5 h-2.5 rounded-full bg-[#171c2e] ring-1 ring-white/10 relative ml-auto">
+                  <div class="w-1 h-1 rounded-full bg-indigo-400/40 absolute top-0.5 left-0.5"></div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <svg class="w-3.5 h-2.5 fill-current" viewBox="0 0 18 12">
+                  <rect x="0" y="8" width="3" height="4" rx="1"/>
+                  <rect x="4.5" y="5.5" width="3" height="6.5" rx="1"/>
+                  <rect x="9" y="3" width="3" height="9" rx="1"/>
+                  <rect x="13.5" y="0" width="3" height="12" rx="1"/>
+                </svg>
+                <svg class="w-3.5 h-2.5 fill-current" viewBox="0 0 16 12">
+                  <path d="M8 9.6a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zm-3.6-2.1a5.2 5.2 0 0 1 7.2 0l1.1-1.2a6.8 6.8 0 0 0-9.4 0l1.1 1.2zm-2.5-2.6a8.8 8.8 0 0 1 12.2 0l1.1-1.2a10.4 10.4 0 0 0-14.4 0l1.1 1.2z"/>
+                </svg>
+                <div class="flex items-center">
+                  <div class="w-[21px] h-[10.5px] border border-current rounded-[3px] p-[1.5px] flex items-center">
+                    <div class="w-full h-full bg-current rounded-[1.5px]"></div>
+                  </div>
+                  <div class="w-[1.5px] h-1 bg-current rounded-r-xs ml-[1px]"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- SCREEN 1: HOME / CONVERSATIONS (ZERO PROFILE SCREEN)      -->
+            <!-- ========================================================= -->
+            <div id="homeScreen" class="screen-slide absolute inset-0 flex flex-col pt-[46px]">
+              <div class="pastel-mesh-header -mt-[46px] pt-[56px] pb-6 px-5 rounded-b-[34px] shadow-lg shrink-0 relative z-10">
+                <div class="flex items-center justify-between gap-3 mb-5">
+                  <div class="relative flex-1 max-w-[225px]">
+                    <i data-lucide="search" class="w-4 h-4 text-white/85 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input
+                      id="searchInput"
+                      type="text"
+                      placeholder="Search..."
+                      oninput="filterChats(this.value)"
+                      class="w-full bg-[#6e7385]/45 hover:bg-[#6e7385]/55 focus:bg-[#6e7385]/65 backdrop-blur-md text-white placeholder-white/80 text-[13px] pl-9 pr-3 py-2 rounded-full outline-none border border-white/15 transition-all"
+                    />
+                  </div>
+
+                  <button type="button" onclick="toggleQuickFilter()" id="chevronBtn" class="w-9 h-9 rounded-full flex items-center justify-center text-white/95 hover:bg-white/15 active:scale-95 transition-all" title="Filter Conversations">
+                    <i data-lucide="chevron-down" id="chevronIcon" class="w-5 h-5 transition-transform duration-200"></i>
+                  </button>
+                </div>
+
+                <div id="quickFilterBar" class="hidden flex items-center gap-1.5 mb-4 overflow-x-auto no-scrollbar">
+                  <button type="button" onclick="setFilterTag('all', this)" class="filter-chip px-3 py-1 rounded-full text-[11px] font-semibold bg-black/75 text-white">All Chats</button>
+                  <button type="button" onclick="setFilterTag('online', this)" class="filter-chip px-3 py-1 rounded-full text-[11px] font-medium bg-white/25 text-white hover:bg-white/35">Online</button>
+                  <button type="button" onclick="setFilterTag('voice', this)" class="filter-chip px-3 py-1 rounded-full text-[11px] font-medium bg-white/25 text-white hover:bg-white/35">Voice Notes</button>
+                </div>
+
+                <h2 class="text-[29px] sm:text-[31px] font-bold text-white leading-[1.08] tracking-[-0.025em] mb-5">
+                  Let’s Stay<br />Connected
+                </h2>
+
+                <div class="flex items-center gap-3.5 overflow-x-auto no-scrollbar pb-1">
+                  <button type="button" onclick="openAddContactModal()" class="flex flex-col items-center gap-1.5 shrink-0 group">
+                    <div class="w-[58px] h-[58px] rounded-full bg-[#777b8e]/45 group-hover:bg-[#777b8e]/65 border border-dashed border-white/70 flex items-center justify-center transition-all group-active:scale-95">
+                      <i data-lucide="plus" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <span class="text-[11px] font-medium text-white/95">Add</span>
+                  </button>
+
+                  <div id="storiesRow" class="flex items-center gap-3.5"></div>
+                </div>
+              </div>
+
+              <div id="chatListContainer" class="flex-1 bg-[#08080a] text-white px-5 pt-4 pb-8 overflow-y-auto no-scrollbar transition-colors duration-300">
+                <div id="chatList" class="divide-y divide-white/[0.06]"></div>
+
+                <div id="emptySearchState" class="hidden py-12 text-center">
+                  <p class="text-sm text-white/50">No conversations found.</p>
+                  <button type="button" onclick="resetSearch()" class="mt-2 text-xs text-[#e5f362] underline">Clear search</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- SCREEN 2: ACTIVE CHAT DETAIL (ZERO PROFILE SCREEN)        -->
+            <!-- ========================================================= -->
+            <div id="chatScreen" class="screen-slide translate-x-full opacity-0 pointer-events-none absolute inset-0 bg-[#08080a] text-white flex flex-col pt-[46px]">
+              <!-- Clean Top Chat Header: Back, Contact, Protection Badge & Language Dropdown Trigger (NO external search input) -->
+              <div class="flex items-center justify-between px-3.5 py-2.5 border-b border-white/10 bg-[#111217]/95 backdrop-blur-md shrink-0">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <button type="button" onclick="stopAudioPlayback(); closeAllBottomDrawers(); switchScreen('home')" class="p-2 -ml-1 rounded-full hover:bg-white/10 active:scale-95 transition-all shrink-0">
+                    <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                  </button>
+                  <div class="relative shrink-0">
+                    <img id="threadAvatar" src="" alt="Avatar" class="w-9 h-9 rounded-full object-cover ring-1 ring-white/20" />
+                    <span id="threadOnlineDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#111217] absolute bottom-0 right-0"></span>
+                  </div>
+                  <div class="truncate">
+                    <div class="flex items-center gap-1.5">
+                      <h3 id="threadName" class="text-[14.5px] font-semibold leading-tight truncate">Adison Lubin</h3>
+                      <span title="Call Screenshot & Recording Protection Enabled" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[8.5px] font-bold text-emerald-300 shrink-0">
+                        <i data-lucide="shield-check" class="w-2.5 h-2.5"></i>
+                        <span>CALL GUARD</span>
+                      </span>
+                    </div>
+                    <p id="threadStatus" class="text-[10.5px] text-emerald-400 font-medium">Active now</p>
+                  </div>
+                </div>
+
+                <!-- Language Selector Trigger + Dropdown Menu with Search ONLY at the TOP (UPPER) -->
+                <div class="relative shrink-0">
+                  <button
+                    type="button"
+                    id="langPickerBtn"
+                    onclick="toggleLanguagePicker()"
+                    title="Select Translation Language"
+                    class="flex items-center gap-1.5 bg-white/10 hover:bg-white/15 text-[#e5f362] text-[10.5px] font-semibold px-2.5 py-1.5 rounded-full outline-none border border-white/10 cursor-pointer transition-all"
+                  >
+                    <span id="currentLangFlag">🇮🇳</span>
+                    <span id="currentLangShort">Hindi</span>
+                    <i data-lucide="chevron-down" class="w-3 h-3 text-[#e5f362]"></i>
+                  </button>
+
+                  <!-- Dropdown Menu: Search Input ONLY at the TOP (UPPER) -->
+                  <div
+                    id="languagePickerPopover"
+                    class="hidden absolute right-0 top-10 w-[264px] max-h-[330px] bg-[#141620]/98 backdrop-blur-2xl border border-[#f5d07a]/30 rounded-2xl p-2.5 shadow-[0_20px_50px_rgba(0,0,0,0.92)] z-40 flex flex-col"
+                  >
+                    <!-- TOP (UPPER) SEARCH BAR INSIDE DROPDOWN -->
+                    <div class="relative mb-2 shrink-0">
+                      <i data-lucide="search" class="w-3.5 h-3.5 text-[#e5f362]/85 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                      <input
+                        id="langSearchInput"
+                        type="text"
+                        placeholder="Search language..."
+                        oninput="renderLanguageOptions(this.value)"
+                        class="w-full bg-white/10 focus:bg-white/15 text-white placeholder-white/45 text-[11px] pl-8 pr-7 py-1.5 rounded-xl outline-none border border-white/10 focus:border-[#e5f362]/60"
+                      />
+                      <button
+                        type="button"
+                        onclick="closeLanguagePicker()"
+                        title="Close menu"
+                        class="p-0.5 rounded-full hover:bg-white/10 text-white/55 hover:text-white absolute right-1.5 top-1/2 -translate-y-1/2"
+                      >
+                        <i data-lucide="x" class="w-3 h-3"></i>
+                      </button>
+                    </div>
+
+                    <div id="languageOptionsList" class="flex-1 overflow-y-auto no-scrollbar space-y-1 pr-0.5"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Selected Voice Message Banner -->
+              <div id="selectedVoiceBanner" class="hidden px-4 py-1.5 bg-[#e5f362]/15 border-b border-[#e5f362]/30 flex items-center justify-between text-[11px] shrink-0">
+                <div class="flex items-center gap-2 text-[#e5f362] font-medium">
+                  <span class="w-2 h-2 rounded-full bg-[#e5f362] animate-ping"></span>
+                  <span id="selectedVoiceLabel">Voice message selected • Playing audio</span>
+                </div>
+                <button type="button" onclick="stopAudioPlayback()" class="text-white/75 hover:text-white underline text-[10px]">Stop</button>
+              </div>
+
+              <!-- Messages Feed -->
+              <div id="messagesFeed" class="flex-1 overflow-y-auto no-scrollbar px-3.5 pt-3.5 pb-44 space-y-3"></div>
+
+              <!-- ======================================================= -->
+              <!-- LUXURY FLOATING CAPSULE DOCK + DRAWERS                  -->
+              <!-- ======================================================= -->
+              <div class="pointer-events-none absolute inset-x-0 bottom-0 px-3 pt-6 pb-5 flex flex-col gap-2 z-20 bg-gradient-to-t from-[#08080a] via-[#08080a]/75 to-transparent">
+
+                <div class="pointer-events-none absolute inset-x-8 bottom-3 h-16 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(245,200,110,0.22)_0%,rgba(229,243,98,0.08)_48%,transparent_75%)] blur-xl"></div>
+
+                <!-- Attachment Drawer (File, PDF, GIF, PNG, Photo, Video + 1x One View) -->
+                <div id="attachmentDrawer" class="pointer-events-auto hidden relative overflow-hidden bg-[#13151e]/95 backdrop-blur-2xl border border-[#f5d07a]/25 rounded-3xl p-3 shadow-[0_20px_50px_rgba(0,0,0,0.88),inset_0_1px_0_rgba(255,255,255,0.16)] transition-all">
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2">
+                      <span class="text-[11px] font-bold tracking-wide text-white">Send Media & Files</span>
+                      <button
+                        type="button"
+                        id="oneViewToggleBtn"
+                        onclick="toggleOneViewMode()"
+                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold border transition-all bg-white/10 text-white/75 border-white/15 hover:border-[#e5f362]/50"
+                      >
+                        <i data-lucide="eye-off" class="w-3 h-3"></i>
+                        <span id="oneViewToggleLabel">1x One View: OFF</span>
+                      </button>
+                    </div>
+                    <button type="button" onclick="closeAllBottomDrawers()" class="w-6 h-6 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-white/60 hover:text-white transition-colors shrink-0">
+                      <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+
+                  <p id="oneViewHelperNote" class="text-[10px] text-amber-200/70 mb-2">
+                    Normal send active. Enable <strong>1x One View</strong> for 5s photo/attachment view or 1-play auto-delete video.
+                  </p>
+
+                  <input id="deviceMediaInput" type="file" accept="image/*,video/*,application/pdf,.pdf,.zip,.doc,.docx,.txt,.png,.gif,.jpg,.jpeg,.mp4,.mov,.webm" class="hidden" onchange="handleDeviceFileSelected(event)" />
+
+                  <div class="grid grid-cols-3 gap-1.5 mb-2">
+                    <button type="button" onclick="sendQuickAttachment('photo')" class="flex items-center gap-2 p-2 rounded-2xl bg-white/[0.06] hover:bg-white/[0.14] border border-white/10 text-left transition-all active:scale-95">
+                      <span class="w-7 h-7 rounded-xl bg-sky-500/20 text-sky-300 flex items-center justify-center shrink-0">
+                        <i data-lucide="image" class="w-3.5 h-3.5"></i>
+                      </span>
+                      <div class="min-w-0">
+                        <div class="text-[11px] font-semibold text-white leading-tight">Photo</div>
+                        <div class="text-[9px] text-white/50 truncate">5s One View</div>
+                      </div>
+                    </button>
+
+                    <button type="button" onclick="sendQuickAttachment('png')" class="flex items-center gap-2 p-2 rounded-2xl bg-white/[0.06] hover:bg-white/[0.14] border border-white/10 text-left transition-all active:scale-95">
+                      <span class="w-7 h-7 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
+                        <i data-lucide="file-image" class="w-3.5 h-3.5"></i>
+                      </span>
+                      <div class="min-w-0">
+                        <div class="text-[11px] font-semibold text-white leading-tight">PNG</div>
+                        <div class="text-[9px] text-white/50 truncate">5s One View</div>
+                      </div>
+                    </button>
+
+                    <button type="button" onclick="sendQuickAttachment('gif')" class="flex items-center gap-2 p-2 rounded-2xl bg-white/[0.06] hover:bg-white/[0.14] border border-white/10 text-left transition-all active:scale-95">
+                      <span class="w-7 h-7 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                      </span>
+                      <div class="min-w-0">
+                        <div class="text-[11px] font-semibold text-white leading-tight">GIF</div>
+                        <div class="text-[9px] text-white/50 truncate">5s One View</div>
+                      </div>
+                    </button>
+
+                    <button type="button" onclick="sendQuickAttachment('video')" class="flex items-center gap-2 p-2 rounded-2xl bg-white/[0.06] hover:bg-white/[0.14] border border-white/10 text-left transition-all active:scale-95">
+                      <span class="w-7 h-7 rounded-xl bg-rose-500/20 text-rose-300 flex items-center justify-center shrink-0">
+                        <i data-lucide="film" class="w-3.5 h-3.5"></i>
+                      </span>
+                      <div class="min-w-0">
+                        <div class="text-[11px] font-semibold text-white leading-tight">Video</div>
+                        <div class="text-[9px] text-white/50 truncate">1x Auto-Del</div>
+                      </div>
+                    </button>
+
+                    <button type="button" onclick="sendQuickAttachment('pdf')" class="flex items-center gap-2 p-2 rounded-2xl bg-white/[0.06] hover:bg-white/[0.14] border border-white/10 text-left transition-all active:scale-95">
+                      <span class="w-7 h-7 rounded-xl bg-red-500/20 text-red-300 flex items-center justify-center shrink-0">
+                        <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                      </span>
+                      <div class="min-w-0">
+                        <div class="text-[11px] font-semibold text-white leading-tight">PDF</div>
+                        <div class="text-[9px] text-white/50 truncate">5s One View</div>
+                      </div>
+                    </button>
+
+                    <button type="button" onclick="sendQuickAttachment('file')" class="flex items-center gap-2 p-2 rounded-2xl bg-white/[0.06] hover:bg-white/[0.14] border border-white/10 text-left transition-all active:scale-95">
+                      <span class="w-7 h-7 rounded-xl bg-violet-500/20 text-violet-300 flex items-center justify-center shrink-0">
+                        <i data-lucide="folder-up" class="w-3.5 h-3.5"></i>
+                      </span>
+                      <div class="min-w-0">
+                        <div class="text-[11px] font-semibold text-white leading-tight">File</div>
+                        <div class="text-[9px] text-white/50 truncate">5s One View</div>
+                      </div>
+                    </button>
+                  </div>
+
+                  <button type="button" onclick="triggerDeviceFilePicker()" class="w-full py-2 rounded-2xl bg-white/10 hover:bg-white/15 border border-dashed border-white/25 text-[11px] font-semibold text-[#e5f362] flex items-center justify-center gap-1.5 transition-all">
+                    <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                    <span>Pick Real File / Photo / Video from Device</span>
+                  </button>
+                </div>
+
+                <!-- Emoji & Big Animated Stickers Drawer -->
+                <div id="emojiDrawer" class="pointer-events-auto hidden relative overflow-hidden bg-[#13151e]/94 backdrop-blur-2xl border border-[#f5d07a]/25 rounded-3xl px-3.5 pt-3 pb-2.5 shadow-[0_20px_50px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.16)] transition-all">
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-1 bg-black/55 p-1 rounded-full border border-white/10">
+                      <button type="button" onclick="setEmojiSizeMode('small')" id="emojiModeSmall" class="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-gradient-to-r from-[#f7d686] to-[#e5f362] text-black shadow-sm transition-all">
+                        Chote Emoji
+                      </button>
+                      <button type="button" onclick="setEmojiSizeMode('big')" id="emojiModeBig" class="px-2.5 py-1 rounded-full text-[10px] font-semibold text-white/75 hover:text-white transition-all">
+                        Bade Emoji ✨
+                      </button>
+                    </div>
+                    <span id="emojiHintText" class="text-[9.5px] text-amber-200/70 font-medium truncate">Adds inline to text</span>
+                    <button type="button" onclick="closeAllBottomDrawers()" class="w-6 h-6 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-white/60 hover:text-white transition-colors shrink-0">
+                      <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+
+                  <div id="stickerCategoryBar" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-1.5 border-b border-white/10">
+                    <button type="button" onclick="selectStickerCategory('funny', this)" class="sticker-cat-pill px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#e5f362] text-black shrink-0 transition-all">😂 Funny</button>
+                    <button type="button" onclick="selectStickerCategory('love', this)" class="sticker-cat-pill px-2.5 py-1 rounded-full text-[10px] font-medium bg-white/10 text-white/80 hover:bg-white/20 shrink-0 transition-all">😍 Love & Vibe</button>
+                    <button type="button" onclick="selectStickerCategory('hype', this)" class="sticker-cat-pill px-2.5 py-1 rounded-full text-[10px] font-medium bg-white/10 text-white/80 hover:bg-white/20 shrink-0 transition-all">🔥 Hype & Flex</button>
+                    <button type="button" onclick="selectStickerCategory('reactions', this)" class="sticker-cat-pill px-2.5 py-1 rounded-full text-[10px] font-medium bg-white/10 text-white/80 hover:bg-white/20 shrink-0 transition-all">😱 Reactions</button>
+                  </div>
+
+                  <div id="emojiGrid" class="grid grid-cols-7 gap-1.5 max-h-[126px] overflow-y-auto no-scrollbar py-1"></div>
+                </div>
+
+                <!-- Interactive QWERTY Keyboard Drawer -->
+                <div id="virtualKeyboardDrawer" class="pointer-events-auto hidden relative overflow-hidden bg-[#13151e]/92 backdrop-blur-2xl border border-[#f5d07a]/25 rounded-3xl p-2.5 shadow-[0_20px_50px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.16)] select-none">
+                  <div class="flex items-center justify-between px-1.5 pb-1.5 text-[10px] text-amber-200/65">
+                    <span class="font-mono tracking-wider uppercase flex items-center gap-1.5">
+                      <span class="w-1.5 h-1.5 rounded-full bg-[#f7d686]"></span>
+                      MEEi Smart Keyboard
+                    </span>
+                    <button type="button" onclick="closeAllBottomDrawers()" class="text-white/65 hover:text-white flex items-center gap-0.5 px-1.5 py-0.5 rounded-full hover:bg-white/10 transition-colors">
+                      <span>Hide</span>
+                      <i data-lucide="chevron-down" class="w-3 h-3"></i>
+                    </button>
+                  </div>
+                  <div id="qwertyRows" class="space-y-1.5"></div>
+                </div>
+
+                <!-- Main Floating Luxury Capsule -->
+                <div class="pointer-events-auto luxury-dock-capsule relative rounded-[30px] p-2 flex flex-col gap-2 overflow-hidden">
+                  <div class="pointer-events-none absolute inset-x-4 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#fff3d1]/50 to-transparent"></div>
+                  <div class="pointer-events-none absolute -top-10 inset-x-6 h-14 bg-gradient-to-b from-white/[0.08] to-transparent rounded-full blur-md"></div>
+
+                  <!-- Recording Bar -->
+                  <div id="recordingBar" class="hidden relative z-10 flex items-center justify-between gap-2 px-0.5">
+                    <button type="button" onclick="cancelVoiceRecording()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-rose-500/20 text-rose-400 border border-white/10 flex items-center justify-center shrink-0 transition-all" title="Cancel Recording">
+                      <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+
+                    <div class="flex-1 flex items-center justify-center gap-2 bg-black/55 border border-rose-500/40 rounded-full py-1.5 px-3 shadow-inner">
+                      <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+                      <span id="recordingTimer" class="font-mono text-xs font-bold text-rose-300">0:01</span>
+                      <div class="flex items-center gap-[2.5px] h-3.5">
+                        <span class="w-[2px] h-2 bg-rose-400 rounded-full eq-active"></span>
+                        <span class="w-[2px] h-3.5 bg-rose-400 rounded-full eq-active" style="animation-delay:0.1s"></span>
+                        <span class="w-[2px] h-2.5 bg-rose-400 rounded-full eq-active" style="animation-delay:0.2s"></span>
+                        <span class="w-[2px] h-3 bg-rose-400 rounded-full eq-active" style="animation-delay:0.3s"></span>
+                      </div>
+                    </div>
+
+                    <button type="button" onclick="sendRecordedVoiceMessage()" class="px-3.5 py-2 rounded-full bg-gradient-to-r from-[#f7d686] to-[#e5f362] text-black text-xs font-bold flex items-center gap-1 shadow-[0_4px_14px_rgba(229,243,98,0.35)] active:scale-95 shrink-0 transition-all">
+                      <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                      <span>Send</span>
+                    </button>
+                  </div>
+
+                  <!-- Composer Row: Input + Attachment Clip + Mic + Send -->
+                  <form id="standardComposer" onsubmit="handleSendMessage(event)" class="relative z-10 flex items-center gap-1.5">
+                    <div class="luxury-composer-pill flex-1 min-w-0 flex items-center rounded-full px-3.5 py-1.5 transition-all">
+                      <input
+                        id="messageInput"
+                        type="text"
+                        placeholder="Write a message..."
+                        autocomplete="off"
+                        class="w-full bg-transparent text-white placeholder-white/45 text-[12.5px] outline-none"
+                      />
+                    </div>
+
+                    <button type="button" onclick="toggleAttachmentDrawer()" id="attachClipBtn" title="Attach File, PDF, GIF, PNG, Photo, Video or 1x One View" class="relative w-9 h-9 rounded-full bg-white/[0.08] hover:bg-white/15 text-white/85 hover:text-[#e5f362] border border-white/10 flex items-center justify-center shrink-0 active:scale-90 transition-all shadow-inner">
+                      <i data-lucide="paperclip" class="w-4 h-4"></i>
+                      <span id="oneViewClipBadge" class="hidden -top-1 -right-1 px-1 py-[1px] rounded-full bg-[#e5f362] text-black text-[8px] font-extrabold leading-none">1x</span>
+                    </button>
+
+                    <button type="button" onclick="startVoiceRecording()" title="Record Voice Message" class="w-9 h-9 rounded-full bg-white/[0.08] hover:bg-rose-500/20 text-white/85 hover:text-rose-300 border border-white/10 flex items-center justify-center shrink-0 active:scale-90 transition-all shadow-inner">
+                      <i data-lucide="mic" class="w-4 h-4"></i>
+                    </button>
+
+                    <button type="submit" title="Send Message" class="w-9 h-9 rounded-full bg-gradient-to-tr from-[#f7d686] via-[#d7e58b] to-[#a8c6c2] text-slate-950 flex items-center justify-center shrink-0 hover:brightness-110 active:scale-90 transition-all shadow-[0_4px_15px_rgba(247,214,134,0.32)]">
+                      <i data-lucide="send" class="w-4 h-4"></i>
+                    </button>
+                  </form>
+
+                  <div class="h-[1px] mx-2 bg-gradient-to-r from-transparent via-white/12 to-transparent"></div>
+
+                  <!-- 5-Tab Navigation Row -->
+                  <nav aria-label="Chat Bottom Navigation Bar" class="relative z-10 grid grid-cols-5 items-center p-0.5 rounded-[22px] bg-black/35 border border-white/[0.06]">
+                    <div id="luxuryNavPill" class="luxury-active-indicator opacity-0 pointer-events-none absolute top-0.5 bottom-0.5 left-0.5 w-[calc(20%-2px)] rounded-[18px]"></div>
+
+                    <button type="button" id="dockTab-keyboard" onclick="toggleBottomKeyboard()" class="luxury-nav-tab relative z-10 flex flex-col items-center justify-center py-1.5 px-0.5 rounded-[18px] text-white/75 hover:text-white">
+                      <span class="tab-icon-wrap flex items-center justify-center mb-0.5">
+                        <i data-lucide="keyboard" class="w-[16px] h-[16px]"></i>
+                      </span>
+                      <span class="text-[8.5px] font-semibold tracking-wide leading-none">Keyboard</span>
+                    </button>
+
+                    <button type="button" id="dockTab-chote" onclick="openEmojiDrawerMode('small')" class="luxury-nav-tab relative z-10 flex flex-col items-center justify-center py-1.5 px-0.5 rounded-[18px] text-white/75 hover:text-white">
+                      <span class="tab-icon-wrap flex items-center justify-center mb-0.5">
+                        <i data-lucide="smile" class="w-[16px] h-[16px]"></i>
+                      </span>
+                      <span class="text-[8.5px] font-semibold tracking-wide leading-none">Chote Emoji</span>
+                    </button>
+
+                    <button type="button" id="dockTab-bade" onclick="openEmojiDrawerMode('big')" class="luxury-nav-tab relative z-10 flex flex-col items-center justify-center py-1.5 px-0.5 rounded-[18px] text-[#f7d686] hover:text-[#ffe49e]">
+                      <span class="tab-icon-wrap flex items-center justify-center mb-0.5">
+                        <i data-lucide="sparkles" class="w-[16px] h-[16px]"></i>
+                      </span>
+                      <span class="text-[8.5px] font-semibold tracking-wide leading-none">Bade Emoji</span>
+                    </button>
+
+                    <button type="button" id="dockTab-voice" onclick="triggerCallTab('voice')" class="luxury-nav-tab relative z-10 flex flex-col items-center justify-center py-1.5 px-0.5 rounded-[18px] text-emerald-300/90 hover:text-emerald-200">
+                      <span class="tab-icon-wrap flex items-center justify-center mb-0.5">
+                        <i data-lucide="phone" class="w-[16px] h-[16px]"></i>
+                      </span>
+                      <span class="text-[8.5px] font-semibold tracking-wide leading-none">Voice Call</span>
+                    </button>
+
+                    <button type="button" id="dockTab-video" onclick="triggerCallTab('video')" class="luxury-nav-tab relative z-10 flex flex-col items-center justify-center py-1.5 px-0.5 rounded-[18px] text-[#e5f362] hover:text-[#f2ff7a]">
+                      <span class="tab-icon-wrap flex items-center justify-center mb-0.5">
+                        <i data-lucide="video" class="w-[16px] h-[16px]"></i>
+                      </span>
+                      <span class="text-[8.5px] font-bold tracking-wide leading-none">Video Call</span>
+                    </button>
+                  </nav>
+                </div>
+              </div>
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- SCREEN 3: LIVE VOICE & VIDEO CALL OVERLAY + ANTI-CAPTURE  -->
+            <!-- ========================================================= -->
+            <div id="callOverlay" class="hidden absolute inset-0 z-50 video-live-backdrop text-white flex flex-col justify-between pt-12 pb-8 px-4 overflow-hidden">
+              <div id="callMediaContainer" class="absolute inset-0 transition-all duration-200">
+                <img id="videoRemoteFeed" src="" alt="Live Video" class="hidden absolute inset-0 w-full h-full object-cover opacity-85" />
+                <div id="videoGradientOverlay" class="hidden absolute inset-0 bg-gradient-to-b from-black/75 via-transparent to-black/90"></div>
+              </div>
+
+              <!-- Dynamic Anti-Capture Watermark Overlay -->
+              <div id="callAntiCaptureWatermark" class="pointer-events-none absolute inset-0 z-10 anti-capture-watermark-grid flex flex-col justify-between py-24 px-4 opacity-55">
+                <div class="flex justify-between text-[9px] font-mono tracking-widest text-white/20 uppercase -rotate-12">
+                  <span>MEEi SECURE CALL • NO CAPTURE</span>
+                  <span>FLAG_SECURE • CAPTURED BLOCKED</span>
+                </div>
+                <div class="flex justify-center text-[10px] font-mono tracking-[0.2em] text-white/20 uppercase -rotate-12">
+                  <span>PROTECTED VOICE &amp; VIDEO STREAM</span>
+                </div>
+                <div class="flex justify-between text-[9px] font-mono tracking-widest text-white/20 uppercase -rotate-12">
+                  <span>SCREENSHOT &amp; RECORDING SHIELD</span>
+                  <span>MEEi ANTI-CAPTURE ACTIVE</span>
+                </div>
+              </div>
+
+              <!-- Privacy Curtain / Blackout Overlay when Recording, Screenshot, or Tab Blur occurs -->
+              <div id="callCaptureCurtain" class="hidden absolute inset-0 z-30 bg-[#050609]/96 backdrop-blur-2xl flex flex-col items-center justify-center p-6 text-center">
+                <div class="w-16 h-16 rounded-2xl bg-rose-500/20 border border-rose-400/40 text-rose-400 flex items-center justify-center mb-3.5 shadow-lg">
+                  <i data-lucide="shield-off" class="w-8 h-8"></i>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/35 text-[10px] font-mono uppercase tracking-widest text-rose-300 mb-2">
+                  Anti-Capture Shield Triggered
+                </span>
+                <h4 id="captureCurtainTitle" class="text-base font-bold text-white mb-1.5">
+                  Screen capture &amp; recording blocked during active call
+                </h4>
+                <p id="captureCurtainDesc" class="text-[11.5px] text-white/70 max-w-[265px] leading-relaxed mb-4">
+                  Call video and voice visuals are masked to prevent unauthorized screenshots or screen recording.
+                </p>
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                  <button type="button" onclick="dismissCaptureCurtain()" class="px-4 py-2 rounded-full bg-[#e5f362] text-black text-xs font-bold hover:brightness-105 active:scale-95 transition-all">
+                    Resume Protected View
+                  </button>
+                  <button type="button" onclick="endCall()" class="px-3.5 py-2 rounded-full bg-white/10 hover:bg-rose-500/30 text-white text-xs font-semibold border border-white/15 transition-all">
+                    End Call
+                  </button>
+                </div>
+              </div>
+
+              <!-- Top Call Header + Anti-Capture Status & Simulation Controls -->
+              <div class="relative z-20 flex flex-col items-center text-center">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 backdrop-blur-md border border-emerald-400/35 text-[9.5px] font-mono uppercase tracking-wider text-emerald-300 mb-2 shield-active-pulse">
+                  <i data-lucide="shield-check" class="w-3 h-3 text-emerald-400"></i>
+                  <span>Anti-Screenshot &amp; Anti-Recording Active</span>
+                </div>
+
+                <span id="callModeBadge" class="px-2.5 py-0.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[9.5px] font-mono uppercase tracking-widest text-[#e5f362] mb-1.5">
+                  MEEi HD Voice Call
+                </span>
+                <h3 id="callContactName" class="text-2xl font-bold tracking-tight">Adison Lubin</h3>
+                <p id="callTimerText" class="text-xs text-white/75 font-mono mt-0.5">Ringing...</p>
+
+                <!-- Test Screenshot / Screen Record Triggers -->
+                <div class="mt-2.5 flex items-center justify-center gap-1.5">
+                  <button type="button" onclick="triggerSimulatedCaptureBlock('screenshot')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/45 hover:bg-rose-500/25 border border-white/15 hover:border-rose-400/40 text-[10px] font-semibold text-white/85 hover:text-rose-200 transition-all active:scale-95">
+                    <i data-lucide="camera-off" class="w-3 h-3 text-rose-400"></i>
+                    <span>Test Screenshot</span>
+                  </button>
+                  <button type="button" onclick="triggerSimulatedCaptureBlock('screen-record')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/45 hover:bg-rose-500/25 border border-white/15 hover:border-rose-400/40 text-[10px] font-semibold text-white/85 hover:text-rose-200 transition-all active:scale-95">
+                    <i data-lucide="disc" class="w-3 h-3 text-rose-400"></i>
+                    <span>Test Screen Record</span>
+                  </button>
+                </div>
+              </div>
+
+              <div id="voiceCallCenterpiece" class="relative z-20 flex items-center justify-center my-auto transition-opacity duration-300">
+                <div class="relative flex items-center justify-center">
+                  <span class="absolute w-36 h-36 rounded-full border border-[#e5f362]/40 call-pulse-1"></span>
+                  <span class="absolute w-36 h-36 rounded-full border border-emerald-400/30 call-pulse-2"></span>
+                  <img id="callCenterAvatar" src="" alt="Caller" class="w-28 h-28 rounded-full object-cover ring-4 ring-white/20 shadow-2xl relative z-10" />
+                </div>
+              </div>
+
+              <div id="pipSelfPreview" class="hidden relative z-20 self-end w-24 h-32 rounded-2xl overflow-hidden border-2 border-white/30 shadow-2xl bg-slate-900 mb-3">
+                <div class="w-full h-full bg-gradient-to-br from-slate-700 to-slate-900 flex flex-col items-center justify-center text-center p-2">
+                  <i data-lucide="user" class="w-7 h-7 text-white/60 mb-1"></i>
+                  <span class="text-[9px] font-semibold text-white/75">MEEi Cam</span>
+                </div>
+                <span class="absolute bottom-1.5 left-1.5 w-2 h-2 rounded-full bg-emerald-400"></span>
+              </div>
+
+              <div class="relative z-20 bg-black/60 backdrop-blur-xl border border-white/15 rounded-full px-4 py-2.5 flex items-center justify-around shadow-2xl">
+                <button type="button" onclick="toggleCallMute()" id="callMuteBtn" class="flex flex-col items-center gap-1 text-white/85 hover:text-white active:scale-90 transition-all">
+                  <span class="w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-all">
+                    <i data-lucide="mic" class="w-5 h-5"></i>
+                  </span>
+                  <span class="text-[10px]">Mute</span>
+                </button>
+
+                <button type="button" onclick="toggleCallVideo()" id="callCamBtn" class="flex flex-col items-center gap-1 text-white/85 hover:text-white active:scale-90 transition-all">
+                  <span class="w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-all">
+                    <i data-lucide="video" class="w-5 h-5"></i>
+                  </span>
+                  <span class="text-[10px]">Camera</span>
+                </button>
+
+                <button type="button" onclick="toggleCallSpeaker()" class="flex flex-col items-center gap-1 text-white/85 hover:text-white active:scale-90 transition-all">
+                  <span class="w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-all">
+                    <i data-lucide="volume-2" class="w-5 h-5"></i>
+                  </span>
+                  <span class="text-[10px]">Speaker</span>
+                </button>
+
+                <button type="button" onclick="endCall()" class="flex flex-col items-center gap-1 text-rose-300 hover:text-rose-200 active:scale-90 transition-all">
+                  <span class="w-11 h-11 rounded-full bg-rose-500 hover:bg-rose-600 text-white flex items-center justify-center shadow-lg transition-all">
+                    <i data-lucide="phone-off" class="w-5 h-5"></i>
+                  </span>
+                  <span class="text-[10px]">End</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- SCREEN 4: STORY VIEWER MODAL                              -->
+            <!-- ========================================================= -->
+            <div id="storyOverlay" class="hidden absolute inset-0 bg-black z-50 flex flex-col justify-between pt-12 pb-6 px-4 text-white">
+              <div id="storyProgressContainer" class="flex items-center gap-1.5 mb-2"></div>
+
+              <div class="flex items-center justify-between z-20">
+                <div class="flex items-center gap-2.5">
+                  <img id="storyUserAvatar" src="" alt="" class="w-9 h-9 rounded-full object-cover ring-2 ring-white/70" />
+                  <div>
+                    <div id="storyUserName" class="text-sm font-semibold leading-tight"></div>
+                    <div id="storyTime" class="text-[11px] text-white/65"></div>
+                  </div>
+                </div>
+                <button type="button" onclick="closeStory()" class="p-2 rounded-full bg-black/40 hover:bg-black/60 text-white">
+                  <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+              </div>
+
+              <div class="relative flex-1 my-3 rounded-3xl overflow-hidden bg-zinc-900 flex items-center justify-center">
+                <img id="storyImage" src="" alt="Story" class="w-full h-full object-cover" />
+                <div class="absolute inset-0 flex">
+                  <button type="button" onclick="prevStory()" class="w-1/2 h-full focus:outline-none" aria-label="Previous Story"></button>
+                  <button type="button" onclick="nextStory()" class="w-1/2 h-full focus:outline-none" aria-label="Next Story"></button>
+                </div>
+                <div id="storyCaption" class="absolute bottom-4 inset-x-4 text-center bg-black/55 backdrop-blur-md px-3.5 py-2 rounded-2xl text-xs font-medium"></div>
+              </div>
+
+              <div class="flex items-center gap-2 z-20">
+                <input id="storyReplyInput" type="text" placeholder="Reply to story..." class="flex-1 bg-white/15 border border-white/15 rounded-full px-4 py-2 text-xs text-white placeholder-white/60 outline-none focus:border-white/40" />
+                <button type="button" onclick="sendStoryReply()" class="p-2.5 rounded-full bg-[#e5f362] text-black hover:brightness-105 active:scale-95 transition-all">
+                  <i data-lucide="send" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- ========================================================= -->
+            <!-- SCREEN 5: 1x ONE VIEW RECIPIENT MODAL (5s PHOTO / 1x VIDEO) -->
+            <!-- ========================================================= -->
+            <div id="oneViewRecipientModal" class="hidden absolute inset-0 bg-black/95 backdrop-blur-xl z-50 flex flex-col justify-between pt-14 pb-8 px-4 text-white">
+              <div class="space-y-2.5">
+                <div class="w-full h-1.5 bg-white/15 rounded-full overflow-hidden">
+                  <div id="oneViewProgressBar" class="h-full bg-[#e5f362] w-full transition-all"></div>
+                </div>
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-full bg-[#e5f362] text-black text-[10px] font-extrabold uppercase tracking-wider">
+                      1x One View
+                    </span>
+                    <span id="oneViewCountdownBadge" class="font-mono text-xs font-bold text-[#e5f362]">5s left</span>
+                  </div>
+                  <button type="button" onclick="closeOneViewViewer()" class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] font-semibold text-white">
+                    Close
+                  </button>
+                </div>
+              </div>
+
+              <div class="relative flex-1 my-4 rounded-3xl overflow-hidden bg-[#12131a] border border-white/15 flex items-center justify-center shadow-2xl">
+                <img id="oneViewPhotoStage" src="" alt="One View Media" class="hidden w-full h-full object-cover" />
+                <video id="oneViewVideoStage" playsinline controls class="hidden w-full h-full object-cover bg-black"></video>
+
+                <div id="oneViewSimVideoStage" class="hidden w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#1b2236] via-[#281d38] to-[#13292b]">
+                  <div class="w-20 h-20 rounded-full bg-[#e5f362]/15 border border-[#e5f362]/40 flex items-center justify-center mb-3">
+                    <i data-lucide="play-circle" class="w-10 h-10 text-[#e5f362]"></i>
+                  </div>
+                  <div id="simVideoTitle" class="text-sm font-bold text-white mb-1">MEEi_OneView_Clip.mp4</div>
+                  <p id="simVideoSub" class="text-[11px] text-white/70 max-w-[230px]">Playing full video once... Auto-deletes upon completion.</p>
+                  <div class="w-44 h-2 bg-white/15 rounded-full overflow-hidden mt-4">
+                    <div id="simVideoFill" class="h-full bg-[#e5f362] w-0 transition-all duration-150"></div>
+                  </div>
+                  <span id="simVideoClock" class="font-mono text-[11px] text-[#e5f362] mt-2">0:00 / 0:05</span>
+                </div>
+
+                <div id="oneViewDocStage" class="hidden w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#191d2b] via-[#141722] to-[#11131a]">
+                  <div class="w-20 h-20 rounded-2xl bg-[#e5f362]/15 border border-[#e5f362]/40 flex items-center justify-center mb-3">
+                    <i id="oneViewDocIcon" data-lucide="file-text" class="w-9 h-9 text-[#e5f362]"></i>
+                  </div>
+                  <div id="oneViewDocTitle" class="text-sm font-bold text-white mb-1">Document.pdf</div>
+                  <div id="oneViewDocMeta" class="text-[11px] text-white/60 mb-3">5s One View Attachment</div>
+                  <div class="px-3 py-1 rounded-full bg-white/10 border border-white/10 text-[10px] text-[#e5f362] font-mono">
+                    Auto-locks when timer hits 0s
+                  </div>
+                </div>
+
+                <div id="oneViewExpiredState" class="hidden absolute inset-0 bg-[#0b0c10]/95 flex flex-col items-center justify-center p-6 text-center z-20">
+                  <div class="w-14 h-14 rounded-2xl bg-rose-500/15 border border-rose-400/30 text-rose-400 flex items-center justify-center mb-3">
+                    <i data-lucide="trash-2" class="w-7 h-7"></i>
+                  </div>
+                  <h4 id="oneViewExpiredTitle" class="text-base font-bold text-white mb-1">One View Expired</h4>
+                  <p id="oneViewExpiredDesc" class="text-xs text-white/60 max-w-[240px]">This media has been viewed and automatically removed.</p>
+                </div>
+              </div>
+
+              <div class="text-center text-[11px] text-white/65">
+                <span>Photos &amp; attachments expire after 5s; Videos auto-delete after 1 full play.</span>
+              </div>
+            </div>
+
+            <!-- Add New Chat Modal -->
+            <div id="addContactModal" class="hidden absolute inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-5">
+              <div class="w-full bg-[#181920] border border-white/15 rounded-3xl p-5 text-white shadow-2xl">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="text-base font-bold">New Chat</h3>
+                  <button type="button" onclick="closeAddContactModal()" class="p-1 rounded-full hover:bg-white/10">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                  </button>
+                </div>
+                <form onsubmit="handleAddContact(event)" class="space-y-3">
+                  <div>
+                    <label class="block text-[11px] text-white/60 mb-1">Contact Name</label>
+                    <input id="newContactName" type="text" required placeholder="e.g. Aarav Sharma" class="w-full bg-white/10 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white outline-none focus:border-[#e5f362]" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] text-white/60 mb-1">First Message</label>
+                    <input id="newContactMsg" type="text" required placeholder="Hey! How is your week going?" class="w-full bg-white/10 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white outline-none focus:border-[#e5f362]" />
+                  </div>
+                  <button type="submit" class="w-full py-2.5 rounded-xl bg-[#e5f362] text-black font-semibold text-xs hover:brightness-105 transition-all mt-2">
+                    Start Chat
+                  </button>
+                </form>
+              </div>
+            </div>
+
+            <!-- In-App Toast -->
+            <div id="inAppToast" class="hidden absolute top-14 left-1/2 -translate-x-1/2 z-50 bg-white/95 text-black px-4 py-1.5 rounded-full text-xs font-semibold shadow-xl whitespace-nowrap">
+              Notification
+            </div>
+
+            <!-- iOS Home Indicator -->
+            <div class="absolute bottom-2 left-1/2 -translate-x-1/2 w-[124px] h-[4.5px] bg-white/80 rounded-full z-40 pointer-events-none"></div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- FOOTER WATERMARK & BOOKMARK -->
+    <footer id="showcaseFooter" class="flex items-center justify-between mt-6 pt-2 z-20">
+      <div class="flex items-center gap-3 text-white/75">
+        <span class="text-sm sm:text-base font-normal tracking-tight">@nina skrbic</span>
+        <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-white/10 text-white/80">MEEi Connected UI</span>
+      </div>
+
+      <button type="button" onclick="toggleBookmark()" id="bookmarkBtn" title="Save Shot" class="p-2 rounded-xl text-[#e5f362] hover:bg-white/10 active:scale-90 transition-all">
+        <svg id="bookmarkIcon" class="w-6 h-6 transition-all" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M6 3C4.89543 3 4 3.89543 4 5V21L12 17.5L20 21V5C20 3.89543 19.1046 3 18 3H6Z"/>
+        </svg>
+      </button>
+    </footer>
+
+  </div>
+
+  <script>
+    // 41+ Indian & World Languages catalog
+    const LANGUAGES = {
+      en: { name: 'English', native: 'English', flag: '🇺🇸', region: 'World' },
+      hi: { name: 'Hindi', native: 'हिन्दी', flag: '🇮🇳', region: 'India' },
+      hinglish: { name: 'Hinglish', native: 'Roman Hindi', flag: '🇮🇳', region: 'India' },
+      bn: { name: 'Bengali', native: 'বাংলা', flag: '🇧🇩', region: 'India / BD' },
+      mr: { name: 'Marathi', native: 'मराठी', flag: '🇮🇳', region: 'India' },
+      te: { name: 'Telugu', native: 'తెలుగు', flag: '🇮🇳', region: 'India' },
+      ta: { name: 'Tamil', native: 'தமிழ்', flag: '🇮🇳', region: 'India' },
+      gu: { name: 'Gujarati', native: 'ગુજરાતી', flag: '🇮🇳', region: 'India' },
+      kn: { name: 'Kannada', native: 'ಕನ್ನಡ', flag: '🇮🇳', region: 'India' },
+      ml: { name: 'Malayalam', native: 'മലയാളം', flag: '🇮🇳', region: 'India' },
+      pa: { name: 'Punjabi', native: 'ਪੰਜਾਬੀ', flag: '🇮🇳', region: 'India' },
+      ur: { name: 'Urdu', native: 'اردو', flag: '🇵🇰', region: 'South Asia' },
+      or: { name: 'Odia', native: 'ଓଡ଼ିଆ', flag: '🇮🇳', region: 'India' },
+      as: { name: 'Assamese', native: 'অসমীয়া', flag: '🇮🇳', region: 'India' },
+      ne: { name: 'Nepali', native: 'नेपाली', flag: '🇳🇵', region: 'South Asia' },
+      si: { name: 'Sinhala', native: 'සිංහල', flag: '🇱🇰', region: 'South Asia' },
+      es: { name: 'Spanish', native: 'Español', flag: '🇪🇸', region: 'World' },
+      fr: { name: 'French', native: 'Français', flag: '🇫🇷', region: 'World' },
+      de: { name: 'German', native: 'Deutsch', flag: '🇩🇪', region: 'World' },
+      it: { name: 'Italian', native: 'Italiano', flag: '🇮🇹', region: 'World' },
+      pt: { name: 'Portuguese', native: 'Português', flag: '🇵🇹', region: 'World' },
+      ru: { name: 'Russian', native: 'Русский', flag: '🇷🇺', region: 'World' },
+      uk: { name: 'Ukrainian', native: 'Українська', flag: '🇺🇦', region: 'World' },
+      ja: { name: 'Japanese', native: '日本語', flag: '🇯🇵', region: 'World' },
+      ko: { name: 'Korean', native: '한국어', flag: '🇰🇷', region: 'World' },
+      zh: { name: 'Mandarin Chinese', native: '简体中文', flag: '🇨🇳', region: 'World' },
+      yue: { name: 'Cantonese', native: '廣東話', flag: '🇭🇰', region: 'World' },
+      ar: { name: 'Arabic', native: 'العربية', flag: '🇸🇦', region: 'World' },
+      tr: { name: 'Turkish', native: 'Türkçe', flag: '🇹🇷', region: 'World' },
+      id: { name: 'Indonesian', native: 'Bahasa Indonesia', flag: '🇮🇩', region: 'World' },
+      ms: { name: 'Malay', native: 'Bahasa Melayu', flag: '🇲🇾', region: 'World' },
+      vi: { name: 'Vietnamese', native: 'Tiếng Việt', flag: '🇻🇳', region: 'World' },
+      th: { name: 'Thai', native: 'ไทย', flag: '🇹🇭', region: 'World' },
+      nl: { name: 'Dutch', native: 'Nederlands', flag: '🇳🇱', region: 'World' },
+      pl: { name: 'Polish', native: 'Polski', flag: '🇵🇱', region: 'World' },
+      sv: { name: 'Swedish', native: 'Svenska', flag: '🇸🇪', region: 'World' },
+      el: { name: 'Greek', native: 'Ελληνικά', flag: '🇬🇷', region: 'World' },
+      he: { name: 'Hebrew', native: 'עברית', flag: '🇮🇱', region: 'World' },
+      fa: { name: 'Persian', native: 'فارسی', flag: '🇮🇷', region: 'World' },
+      sw: { name: 'Swahili', native: 'Kiswahili', flag: '🇰🇪', region: 'World' },
+      fil: { name: 'Filipino', native: 'Tagalog', flag: '🇵🇭', region: 'World' }
+    };
+
+    const TRANSLATION_BANK = {
+      "Do you want to grab coffee this weekend?": {
+        en: "Do you want to grab coffee this weekend?",
+        hi: "क्या आप इस वीकेंड कॉफी पीना चाहेंगे?",
+        hinglish: "Kya aap is weekend coffee peena chahoge?",
+        bn: "আপনি কি এই সপ্তাহান্তে কফি খেতে চান?",
+        mr: "तुम्हाला या वीकेंडला कॉफी प्यायला आवडेल का?",
+        te: "ఈ వీకెండ్ కాఫీ తాగుదామా?",
+        ta: "இந்த வார இறுதியில் காபி குடிக்கலாமா?",
+        gu: "શું તમે આ વીકેન્ડમાં કોફી પીવા માંગો છો?",
+        kn: "ಈ ವೀಕೆಂಡ್ ಕಾಫಿ ಕುಡಿಯೋಣ್ವಾ?",
+        ml: "ഈ വാരാന്ത്യത്തിൽ നമുക്ക് കാപ്പി കുടിക്കാമോ?",
+        pa: "ਕੀ ਤੁਸੀਂ ਇਸ ਵੀਕੈਂਡ ਕੌਫੀ ਪੀਣਾ ਚਾਹੋਗੇ?",
+        ur: "کیا آپ اس ویک اینڈ کافی پینا چاہیں گے؟",
+        es: "¿Quieres tomar un café este fin de semana?",
+        fr: "Tu veux prendre un café ce week-end ?",
+        de: "Möchtest du dieses Wochenende einen Kaffee trinken gehen?",
+        it: "Ti va di prendere un caffè questo weekend?",
+        pt: "Quer tomar um café neste fim de semana?",
+        ru: "Хочешь выпить кофе на этих выходных?",
+        ja: "今週末、一緒にコーヒーを飲みませんか？",
+        ko: "이번 주말에 커피 한잔할래요?",
+        zh: "这周末你想一起喝杯咖啡吗？",
+        ar: "هل ترغب في تناول القهوة في نهاية هذا الأسبوع؟",
+        tr: "Bu hafta sonu kahve içmeye ne dersin?"
+      },
+      "Hey! Are you free later this week?": {
+        en: "Hey! Are you free later this week?",
+        hi: "अरे! क्या आप इस हफ्ते बाद में फ्री हैं?",
+        hinglish: "Hey! Kya aap is week baad mein free ho?",
+        bn: "হাই! এই সপ্তাহের শেষে কি আপনি ফ্রি আছেন?",
+        mr: "अरे! या आठवड्याच्या शेवटी तुम्ही मोकळे आहात का?",
+        te: "హే! ఈ వారం చివర్లో మీరు ఖాళీగా ఉన్నారా?",
+        ta: "ஹே! இந்த வாரம் கடைசியில் நீங்கள் ஃப்ரீயா இருக்கீங்களா?",
+        gu: "હે! શું તમે આ અઠવાડિયા પછી ફ્રી છો?",
+        kn: "ಹೇ! ಈ ವಾರದ ಕೊನೆಯಲ್ಲಿ ನೀವು ಫ್ರೀ ಇದ್ದೀರಾ?",
+        ml: "ഹേയ്! ഈ ആഴ്ച അവസാനം നിങ്ങൾ ഫ്രീ ആണോ?",
+        pa: "ਹੇ! ਕੀ ਤੁਸੀਂ ਇਸ ਹਫ਼ਤੇ ਬਾਅਦ ਵਿੱਚ ਫ੍ਰੀ ਹੋ?",
+        ur: "ارے! کیا آپ اس ہفتے کے آخر میں فارغ ہیں؟",
+        es: "¡Hola! ¿Estás libre más tarde esta semana?",
+        fr: "Salut ! Tu es libre plus tard cette semaine ?",
+        de: "Hey! Hast du später diese Woche Zeit?",
+        it: "Ciao! Sei libero più avanti questa settimana?",
+        pt: "Oi! Você está livre mais tarde esta semana?",
+        ru: "Привет! Ты свободен на этой неделе?",
+        ja: "ねえ！今週の後半は空いていますか？",
+        ko: "안녕! 이번 주 후반에 시간 괜찮아?",
+        zh: "嗨！这周晚些时候你有空吗？",
+        ar: "مرحبًا! هل أنت متفرغ في وقت لاحق من هذا الأسبوع؟",
+        tr: "Selam! Bu haftanın ilerleyen günlerinde müsait misin?"
+      },
+      "Yeah, Saturday morning works great for me!": {
+        en: "Yeah, Saturday morning works great for me!",
+        hi: "हाँ, शनिवार की सुबह मेरे लिए बिल्कुल सही रहेगी!",
+        hinglish: "Haan, Saturday subah mere liye bilkul perfect rahegi!",
+        bn: "হ্যাঁ, শনিবার সকাল আমার জন্য একদম ঠিক আছে!",
+        mr: "हो, शनिवारी सकाळ माझ्यासाठी एकदम योग्य आहे!",
+        te: "అవును, శనివారం ఉదయం నాకు బాగా సరిపోతుంది!",
+        ta: "ஆமாம், சனிக்கிழமை காலை எனக்கு சரியாக இருக்கும்!",
+        gu: "હા, શનિવારની સવાર મારા માટે એકદમ બરાબર રહેશે!",
+        kn: "ಹೌದು, ಶನಿವಾರ ಬೆಳಿಗ್ಗೆ ನನಗೆ ಸರಿಯಾಗಿದೆ!",
+        ml: "അതെ, ശനിയാഴ്ച രാവിലെ എനിക്ക് അനുയോജ്യമാണ്!",
+        pa: "ਹਾਂ, ਸ਼ਨੀਵਾਰ ਸਵੇਰ ਮੇਰੇ ਲਈ ਬਿਲਕੁਲ ਠੀਕ ਰਹੇਗੀ!",
+        ur: "ہاں، ہفتے کی صبح میرے لیے بالکل ٹھیک رہے گی!",
+        es: "¡Sí, el sábado por la mañana me viene genial!",
+        fr: "Oui, samedi matin me convient parfaitement !",
+        de: "Ja, Samstagmorgen passt super für mich!",
+        it: "Sì, sabato mattina per me va benissimo!",
+        pt: "Sim, sábado de manhã fica ótimo para mim!",
+        ru: "Да, утро субботы мне отлично подходит!",
+        ja: "うん、土曜日の午前中なら大丈夫だよ！",
+        ko: "응, 토요일 아침 완전 좋아!",
+        zh: "好的，周六早上对我来说很合适！",
+        ar: "نعم، صباح السبت مناسب جدًا بالنسبة لي!",
+        tr: "Evet, cumartesi sabahı benim için çok uygun!"
+      },
+      "¡Hola! ¿Cómo va el proyecto en MEEi?": {
+        en: "Hello! How is the project going on MEEi?",
+        hi: "नमस्ते! MEEi पर प्रोजेक्ट कैसा चल रहा है?",
+        hinglish: "Hello! MEEi par project kaisa chal raha hai?",
+        bn: "হ্যালো! MEEi-তে প্রজেক্ট কেমন চলছে?",
+        mr: "नमस्कार! MEEi वर प्रोजेक्ट कसा सुरू आहे?",
+        te: "హలో! MEEi లో ప్రాజెక్ట్ ఎలా సాగుతోంది?",
+        ta: "வணக்கம்! MEEi-ல் ப்ராஜெக்ட் எப்படி போகுது?",
+        gu: "નમસ્તે! MEEi પર પ્રોજેક્ટ કેવો ચાલી રહ્યો છે?",
+        kn: "ನಮಸ್ಕಾರ! MEEi ನಲ್ಲಿ ಪ್ರಾಜೆಕ್ಟ್ ಹೇಗೆ ಸಾಗುತ್ತಿದೆ?",
+        ml: "ഹലോ! MEEi-ൽ പ്രോജക്ട് എങ്ങനെ പോകുന്നു?",
+        pa: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ! MEEi 'ਤੇ ਪ੍ਰੋਜੈਕਟ ਕਿਵੇਂ ਚੱਲ ਰਿਹਾ ਹੈ?",
+        ur: "ہیلو! MEEi پر پراجیکٹ کیسا چل رہا ہے؟",
+        es: "¡Hola! ¿Cómo va el proyecto en MEEi?",
+        fr: "Salut ! Comment avance le projet sur MEEi ?",
+        de: "Hallo! Wie läuft das Projekt auf MEEi?",
+        it: "Ciao! Come sta andando il progetto su MEEi?",
+        pt: "Olá! Como está indo o projeto no MEEi?",
+        ru: "Привет! Как продвигается проект в MEEi?",
+        ja: "やあ！MEEiのプロジェクトはどう進んでる？",
+        ko: "안녕! MEEi 프로젝트 어떻게 되어가?",
+        zh: "你好！MEEi 上的项目进展如何？",
+        ar: "مرحبًا! كيف يسير المشروع على MEEi؟",
+        tr: "Selam! MEEi'deki proje nasıl gidiyor?"
+      },
+      "👍 Let me know if you need anything": {
+        en: "👍 Let me know if you need anything",
+        hi: "👍 कुछ भी चाहिए तो मुझे ज़रूर बताना",
+        hinglish: "👍 Kuch bhi chahiye toh mujhe zaroor batana",
+        bn: "👍 কিছু লাগলে আমাকে জানিও",
+        mr: "👍 काही लागल्यास मला नक्की कळवा",
+        te: "👍 ఏదైనా అవసరం ఉంటే నాకు చెప్పండి",
+        ta: "👍 எதுவும் தேவைப்பட்டால் எனக்கு சொல்லுங்கள்",
+        gu: "👍 કંઈ પણ જોઈએ તો મને જરૂર જણાવજો",
+        kn: "👍 ಏನಾದರೂ ಬೇಕಾದರೆ ನನಗೆ ತಿಳಿಸಿ",
+        ml: "👍 എന്തെങ്കിലും ആവശ്യമുണ്ടെങ്കിൽ എന്നോട് പറയൂ",
+        pa: "👍 ਕੁਝ ਵੀ ਚਾਹੀਦਾ ਹੋਵੇ ਤਾਂ ਮੈਨੂੰ ਜ਼ਰੂਰ ਦੱਸਣਾ",
+        ur: "👍 کچھ بھی چاہیے تو مجھے ضرور بتانا",
+        es: "👍 Avísame si necesitas algo",
+        fr: "👍 Dis-moi si tu as besoin de quoi que ce soit",
+        de: "👍 Sag Bescheid, wenn du etwas brauchst",
+        it: "👍 Fammi sapere se hai bisogno di qualcosa",
+        pt: "👍 Me avise se precisar de alguma coisa",
+        ru: "👍 Дай знать, если понадобится помощь",
+        ja: "👍 何か必要なことがあれば教えてね",
+        ko: "👍 필요한 거 있으면 언제든 말해줘",
+        zh: "👍 如果你需要什么，随时告诉我",
+        ar: "👍 أخبرني إذا كنت بحاجة إلى أي شيء",
+        tr: "👍 Bir şeye ihtiyacın olursa bana haber ver"
+      },
+      "I'll be a little late, hope that's okay": {
+        en: "I'll be a little late, hope that's okay",
+        hi: "मुझे आने में थोड़ी देर हो जाएगी, उम्मीद है ठीक है",
+        hinglish: "Mujhe aane mein thodi der ho jayegi, hope that's okay",
+        bn: "আমার আসতে একটু দেরি হবে, আশা করি সমস্যা নেই",
+        mr: "मला यायला थोडा उशीर होईल, आशा आहे की चालेल",
+        te: "నాకు రావడానికి కొంచెం ఆలస్యం అవుతుంది, పర్వాలేదా?",
+        ta: "எனக்கு வர கொஞ்சம் தாமதமாகும், பரவாயில்லையா?",
+        gu: "મને આવવામાં થોડી વાર લાગશે, આશા છે કે વાંધો નહીં આવે",
+        kn: "ನನಗೆ ಬರಲು ಸ್ವಲ್ಪ ತಡವಾಗುತ್ತದೆ, ಪರವಾಗಿಲ್ಲ ತಾನೇ?",
+        ml: "എനിക്ക് വരാൻ അല്പം വൈകും, കുഴപ്പമില്ലല്ലോ അല്ലേ?",
+        pa: "ਮੈਨੂੰ ਆਉਣ ਵਿੱਚ ਥੋੜ੍ਹੀ ਦੇਰ ਹੋ ਜਾਵੇਗੀ, ਉਮੀਦ ਹੈ ਠੀਕ ਹੈ",
+        ur: "مجھے آنے میں تھوڑی دیر ہو جائے گی، امید ہے ٹھیک ہے",
+        es: "Llegaré un poco tarde, espero que no haya problema",
+        fr: "J'aurai un peu de retard, j'espère que ça va",
+        de: "Ich komme etwas später, ich hoffe das passt",
+        it: "Arriverò un po' in ritardo, spero vada bene",
+        pt: "Vou me atrasar um pouquinho, espero que tudo bem",
+        ru: "Я немного задержусь, надеюсь, ничего страшного",
+        ja: "少し遅れそうだけど、大丈夫かな？",
+        ko: "조금 늦을 것 같아, 괜찮을까?",
+        zh: "我会晚一点到，希望没关系",
+        ar: "سأتأخر قليلًا، أتمنى أن يكون ذلك مناسبًا",
+        tr: "Biraz gecikeceğim, umarım sorun olmaz"
+      },
+      "Love the pastel mesh gradient on the header!": {
+        en: "Love the pastel mesh gradient on the header!",
+        hi: "हेडर का पेस्टल मेश ग्रेडिएंट बहुत शानदार लग रहा है!",
+        hinglish: "Header ka pastel mesh gradient bohot mast lag raha hai!",
+        bn: "হেডারের প্যাস্টেল মেশ গ্রেডিয়েন্ট দারুণ লাগছে!",
+        mr: "हेडरवरील पेस्टल मेश ग्रेडियंट खूप छान दिसत आहे!",
+        te: "హెడర్‌లోని పాస్టెల్ మెష్ గ్రేడియంట్ చాలా బాగుంది!",
+        ta: "ஹெடரில் உள்ள பேஸ்டல் மெஷ் கிரேடியண்ட் சூப்பராக இருக்கு!",
+        gu: "હેડર પરનો પેસ્ટલ મેશ ગ્રેડિયન્ટ ખૂબ સરસ લાગે છે!",
+        kn: "ಹೆಡರ್ ಮೇಲಿನ ಪ್ಯಾಸ್ಟೆಲ್ ಮೆಶ್ ಗ್ರೇಡಿಯಂಟ್ ತುಂಬಾ ಚೆನ್ನಾಗಿದೆ!",
+        ml: "ഹെഡറിലെ പാസ്റ്റൽ മെഷ് ഗ്രേഡിയന്റ് കാണാൻ വളരെ ഭംഗിയുണ്ട്!",
+        pa: "ਹੈੱਡਰ 'ਤੇ ਪੇਸਟਲ ਮੈਸ਼ ਗ੍ਰੇਡੀਐਂਟ ਬਹੁਤ ਵਧੀਆ ਲੱਗ ਰਿਹਾ ਹੈ!",
+        ur: "ہیڈر کا پیسٹل میش گریڈینٹ بہت شاندار لگ رہا ہے!",
+        es: "¡Me encanta el degradado pastel del encabezado!",
+        fr: "J'adore le dégradé pastel sur l'en-tête !",
+        de: "Ich liebe den Pastell-Verlauf im Header!",
+        it: "Adoro la sfumatura pastello nell'intestazione!",
+        pt: "Adorei o gradiente pastel no cabeçalho!",
+        ru: "Обожаю пастельный градиент в шапке!",
+        ja: "ヘッダーのパステルメッシュグラデーションが素敵！",
+        ko: "헤더의 파스텔 메시 그라데이션 너무 예쁘다!",
+        zh: "超喜欢顶部标题栏的粉彩网格渐变！",
+        ar: "أعجبني التدرج اللوني الباستيل في العنوان العلوي!",
+        tr: "Başlıktaki pastel mesh geçişine bayıldım!"
+      }
+    };
+
+    const EMOJI_LIST = [
+      '😂', '❤️', '🔥', '😍', '🙌', '🥳', '😎',
+      '☕', '✨', '👍', '🥺', '🤩', '💯', '🚀',
+      '🎉', '🤗', '😇', '🫶', '🎶', '🌟', '👋'
+    ];
+
+    const BIG_STICKER_CATEGORIES = {
+      funny: [
+        { emoji: '🤣', label: 'ROFL', anim: 'anim-sticker-wobble' },
+        { emoji: '🤪', label: 'Goofy', anim: 'anim-sticker-shake' },
+        { emoji: '🤡', label: 'Clown', anim: 'anim-sticker-bounce' },
+        { emoji: '👹', label: 'Goblin', anim: 'anim-sticker-shake' },
+        { emoji: '🙄', label: 'Drama', anim: 'anim-sticker-wobble' },
+        { emoji: '🫠', label: 'Melting', anim: 'anim-sticker-float' },
+        { emoji: '🥴', label: 'Dizzy', anim: 'anim-sticker-spin' },
+        { emoji: '👻', label: 'Boo!', anim: 'anim-sticker-float' },
+        { emoji: '🐒', label: 'Monkey', anim: 'anim-sticker-bounce' },
+        { emoji: '💩', label: 'Bruh', anim: 'anim-sticker-glow' }
+      ],
+      love: [
+        { emoji: '😍', label: 'HeartEyes', anim: 'anim-sticker-glow' },
+        { emoji: '😘', label: 'BlowKiss', anim: 'anim-sticker-bounce' },
+        { emoji: '🤗', label: 'BigHug', anim: 'anim-sticker-float' },
+        { emoji: '🫶', label: 'HeartHand', anim: 'anim-sticker-glow' },
+        { emoji: '🥰', label: 'Adore', anim: 'anim-sticker-float' },
+        { emoji: '✨', label: 'Sparkle', anim: 'anim-sticker-spin' },
+        { emoji: '🥂', label: 'Cheers', anim: 'anim-sticker-wobble' },
+        { emoji: '🌸', label: 'SoftVibe', anim: 'anim-sticker-float' }
+      ],
+      hype: [
+        { emoji: '🔥', label: 'OnFire', anim: 'anim-sticker-glow' },
+        { emoji: '👑', label: 'Royal', anim: 'anim-sticker-bounce' },
+        { emoji: '🥳', label: 'Party', anim: 'anim-sticker-spin' },
+        { emoji: '💪', label: 'Flex', anim: 'anim-sticker-shake' },
+        { emoji: '🚀', label: 'BlastOff', anim: 'anim-sticker-bounce' },
+        { emoji: '💯', label: '100%', anim: 'anim-sticker-glow' },
+        { emoji: '🤩', label: 'StarStruck', anim: 'anim-sticker-spin' },
+        { emoji: '⚡', label: 'Volt', anim: 'anim-sticker-shake' }
+      ],
+      reactions: [
+        { emoji: '😱', label: 'OMG!', anim: 'anim-sticker-shake' },
+        { emoji: '😭', label: 'Crying', anim: 'anim-sticker-wobble' },
+        { emoji: '🤯', label: 'MindBlown', anim: 'anim-sticker-spin' },
+        { emoji: '😴', label: 'Sleepy', anim: 'anim-sticker-float' },
+        { emoji: '👏', label: 'Clap', anim: 'anim-sticker-bounce' },
+        { emoji: '🫡', label: 'Salute', anim: 'anim-sticker-glow' },
+        { emoji: '🤨', label: 'Sus?', anim: 'anim-sticker-wobble' },
+        { emoji: '💀', label: 'Dead', anim: 'anim-sticker-bounce' }
+      ]
+    };
+
+    function getStickerAnimClass(emoji) {
+      for (const catKey of Object.keys(BIG_STICKER_CATEGORIES)) {
+        const found = BIG_STICKER_CATEGORIES[catKey].find(item => item.emoji === emoji);
+        if (found) return found.anim;
+      }
+      return 'big-emoji-anim';
+    }
+
+    const contacts = [
+      {
+        id: 'adison',
+        shortName: 'Adison',
+        fullName: 'Adison Lubin',
+        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80',
+        videoFeed: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=85',
+        storyImg: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=600&q=80',
+        storyCaption: 'Weekend coffee spot scouting ☕🌿',
+        storyTime: '18m ago',
+        online: true,
+        lastTime: 'Just Now',
+        messages: [
+          { id: 'm1', type: 'text', sender: 'them', text: 'Hey! Are you free later this week?', time: '10:14 am', translatedTo: null },
+          { id: 'm2', type: 'text', sender: 'me', text: 'Yeah, Saturday morning works great for me!', time: '10:16 am', translatedTo: null },
+          {
+            id: 'm3',
+            type: 'voice',
+            sender: 'them',
+            duration: '0:06',
+            seconds: 6,
+            seed: 1,
+            transcript: 'Tap once to select & hear weekend voice note',
+            bars: [35, 65, 90, 50, 80, 100, 70, 45, 85, 60, 40, 75, 95, 55, 40, 65, 50, 30],
+            time: '10:18 am'
+          },
+          { id: 'm4', type: 'text', sender: 'them', text: 'Do you want to grab coffee this weekend?', time: 'Just Now', translatedTo: null }
+        ]
+      },
+      {
+        id: 'james',
+        shortName: 'James',
+        fullName: 'James Vetrovs',
+        avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80',
+        videoFeed: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=800&q=85',
+        storyImg: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=600&q=80',
+        storyCaption: 'Shipping the v2.0 mobile build 🚀',
+        storyTime: '3h ago',
+        online: true,
+        lastTime: '3:24 pm',
+        messages: [
+          { id: 'j1', type: 'text', sender: 'them', text: '¡Hola! ¿Cómo va el proyecto en MEEi?', time: '3:18 pm', translatedTo: null },
+          { id: 'j2', type: 'big-emoji', sender: 'me', emoji: '🚀', time: '3:20 pm' },
+          {
+            id: 'j3',
+            type: 'voice',
+            sender: 'me',
+            duration: '0:05',
+            seconds: 5,
+            seed: 2,
+            transcript: 'Tap once to select & play voice note',
+            bars: [45, 80, 60, 95, 70, 50, 85, 100, 65, 40, 75, 90, 55, 65, 45, 70, 40, 35],
+            time: '3:22 pm'
+          },
+          { id: 'j4', type: 'text', sender: 'them', text: '👍 Let me know if you need anything', time: '3:24 pm', translatedTo: null }
+        ]
+      },
+      {
+        id: 'ashlynn',
+        shortName: 'Ashlynn',
+        fullName: 'Ashlynn Mango',
+        avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=200&q=80',
+        videoFeed: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=800&q=85',
+        storyImg: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=600&q=80',
+        storyCaption: 'Minimalist workspace setup ✨',
+        storyTime: '5h ago',
+        online: true,
+        lastTime: 'Yesterday',
+        messages: [
+          { id: 'a1', type: 'text', sender: 'them', text: "I'll be a little late, hope that's okay", time: 'Yesterday', translatedTo: null },
+          { id: 'a2', type: 'big-emoji', sender: 'them', emoji: '🫶', time: 'Yesterday' }
+        ]
+      },
+      {
+        id: 'charlie',
+        shortName: 'Charlie',
+        fullName: 'Charlie Madsen',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80',
+        videoFeed: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=85',
+        storyImg: 'https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=600&q=80',
+        storyCaption: 'Late night studio synth session 🎹',
+        storyTime: '1h ago',
+        online: false,
+        lastTime: 'Monday',
+        messages: [
+          {
+            id: 'c1',
+            type: 'voice',
+            sender: 'them',
+            duration: '0:07',
+            seconds: 7,
+            seed: 3,
+            transcript: 'Tap once to hear synth voice note',
+            bars: [30, 55, 85, 95, 60, 75, 100, 80, 50, 90, 70, 45, 85, 65, 50, 75, 45, 30],
+            time: 'Monday'
+          }
+        ]
+      },
+      {
+        id: 'kayla',
+        shortName: 'Kayla',
+        fullName: 'Kayla Chen',
+        avatar: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=200&q=80',
+        videoFeed: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=800&q=85',
+        storyImg: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80',
+        storyCaption: 'Golden hour by the coast 🌊',
+        storyTime: '6h ago',
+        online: true,
+        lastTime: 'Sunday',
+        messages: [
+          { id: 'k1', type: 'text', sender: 'them', text: 'Love the pastel mesh gradient on the header!', time: 'Sunday', translatedTo: null }
+        ]
+      }
+    ];
+
+    let activeChatId = 'adison';
+    let currentFilter = 'all';
+    let searchQuery = '';
+    let isDarkAppTheme = true;
+    let emojiSizeMode = 'small';
+    let activeStickerCategory = 'funny';
+    let targetTranslateLang = 'hi';
+
+    // Voice playback & recording state
+    let selectedVoiceId = null;
+    let isAudioPlaying = false;
+    let audioCtx = null;
+    let audioPlaybackInterval = null;
+    let audioProgressPercent = 0;
+    let activeHtmlAudio = null;
+
+    let isRecording = false;
+    let recordSeconds = 0;
+    let recordTimerInterval = null;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    const customAudioBlobs = {};
+
+    // 1x One View & Attachment state
+    let isOneViewEnabled = false;
+    let oneViewCountdownInterval = null;
+    let oneViewSimInterval = null;
+    let activeOneViewMsgId = null;
+
+    // Call & Story state
+    let activeCallType = null;
+    let callSeconds = 0;
+    let callTimerInterval = null;
+    let isCallMuted = false;
+    let isCallVideoOn = false;
+    let isCaptureShieldCurtainActive = false;
+    let captureCurtainAutoClearTimer = null;
+
+    let currentStoryIndex = 0;
+    let storyTimer = null;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderStories();
+      renderChatList();
+      renderEmojiGrid();
+      renderVirtualKeyboard();
+      updateLanguageHeaderBadge();
+      renderLanguageOptions('');
+      bindAntiCaptureListeners();
+      document.addEventListener('click', (e) => {
+        const popover = document.getElementById('languagePickerPopover');
+        const btn = document.getElementById('langPickerBtn');
+        if (popover && !popover.classList.contains('hidden') && !popover.contains(e.target) && !btn?.contains(e.target)) {
+          closeLanguagePicker();
+        }
+      });
+      lucide.createIcons();
+    });
+
+    // Call Anti-Screenshot & Anti-Screen-Recording Protection
+    function bindAntiCaptureListeners() {
+      document.addEventListener('visibilitychange', () => {
+        if (activeCallType && document.hidden) {
+          engageCallCaptureCurtain(
+            'App switched / backgrounded during call',
+            'Call media automatically masked while app is not in foreground to block screen recording & capture.'
+          );
+        }
+      });
+
+      window.addEventListener('blur', () => {
+        if (activeCallType) {
+          engageCallCaptureCurtain(
+            'Window focus lost during active call',
+            'Screen capture & recording protection engaged while focus is outside the call window.'
+          );
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (!activeCallType) return;
+        const isPrintScreen = e.key === 'PrintScreen';
+        const isMacCapture = (e.metaKey || e.ctrlKey) && e.shiftKey && ['3', '4', '5', 's', 'S'].includes(e.key);
+        if (isPrintScreen || isMacCapture) {
+          e.preventDefault();
+          triggerSimulatedCaptureBlock('screenshot');
+        }
+      });
+    }
+
+    function engageCallCaptureCurtain(title, desc, autoResetMs = null) {
+      if (!activeCallType) return;
+      isCaptureShieldCurtainActive = true;
+      clearTimeout(captureCurtainAutoClearTimer);
+
+      const curtain = document.getElementById('callCaptureCurtain');
+      const mediaContainer = document.getElementById('callMediaContainer');
+      const voiceCenter = document.getElementById('voiceCallCenterpiece');
+      const pipSelf = document.getElementById('pipSelfPreview');
+
+      document.getElementById('captureCurtainTitle').textContent = title;
+      document.getElementById('captureCurtainDesc').textContent = desc;
+
+      curtain?.classList.remove('hidden');
+      mediaContainer?.classList.add('call-media-shielded');
+      voiceCenter?.classList.add('call-media-shielded');
+      pipSelf?.classList.add('call-media-shielded');
+      lucide.createIcons();
+
+      if (autoResetMs && autoResetMs > 0) {
+        captureCurtainAutoClearTimer = setTimeout(() => {
+          dismissCaptureCurtain();
+        }, autoResetMs);
+      }
+    }
+
+    function dismissCaptureCurtain() {
+      clearTimeout(captureCurtainAutoClearTimer);
+      isCaptureShieldCurtainActive = false;
+
+      document.getElementById('callCaptureCurtain')?.classList.add('hidden');
+      document.getElementById('callMediaContainer')?.classList.remove('call-media-shielded');
+      document.getElementById('voiceCallCenterpiece')?.classList.remove('call-media-shielded');
+      document.getElementById('pipSelfPreview')?.classList.remove('call-media-shielded');
+    }
+
+    function triggerSimulatedCaptureBlock(mode = 'screen-record') {
+      if (!activeCallType) {
+        startCall('video');
+      }
+
+      if (mode === 'screenshot') {
+        engageCallCaptureCurtain(
+          'Screenshot blocked during active call',
+          'Screen capture & recording blocked during active call. Call visuals are masked (FLAG_SECURE / anti-capture shield active).',
+          4200
+        );
+        showToast('Screenshot blocked by Call Shield');
+      } else {
+        engageCallCaptureCurtain(
+          'Screen recording blocked during active call',
+          'Screen capture & recording blocked during active call. Call stream is masked until recording stops.',
+          4500
+        );
+        showToast('Screen recording blocked by Call Shield');
+      }
+    }
+
+    // Voice Message Selection & Real Web Audio Playback
+    function ensureAudioContext() {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) audioCtx = new AudioContextClass();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function stopAudioPlayback() {
+      isAudioPlaying = false;
+      audioProgressPercent = 0;
+      clearInterval(audioPlaybackInterval);
+
+      if (activeHtmlAudio) {
+        try {
+          activeHtmlAudio.pause();
+          activeHtmlAudio.currentTime = 0;
+        } catch (e) {}
+        activeHtmlAudio = null;
+      }
+
+      document.getElementById('islandAudioWave')?.classList.add('hidden');
+      document.getElementById('selectedVoiceBanner')?.classList.add('hidden');
+
+      const contact = contacts.find(c => c.id === activeChatId);
+      if (contact) renderMessages(contact);
+    }
+
+    function toggleSelectAndPlayVoice(msgId) {
+      const contact = contacts.find(c => c.id === activeChatId);
+      const msg = contact?.messages.find(m => m.id === msgId);
+      if (!msg || msg.type !== 'voice') return;
+
+      if (selectedVoiceId === msgId && isAudioPlaying) {
+        stopAudioPlayback();
+        return;
+      }
+
+      stopAudioPlayback();
+      selectedVoiceId = msgId;
+      isAudioPlaying = true;
+      audioProgressPercent = 5;
+
+      const banner = document.getElementById('selectedVoiceBanner');
+      const label = document.getElementById('selectedVoiceLabel');
+      if (banner && label) {
+        label.textContent = `Selected • Playing voice (${msg.duration})`;
+        banner.classList.remove('hidden');
+      }
+      document.getElementById('islandAudioWave')?.classList.remove('hidden');
+
+      renderMessages(contact);
+
+      const durationMs = Math.max(2000, (msg.seconds || 5) * 1000);
+      const startTime = Date.now();
+
+      if (customAudioBlobs[msgId]) {
+        try {
+          activeHtmlAudio = new Audio(customAudioBlobs[msgId]);
+          activeHtmlAudio.onended = () => stopAudioPlayback();
+          activeHtmlAudio.play().catch(() => {});
+        } catch (e) {}
+      } else {
+        playSynthesizedVoiceSequence(msg.seed || 1, Math.min(msg.seconds || 5, 6));
+      }
+
+      audioPlaybackInterval = setInterval(() => {
+        const elapsed = Date.now() - startTime;
+        audioProgressPercent = Math.min(100, (elapsed / durationMs) * 100);
+        const barEl = document.getElementById(`voice-progress-${msgId}`);
+        if (barEl) barEl.style.width = `${audioProgressPercent}%`;
+        if (elapsed >= durationMs) stopAudioPlayback();
+      }, 80);
+    }
+
+    function playSynthesizedVoiceSequence(seed, maxSec) {
+      try {
+        ensureAudioContext();
+        if (!audioCtx) return;
+
+        const syllableSets = [
+          [220, 277.18, 246.94, 329.63, 293.66, 220],
+          [196, 246.94, 293.66, 261.63, 329.63, 246.94],
+          [261.63, 329.63, 392.00, 349.23, 293.66, 261.63]
+        ];
+        const notes = syllableSets[seed % syllableSets.length];
+        const stepSec = 0.42;
+        const totalSteps = Math.min(notes.length * 2, Math.ceil((maxSec * 1000) / (stepSec * 1000)));
+
+        for (let i = 0; i < totalSteps; i++) {
+          const freq = notes[i % notes.length] * (i % 4 === 3 ? 1.05 : 1);
+          const startAt = audioCtx.currentTime + i * stepSec;
+
+          const osc = audioCtx.createOscillator();
+          const filter = audioCtx.createBiquadFilter();
+          const gain = audioCtx.createGain();
+
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, startAt);
+          osc.frequency.exponentialRampToValueAtTime(freq * 0.94, startAt + stepSec * 0.85);
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(1150, startAt);
+
+          gain.gain.setValueAtTime(0.001, startAt);
+          gain.gain.linearRampToValueAtTime(0.14, startAt + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.001, startAt + stepSec * 0.9);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          osc.start(startAt);
+          osc.stop(startAt + stepSec);
+        }
+      } catch (e) {}
+    }
+
+    async function startVoiceRecording() {
+      if (isRecording) return;
+      stopAudioPlayback();
+      closeAllBottomDrawers();
+
+      isRecording = true;
+      recordSeconds = 1;
+      recordedChunks = [];
+
+      document.getElementById('standardComposer').classList.add('hidden');
+      document.getElementById('recordingBar').classList.remove('hidden');
+      document.getElementById('recordingTimer').textContent = '0:01';
+      lucide.createIcons();
+
+      try {
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          mediaRecorder = new MediaRecorder(stream);
+          mediaRecorder.ondataavailable = (ev) => {
+            if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+          };
+          mediaRecorder.start();
+        }
+      } catch (e) {
+        mediaRecorder = null;
+      }
+
+      recordTimerInterval = setInterval(() => {
+        recordSeconds++;
+        const mins = Math.floor(recordSeconds / 60);
+        const secs = String(recordSeconds % 60).padStart(2, '0');
+        document.getElementById('recordingTimer').textContent = `${mins}:${secs}`;
+      }, 1000);
+    }
+
+    function stopRecorderTracks() {
+      clearInterval(recordTimerInterval);
+      isRecording = false;
+      document.getElementById('recordingBar').classList.add('hidden');
+      document.getElementById('standardComposer').classList.remove('hidden');
+
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        try {
+          mediaRecorder.stream.getTracks().forEach(t => t.stop());
+          mediaRecorder.stop();
+        } catch (e) {}
+      }
+    }
+
+    function cancelVoiceRecording() {
+      stopRecorderTracks();
+      recordedChunks = [];
+      showToast('Voice note discarded');
+    }
+
+    function sendRecordedVoiceMessage() {
+      const durSecs = Math.max(1, recordSeconds);
+      const mins = Math.floor(durSecs / 60);
+      const secs = String(durSecs % 60).padStart(2, '0');
+      const formattedDuration = `${mins}:${secs}`;
+      const msgId = 'vm-' + Date.now();
+
+      const finishAndAppend = (blobUrl = null) => {
+        if (blobUrl) customAudioBlobs[msgId] = blobUrl;
+        const contact = contacts.find(c => c.id === activeChatId);
+        const randomBars = Array.from({ length: 18 }, () => Math.floor(28 + Math.random() * 72));
+
+        contact.messages.push({
+          id: msgId,
+          type: 'voice',
+          sender: 'me',
+          duration: formattedDuration,
+          seconds: durSecs,
+          seed: Math.floor(Math.random() * 10) + 1,
+          transcript: 'Tap once to select & play voice note',
+          bars: randomBars,
+          time: 'Just Now'
+        });
+        contact.lastTime = 'Just Now';
+        renderMessages(contact);
+        renderChatList();
+        showToast('Voice message sent');
+      };
+
+      if (mediaRecorder && recordedChunks.length > 0) {
+        const blob = new Blob(recordedChunks, { type: 'audio/webm' });
+        const url = URL.createObjectURL(blob);
+        stopRecorderTracks();
+        finishAndAppend(url);
+      } else {
+        stopRecorderTracks();
+        finishAndAppend(null);
+      }
+    }
+
+    // Luxury Floating Capsule Navigation & Drawers
+    const DOCK_TAB_ORDER = ['keyboard', 'chote', 'bade', 'voice', 'video'];
+
+    function updateDockActiveState(activeKey) {
+      const pill = document.getElementById('luxuryNavPill');
+      const idx = DOCK_TAB_ORDER.indexOf(activeKey);
+
+      DOCK_TAB_ORDER.forEach((key) => {
+        const btn = document.getElementById(`dockTab-${key}`);
+        if (!btn) return;
+        const isCurrent = key === activeKey;
+        btn.classList.toggle('is-active', isCurrent);
+        btn.classList.toggle('text-[#fff4d4]', isCurrent);
+      });
+
+      if (pill) {
+        if (idx >= 0) {
+          pill.style.opacity = '1';
+          pill.style.transform = `translateX(${idx * 100}%)`;
+        } else {
+          pill.style.opacity = '0';
+        }
+      }
+    }
+
+    function triggerCallTab(type) {
+      closeAllBottomDrawers();
+      updateDockActiveState(type);
+      setTimeout(() => startCall(type), 140);
+    }
+
+    function closeAllBottomDrawers() {
+      document.getElementById('emojiDrawer')?.classList.add('hidden');
+      document.getElementById('virtualKeyboardDrawer')?.classList.add('hidden');
+      document.getElementById('attachmentDrawer')?.classList.add('hidden');
+      updateDockActiveState(null);
+    }
+
+    function toggleAttachmentDrawer() {
+      const drawer = document.getElementById('attachmentDrawer');
+      const willOpen = drawer.classList.contains('hidden');
+      closeAllBottomDrawers();
+      if (willOpen) {
+        drawer.classList.remove('hidden');
+        lucide.createIcons();
+      }
+    }
+
+    function toggleOneViewMode() {
+      isOneViewEnabled = !isOneViewEnabled;
+      const btn = document.getElementById('oneViewToggleBtn');
+      const label = document.getElementById('oneViewToggleLabel');
+      const helper = document.getElementById('oneViewHelperNote');
+      const clipBadge = document.getElementById('oneViewClipBadge');
+
+      if (isOneViewEnabled) {
+        btn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold border transition-all bg-[#e5f362] text-black border-[#e5f362] shadow-sm';
+        label.textContent = '1x One View: ON';
+        helper.innerHTML = '<strong class="text-[#e5f362]">1x One View Active:</strong> Photos/PNG/GIF/files lock after <strong>5 sec</strong>; Videos play <strong>once</strong> &amp; <strong>auto-delete</strong>.';
+        clipBadge?.classList.remove('hidden');
+      } else {
+        btn.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold border transition-all bg-white/10 text-white/75 border-white/15 hover:border-[#e5f362]/50';
+        label.textContent = '1x One View: OFF';
+        helper.innerHTML = 'Normal send active. Enable <strong>1x One View</strong> for 5s photo/attachment view or 1-play auto-delete video.';
+        clipBadge?.classList.add('hidden');
+      }
+      lucide.createIcons();
+      showToast(isOneViewEnabled ? '1x One View enabled' : '1x One View turned off');
+    }
+
+    function triggerDeviceFilePicker() {
+      document.getElementById('deviceMediaInput')?.click();
+    }
+
+    function handleDeviceFileSelected(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const mime = file.type || '';
+      const lowerName = file.name.toLowerCase();
+      const objectUrl = URL.createObjectURL(file);
+
+      let kind = 'file';
+      if (mime.startsWith('video/') || lowerName.endsWith('.mp4') || lowerName.endsWith('.mov') || lowerName.endsWith('.webm')) {
+        kind = 'video';
+      } else if (lowerName.endsWith('.gif') || mime === 'image/gif') {
+        kind = 'gif';
+      } else if (lowerName.endsWith('.png') || mime === 'image/png') {
+        kind = 'png';
+      } else if (mime.startsWith('image/')) {
+        kind = 'photo';
+      } else if (mime === 'application/pdf' || lowerName.endsWith('.pdf')) {
+        kind = 'pdf';
+      }
+
+      const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+      appendAttachmentMessage({
+        kind,
+        fileName: file.name,
+        meta: `${sizeMb} MB`,
+        mediaUrl: objectUrl,
+        oneView: isOneViewEnabled
+      });
+
+      event.target.value = '';
+      closeAllBottomDrawers();
+    }
+
+    function sendQuickAttachment(kind) {
+      const presets = {
+        photo: {
+          fileName: 'Weekend_Vibe.jpg',
+          meta: '2.4 MB · JPG',
+          mediaUrl: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=700&q=85'
+        },
+        png: {
+          fileName: 'MEEi_UI_Badge.png',
+          meta: '1.1 MB · PNG',
+          mediaUrl: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=700&q=85'
+        },
+        gif: {
+          fileName: 'Celebration_Loop.gif',
+          meta: '1.8 MB · GIF',
+          mediaUrl: 'https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=700&q=85'
+        },
+        video: {
+          fileName: 'MEEi_Clip_Once.mp4',
+          meta: '5s · 6.2 MB · MP4',
+          mediaUrl: null,
+          simDurationSec: 5
+        },
+        pdf: {
+          fileName: 'MEEi_Product_Deck.pdf',
+          meta: '1.4 MB · PDF',
+          mediaUrl: null
+        },
+        file: {
+          fileName: 'Design_Tokens_v2.zip',
+          meta: '4.8 MB · FILE',
+          mediaUrl: null
+        }
+      };
+
+      const item = presets[kind] || presets.file;
+      appendAttachmentMessage({
+        kind,
+        fileName: item.fileName,
+        meta: item.meta,
+        mediaUrl: item.mediaUrl,
+        simDurationSec: item.simDurationSec || 5,
+        oneView: isOneViewEnabled
+      });
+
+      closeAllBottomDrawers();
+    }
+
+    function appendAttachmentMessage({ kind, fileName, meta, mediaUrl, simDurationSec = 5, oneView = false }) {
+      const contact = contacts.find(c => c.id === activeChatId);
+      if (!contact) return;
+
+      const isOneViewEligible = Boolean(oneView);
+
+      contact.messages.push({
+        id: 'att-' + Date.now(),
+        type: 'attachment',
+        sender: 'me',
+        kind,
+        fileName,
+        meta,
+        mediaUrl,
+        simDurationSec,
+        oneView: isOneViewEligible,
+        viewed: false,
+        deleted: false,
+        time: 'Just Now'
+      });
+      contact.lastTime = 'Just Now';
+      renderMessages(contact);
+      renderChatList();
+      showToast(isOneViewEligible ? `Sent 1x One View ${kind.toUpperCase()}` : `Sent ${kind.toUpperCase()}`);
+    }
+
+    function openOneViewRecipientPreview(msgId) {
+      const contact = contacts.find(c => c.id === activeChatId);
+      const msg = contact?.messages.find(m => m.id === msgId);
+      if (!msg || msg.type !== 'attachment' || !msg.oneView) return;
+
+      clearOneViewTimers();
+      activeOneViewMsgId = msgId;
+
+      const modal = document.getElementById('oneViewRecipientModal');
+      const photoStage = document.getElementById('oneViewPhotoStage');
+      const videoStage = document.getElementById('oneViewVideoStage');
+      const simVideoStage = document.getElementById('oneViewSimVideoStage');
+      const docStage = document.getElementById('oneViewDocStage');
+      const expiredState = document.getElementById('oneViewExpiredState');
+      const bar = document.getElementById('oneViewProgressBar');
+      const badge = document.getElementById('oneViewCountdownBadge');
+
+      photoStage.classList.add('hidden');
+      videoStage.classList.add('hidden');
+      simVideoStage.classList.add('hidden');
+      docStage.classList.add('hidden');
+      expiredState.classList.add('hidden');
+      videoStage.pause();
+      videoStage.src = '';
+
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+
+      if (msg.viewed || msg.deleted) {
+        showOneViewExpiredState(msg);
+        return;
+      }
+
+      if (msg.kind === 'video') {
+        badge.textContent = '1x Watch · Auto-Delete';
+        bar.style.transition = 'none';
+        bar.style.width = '100%';
+
+        if (msg.mediaUrl) {
+          videoStage.classList.remove('hidden');
+          videoStage.src = msg.mediaUrl;
+          videoStage.play().catch(() => {});
+
+          videoStage.ontimeupdate = () => {
+            if (!videoStage.duration || !isFinite(videoStage.duration)) return;
+            const pct = Math.max(0, (1 - videoStage.currentTime / videoStage.duration) * 100);
+            bar.style.width = `${pct}%`;
+            const rem = Math.max(0, Math.ceil(videoStage.duration - videoStage.currentTime));
+            badge.textContent = `${rem}s left · 1x Video`;
+          };
+
+          videoStage.onended = () => finalizeOneViewVideoDeletion(msg, contact);
+        } else {
+          simVideoStage.classList.remove('hidden');
+          document.getElementById('simVideoTitle').textContent = msg.fileName;
+          const totalSec = msg.simDurationSec || 5;
+          let elapsed = 0;
+          const fillEl = document.getElementById('simVideoFill');
+          const clockEl = document.getElementById('simVideoClock');
+          fillEl.style.width = '0%';
+          clockEl.textContent = `0:00 / 0:0${totalSec}`;
+
+          oneViewSimInterval = setInterval(() => {
+            elapsed += 0.25;
+            const ratio = Math.min(1, elapsed / totalSec);
+            fillEl.style.width = `${ratio * 100}%`;
+            bar.style.width = `${(1 - ratio) * 100}%`;
+            const curSec = Math.min(totalSec, Math.floor(elapsed));
+            clockEl.textContent = `0:0${curSec} / 0:0${totalSec}`;
+            badge.textContent = `${Math.max(0, Math.ceil(totalSec - elapsed))}s left · 1x Video`;
+
+            if (elapsed >= totalSec) {
+              clearInterval(oneViewSimInterval);
+              finalizeOneViewVideoDeletion(msg, contact);
+            }
+          }, 250);
+        }
+      } else {
+        let secondsLeft = 5;
+        badge.textContent = '5s left';
+        bar.style.transition = 'none';
+        bar.style.width = '100%';
+
+        if (['photo', 'png', 'gif'].includes(msg.kind)) {
+          photoStage.classList.remove('hidden');
+          photoStage.src = msg.mediaUrl || 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=700&q=85';
+        } else {
+          docStage.classList.remove('hidden');
+          document.getElementById('oneViewDocTitle').textContent = msg.fileName;
+          document.getElementById('oneViewDocMeta').textContent = `${msg.meta} · 5s One View`;
+          const docIcon = document.getElementById('oneViewDocIcon');
+          if (docIcon) docIcon.setAttribute('data-lucide', msg.kind === 'pdf' ? 'file-text' : 'folder');
+          lucide.createIcons();
+        }
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            bar.style.transition = 'width 5s linear';
+            bar.style.width = '0%';
+          });
+        });
+
+        oneViewCountdownInterval = setInterval(() => {
+          secondsLeft -= 1;
+          if (secondsLeft > 0) {
+            badge.textContent = `${secondsLeft}s left`;
+          } else {
+            clearInterval(oneViewCountdownInterval);
+            msg.viewed = true;
+            renderMessages(contact);
+            showOneViewExpiredState(msg);
+          }
+        }, 1000);
+      }
+    }
+
+    function finalizeOneViewVideoDeletion(msg, contact) {
+      msg.viewed = true;
+      msg.deleted = true;
+      msg.mediaUrl = null;
+      renderMessages(contact);
+      showOneViewExpiredState(msg);
+      showToast('1x Video finished & auto-deleted');
+    }
+
+    function showOneViewExpiredState(msg) {
+      document.getElementById('oneViewPhotoStage')?.classList.add('hidden');
+      const vid = document.getElementById('oneViewVideoStage');
+      if (vid) {
+        vid.pause();
+        vid.classList.add('hidden');
+      }
+      document.getElementById('oneViewSimVideoStage')?.classList.add('hidden');
+      document.getElementById('oneViewDocStage')?.classList.add('hidden');
+      document.getElementById('oneViewExpiredState')?.classList.remove('hidden');
+
+      const titleEl = document.getElementById('oneViewExpiredTitle');
+      const descEl = document.getElementById('oneViewExpiredDesc');
+      const badgeEl = document.getElementById('oneViewCountdownBadge');
+
+      if (msg.kind === 'video') {
+        titleEl.textContent = '1x Video Auto-Deleted';
+        descEl.textContent = 'Single-play video ended and was automatically deleted.';
+        badgeEl.textContent = 'Deleted';
+      } else {
+        titleEl.textContent = '5s One View Ended';
+        descEl.textContent = '5-second viewing window expired. Media is now locked.';
+        badgeEl.textContent = 'Expired';
+      }
+      lucide.createIcons();
+    }
+
+    function clearOneViewTimers() {
+      clearInterval(oneViewCountdownInterval);
+      clearInterval(oneViewSimInterval);
+    }
+
+    function closeOneViewViewer() {
+      const contact = contacts.find(c => c.id === activeChatId);
+      const msg = contact?.messages.find(m => m.id === activeOneViewMsgId);
+
+      if (msg && msg.oneView && !msg.viewed) {
+        msg.viewed = true;
+        if (msg.kind === 'video') {
+          msg.deleted = true;
+          msg.mediaUrl = null;
+          showToast('1x Video closed & auto-deleted');
+        } else {
+          showToast('One View item closed');
+        }
+        renderMessages(contact);
+      }
+
+      clearOneViewTimers();
+      const vid = document.getElementById('oneViewVideoStage');
+      if (vid) {
+        vid.pause();
+        vid.src = '';
+      }
+      activeOneViewMsgId = null;
+      document.getElementById('oneViewRecipientModal')?.classList.add('hidden');
+    }
+
+    function openNormalAttachmentPreview(msgId) {
+      const contact = contacts.find(c => c.id === activeChatId);
+      const msg = contact?.messages.find(m => m.id === msgId);
+      if (!msg) return;
+      showToast(`${msg.kind.toUpperCase()}: ${msg.fileName} (${msg.meta})`);
+    }
+
+    function openEmojiDrawerMode(mode) {
+      const drawer = document.getElementById('emojiDrawer');
+      const targetTab = mode === 'big' ? 'bade' : 'chote';
+      const isAlreadyOpenInSameMode = !drawer.classList.contains('hidden') && emojiSizeMode === mode;
+
+      closeAllBottomDrawers();
+      if (!isAlreadyOpenInSameMode) {
+        drawer.classList.remove('hidden');
+        setEmojiSizeMode(mode);
+        updateDockActiveState(targetTab);
+        lucide.createIcons();
+      }
+    }
+
+    function toggleBottomKeyboard() {
+      const kbDrawer = document.getElementById('virtualKeyboardDrawer');
+      const input = document.getElementById('messageInput');
+      const isCurrentlyHidden = kbDrawer.classList.contains('hidden');
+      closeAllBottomDrawers();
+      if (isCurrentlyHidden) {
+        kbDrawer.classList.remove('hidden');
+        updateDockActiveState('keyboard');
+        input.focus();
+        lucide.createIcons();
+      }
+    }
+
+    function renderVirtualKeyboard() {
+      const container = document.getElementById('qwertyRows');
+      if (!container) return;
+      const rows = [
+        ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+        ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
+        ['Z', 'X', 'C', 'V', 'B', 'N', 'M']
+      ];
+
+      container.innerHTML = rows.map((row, rIdx) => {
+        const keysHtml = row.map(k => `
+          <button type="button" onclick="typeVirtualKey('${k.toLowerCase()}')" class="flex-1 h-8 rounded-lg bg-white/10 hover:bg-white/20 active:bg-[#e5f362] active:text-black text-white text-xs font-semibold transition-colors">
+            ${k}
+          </button>
+        `).join('');
+
+        if (rIdx === 2) {
+          return `
+            <div class="flex items-center gap-1 px-1">
+              <button type="button" onclick="typeVirtualKey('?')" class="w-9 h-8 rounded-lg bg-white/5 hover:bg-white/15 text-white/80 text-xs font-semibold">?</button>
+              ${keysHtml}
+              <button type="button" onclick="backspaceVirtualKey()" class="w-10 h-8 rounded-lg bg-white/15 hover:bg-rose-500/30 text-white flex items-center justify-center">
+                <i data-lucide="delete" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          `;
+        }
+        return `<div class="flex items-center gap-1 ${rIdx === 1 ? 'px-3' : ''}">${keysHtml}</div>`;
+      }).join('') + `
+        <div class="flex items-center gap-1.5 pt-0.5">
+          <button type="button" onclick="typeVirtualKey('!')" class="w-10 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold">!</button>
+          <button type="button" onclick="typeVirtualKey(' ')" class="flex-1 h-8 rounded-lg bg-white/12 hover:bg-white/20 active:bg-white/30 text-white/75 text-[11px] font-medium">space</button>
+          <button type="button" onclick="handleSendMessage(new Event('submit'))" class="px-3.5 h-8 rounded-lg bg-[#e5f362] text-black text-[11px] font-bold">Send</button>
+        </div>
+      `;
+    }
+
+    function typeVirtualKey(char) {
+      const input = document.getElementById('messageInput');
+      if (input.value.length === 0 && /[a-z]/.test(char)) {
+        input.value += char.toUpperCase();
+      } else {
+        input.value += char;
+      }
+      input.focus();
+    }
+
+    function backspaceVirtualKey() {
+      const input = document.getElementById('messageInput');
+      input.value = input.value.slice(0, -1);
+      input.focus();
+    }
+
+    function setEmojiSizeMode(mode) {
+      emojiSizeMode = mode;
+      const smallBtn = document.getElementById('emojiModeSmall');
+      const bigBtn = document.getElementById('emojiModeBig');
+      const hintText = document.getElementById('emojiHintText');
+      const catBar = document.getElementById('stickerCategoryBar');
+
+      if (mode === 'small') {
+        smallBtn.className = 'px-2.5 py-1 rounded-full text-[10px] font-semibold bg-gradient-to-r from-[#f7d686] to-[#e5f362] text-black shadow-sm transition-all';
+        bigBtn.className = 'px-2.5 py-1 rounded-full text-[10px] font-semibold text-white/75 hover:text-white transition-all';
+        if (catBar) catBar.classList.add('hidden');
+        if (hintText) hintText.textContent = 'Adds inline to text';
+        updateDockActiveState('chote');
+      } else {
+        bigBtn.className = 'px-2.5 py-1 rounded-full text-[10px] font-semibold bg-gradient-to-r from-[#f7d686] to-[#e5f362] text-black shadow-sm transition-all';
+        smallBtn.className = 'px-2.5 py-1 rounded-full text-[10px] font-semibold text-white/75 hover:text-white transition-all';
+        if (catBar) catBar.classList.remove('hidden');
+        const activeCatObj = BIG_STICKER_CATEGORIES[activeStickerCategory];
+        if (hintText) hintText.textContent = `${activeCatObj ? activeCatObj.length : 8} animated stickers`;
+        updateDockActiveState('bade');
+      }
+      renderEmojiGrid();
+    }
+
+    function selectStickerCategory(category, btnEl) {
+      activeStickerCategory = category;
+      document.querySelectorAll('.sticker-cat-pill').forEach(pill => {
+        pill.className = 'sticker-cat-pill px-2.5 py-1 rounded-full text-[10px] font-medium bg-white/10 text-white/80 hover:bg-white/20 shrink-0 transition-all';
+      });
+      if (btnEl) {
+        btnEl.className = 'sticker-cat-pill px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#e5f362] text-black shrink-0 transition-all';
+      }
+      const hintText = document.getElementById('emojiHintText');
+      const count = BIG_STICKER_CATEGORIES[category]?.length || 0;
+      if (hintText) hintText.textContent = `${count} ${category} stickers`;
+      renderEmojiGrid();
+    }
+
+    function renderEmojiGrid() {
+      const grid = document.getElementById('emojiGrid');
+      if (!grid) return;
+
+      if (emojiSizeMode === 'small') {
+        grid.className = 'grid grid-cols-7 gap-1.5 max-h-[126px] overflow-y-auto no-scrollbar py-1';
+        grid.innerHTML = EMOJI_LIST.map(em => `
+          <button type="button" onclick="handleEmojiClick('${em}')" class="rounded-xl hover:bg-white/10 transition-transform hover:scale-110 flex items-center justify-center text-lg py-1">
+            ${em}
+          </button>
+        `).join('');
+      } else {
+        const stickers = BIG_STICKER_CATEGORIES[activeStickerCategory] || BIG_STICKER_CATEGORIES.funny;
+        grid.className = 'grid grid-cols-4 gap-2 max-h-[132px] overflow-y-auto no-scrollbar py-1';
+        grid.innerHTML = stickers.map(st => `
+          <button type="button" onclick="handleEmojiClick('${st.emoji}')" class="group flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-2xl bg-white/[0.05] hover:bg-white/[0.14] border border-white/[0.08] hover:border-[#f5d07a]/40 transition-all">
+            <span class="text-3xl leading-none ${st.anim}">${st.emoji}</span>
+            <span class="text-[9px] font-semibold text-amber-100/80 group-hover:text-[#e5f362] tracking-tight">${st.label}</span>
+          </button>
+        `).join('');
+      }
+    }
+
+    function handleEmojiClick(emoji) {
+      if (emojiSizeMode === 'small') {
+        const input = document.getElementById('messageInput');
+        input.value += emoji;
+        input.focus();
+      } else {
+        sendBigEmojiMessage(emoji);
+        closeAllBottomDrawers();
+      }
+    }
+
+    function sendBigEmojiMessage(emoji) {
+      const contact = contacts.find(c => c.id === activeChatId);
+      contact.messages.push({
+        id: 'em-' + Date.now(),
+        type: 'big-emoji',
+        sender: 'me',
+        emoji,
+        time: 'Just Now'
+      });
+      contact.lastTime = 'Just Now';
+      renderMessages(contact);
+      renderChatList();
+    }
+
+    function isPureEmojiMessage(str) {
+      const trimmed = str.trim();
+      const emojiRegex = /^(?:\p{Extended_Pictographic}|\uFE0F|\u200D){1,3}$/u;
+      return emojiRegex.test(trimmed);
+    }
+
+    // All-Language Message Translation with UPPER search inside dropdown menu
+    function toggleLanguagePicker() {
+      const popover = document.getElementById('languagePickerPopover');
+      if (!popover) return;
+      const isHidden = popover.classList.contains('hidden');
+      if (isHidden) {
+        popover.classList.remove('hidden');
+        const searchEl = document.getElementById('langSearchInput');
+        if (searchEl) {
+          searchEl.value = '';
+          renderLanguageOptions('');
+          setTimeout(() => searchEl.focus(), 40);
+        }
+        lucide.createIcons();
+      } else {
+        closeLanguagePicker();
+      }
+    }
+
+    function closeLanguagePicker() {
+      document.getElementById('languagePickerPopover')?.classList.add('hidden');
+    }
+
+    function updateLanguageHeaderBadge() {
+      const info = LANGUAGES[targetTranslateLang] || LANGUAGES.hi;
+      const flagEl = document.getElementById('currentLangFlag');
+      const shortEl = document.getElementById('currentLangShort');
+      if (flagEl) flagEl.textContent = info.flag;
+      if (shortEl) shortEl.textContent = info.name;
+    }
+
+    function renderLanguageOptions(filterText = '') {
+      const listEl = document.getElementById('languageOptionsList');
+      if (!listEl) return;
+      const q = (filterText || '').trim().toLowerCase();
+
+      const entries = Object.entries(LANGUAGES).filter(([code, info]) => {
+        if (!q) return true;
+        return (
+          info.name.toLowerCase().includes(q) ||
+          info.native.toLowerCase().includes(q) ||
+          info.region.toLowerCase().includes(q) ||
+          code.toLowerCase().includes(q)
+        );
+      });
+
+      if (entries.length === 0) {
+        listEl.innerHTML = `<div class="py-6 text-center text-[11px] text-white/45">No matching language</div>`;
+        return;
+      }
+
+      listEl.innerHTML = entries.map(([code, info]) => {
+        const isSelected = code === targetTranslateLang;
+        return `
+          <button
+            type="button"
+            onclick="onTargetLangChange('${code}'); closeLanguagePicker();"
+            class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-left transition-all ${
+              isSelected
+                ? 'bg-[#e5f362]/20 border border-[#e5f362]/50 text-[#e5f362]'
+                : 'hover:bg-white/10 border border-transparent text-white/90'
+            }"
+          >
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-sm shrink-0">${info.flag}</span>
+              <div class="min-w-0">
+                <div class="text-[11px] font-semibold truncate leading-tight">${info.name}</div>
+                <div class="text-[9.5px] text-white/50 truncate leading-tight">${info.native} · ${info.region}</div>
+              </div>
+            </div>
+            ${isSelected ? '<i data-lucide="check" class="w-3.5 h-3.5 text-[#e5f362] shrink-0"></i>' : ''}
+          </button>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function translateTextToLanguage(text, langCode) {
+      if (TRANSLATION_BANK[text] && TRANSLATION_BANK[text][langCode]) {
+        return TRANSLATION_BANK[text][langCode];
+      }
+
+      const info = LANGUAGES[langCode] || { name: langCode.toUpperCase(), native: langCode, flag: '🌐' };
+
+      if (langCode === 'hinglish') {
+        const romanized = text
+          .replace(/\bhello\b|\bhi\b|\bhey\b/gi, 'Hey')
+          .replace(/\bhow are you\b/gi, 'aap kaise ho')
+          .replace(/\bgood morning\b/gi, 'suprabhat')
+          .replace(/\bthank you\b|\bthanks\b/gi, 'dhanyavaad')
+          .replace(/\byes\b/gi, 'haan')
+          .replace(/\bno\b/gi, 'nahi')
+          .replace(/\bplease\b/gi, 'kripya')
+          .replace(/\bcoffee\b/gi, 'coffee')
+          .replace(/\bweekend\b/gi, 'weekend');
+        return `${info.flag} [Hinglish]: ${romanized}`;
+      }
+
+      if (langCode === 'hi') {
+        let converted = text;
+        let matched = false;
+        const replacements = [
+          [/\bhello\b|\bhi\b|\bhey\b/gi, 'नमस्ते'],
+          [/\bhow are you\b/gi, 'आप कैसे हैं'],
+          [/\bgood morning\b/gi, 'सुप्रभात'],
+          [/\bthank you\b|\bthanks\b/gi, 'धन्यवाद'],
+          [/\bok\b|\bokay\b/gi, 'ठीक है'],
+          [/\byes\b/gi, 'हाँ'],
+          [/\bno\b/gi, 'नहीं'],
+          [/\blove\b/gi, 'प्यार'],
+          [/\bcall me\b/gi, 'मुझे कॉल करें']
+        ];
+        replacements.forEach(([pattern, rep]) => {
+          if (pattern.test(converted)) {
+            converted = converted.replace(pattern, rep);
+            matched = true;
+          }
+        });
+        return matched ? converted : `${info.flag} [हिन्दी]: "${text}"`;
+      }
+
+      return `${info.flag} [${info.name} · ${info.native}]: "${text}"`;
+    }
+
+    function toggleMessageTranslation(msgId) {
+      const contact = contacts.find(c => c.id === activeChatId);
+      const msg = contact?.messages.find(m => m.id === msgId);
+      if (!msg || msg.type !== 'text') return;
+
+      if (msg.translatedTo === targetTranslateLang) {
+        msg.translatedTo = null;
+        msg.translatedText = null;
+      } else {
+        msg.translatedTo = targetTranslateLang;
+        msg.translatedText = translateTextToLanguage(msg.text, targetTranslateLang);
+      }
+      renderMessages(contact);
+    }
+
+    function onTargetLangChange(newLang) {
+      if (!LANGUAGES[newLang]) return;
+      targetTranslateLang = newLang;
+      updateLanguageHeaderBadge();
+      const contact = contacts.find(c => c.id === activeChatId);
+      if (!contact) return;
+
+      contact.messages.forEach(msg => {
+        if (msg.type === 'text' && msg.translatedTo) {
+          msg.translatedTo = newLang;
+          msg.translatedText = translateTextToLanguage(msg.text, newLang);
+        }
+      });
+      renderMessages(contact);
+      showToast(`Translate language: ${LANGUAGES[newLang].flag} ${LANGUAGES[newLang].name}`);
+    }
+
+    // Voice & Video Call Overlay
+    function startCall(type) {
+      stopAudioPlayback();
+      dismissCaptureCurtain();
+      activeCallType = type;
+      isCallMuted = false;
+      isCallVideoOn = (type === 'video');
+      callSeconds = 0;
+
+      const contact = contacts.find(c => c.id === activeChatId);
+      const overlay = document.getElementById('callOverlay');
+      const statusBar = document.getElementById('iosStatusBar');
+
+      document.getElementById('callContactName').textContent = contact.fullName;
+      document.getElementById('callCenterAvatar').src = contact.avatar;
+      document.getElementById('videoRemoteFeed').src = contact.videoFeed || contact.avatar;
+      document.getElementById('callTimerText').textContent = 'Ringing...';
+
+      updateCallVisualMode();
+
+      overlay.classList.remove('hidden');
+      statusBar.classList.remove('text-black');
+      statusBar.classList.add('text-white');
+      lucide.createIcons();
+
+      playCallRingChime();
+
+      clearInterval(callTimerInterval);
+      setTimeout(() => {
+        if (!activeCallType) return;
+        document.getElementById('callTimerText').textContent = '00:01 • Connected';
+        callTimerInterval = setInterval(() => {
+          callSeconds++;
+          const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+          const s = String(callSeconds % 60).padStart(2, '0');
+          document.getElementById('callTimerText').textContent = `${m}:${s} • MEEi Encrypted`;
+        }, 1000);
+      }, 1400);
+    }
+
+    function updateCallVisualMode() {
+      const badge = document.getElementById('callModeBadge');
+      const remoteFeed = document.getElementById('videoRemoteFeed');
+      const remoteGrad = document.getElementById('videoGradientOverlay');
+      const centerAvatar = document.getElementById('voiceCallCenterpiece');
+      const pipSelf = document.getElementById('pipSelfPreview');
+
+      if (isCallVideoOn) {
+        badge.textContent = 'MEEi HD Video Call';
+        remoteFeed.classList.remove('hidden');
+        remoteGrad.classList.remove('hidden');
+        centerAvatar.classList.add('opacity-0', 'pointer-events-none');
+        pipSelf.classList.remove('hidden');
+      } else {
+        badge.textContent = 'MEEi HD Voice Call';
+        remoteFeed.classList.add('hidden');
+        remoteGrad.classList.add('hidden');
+        centerAvatar.classList.remove('opacity-0', 'pointer-events-none');
+        pipSelf.classList.add('hidden');
+      }
+    }
+
+    function toggleCallMute() {
+      isCallMuted = !isCallMuted;
+      const btn = document.getElementById('callMuteBtn').firstElementChild;
+      btn.className = isCallMuted
+        ? 'w-11 h-11 rounded-full bg-rose-500 text-white flex items-center justify-center transition-all'
+        : 'w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-all';
+      showToast(isCallMuted ? 'Microphone Muted' : 'Microphone Active');
+    }
+
+    function toggleCallVideo() {
+      isCallVideoOn = !isCallVideoOn;
+      updateCallVisualMode();
+      showToast(isCallVideoOn ? 'Switched to Video Call' : 'Switched to Voice Call');
+    }
+
+    function toggleCallSpeaker() {
+      showToast('HD Speaker Active');
+    }
+
+    function endCall() {
+      activeCallType = null;
+      dismissCaptureCurtain();
+      clearInterval(callTimerInterval);
+      document.getElementById('callOverlay').classList.add('hidden');
+      updateDockActiveState(null);
+      const statusBar = document.getElementById('iosStatusBar');
+      const isChatOpen = !document.getElementById('chatScreen').classList.contains('translate-x-full');
+      statusBar.classList.toggle('text-white', isChatOpen);
+      statusBar.classList.toggle('text-black', !isChatOpen);
+      showToast('Call Ended');
+    }
+
+    function playCallRingChime() {
+      try {
+        ensureAudioContext();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        [523.25, 659.25].forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.16);
+          gain.gain.setValueAtTime(0.001, now + i * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.1, now + i * 0.16 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.16 + 0.35);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.16);
+          osc.stop(now + i * 0.16 + 0.38);
+        });
+      } catch (e) {}
+    }
+
+    // Stories, Chat List & Messages Rendering
+    function renderStories() {
+      const storiesRow = document.getElementById('storiesRow');
+      const storyOrder = ['adison', 'charlie', 'james', 'kayla', 'ashlynn'];
+
+      storiesRow.innerHTML = storyOrder.map((id) => {
+        const contact = contacts.find(c => c.id === id);
+        if (!contact) return '';
+        const idx = contacts.findIndex(c => c.id === id);
+        return `
+          <button type="button" onclick="openStory(${idx})" class="flex flex-col items-center gap-1.5 shrink-0 group">
+            <div class="w-[58px] h-[58px] rounded-full p-[2px] bg-white/85 group-hover:scale-105 transition-transform shadow-sm">
+              <img
+                src="${contact.avatar}"
+                alt="${contact.shortName}"
+                onerror="this.src='https://placehold.co/120x120/6d7187/ffffff?text=${contact.shortName[0]}'"
+                class="w-full h-full rounded-full object-cover"
+              />
+            </div>
+            <span class="text-[11px] font-medium text-white/95 tracking-tight">${contact.shortName}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderChatList() {
+      const chatListEl = document.getElementById('chatList');
+      const emptyEl = document.getElementById('emptySearchState');
+
+      const filtered = contacts.filter(c => {
+        const lastMsgObj = c.messages[c.messages.length - 1];
+        const previewText = lastMsgObj?.type === 'voice' ? 'Voice message' :
+                            lastMsgObj?.type === 'big-emoji' ? lastMsgObj.emoji :
+                            (lastMsgObj?.text || '');
+        const matchesSearch = c.fullName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                              previewText.toLowerCase().includes(searchQuery.toLowerCase());
+        if (!matchesSearch) return false;
+        if (currentFilter === 'online') return c.online;
+        if (currentFilter === 'voice') return c.messages.some(m => m.type === 'voice');
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        chatListEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      const subTextClass = isDarkAppTheme ? 'text-white/55' : 'text-slate-500';
+      const timeTextClass = isDarkAppTheme ? 'text-white/40' : 'text-slate-400';
+      const ringColor = isDarkAppTheme ? 'ring-[#08080a]' : 'ring-white';
+      const hoverRow = isDarkAppTheme ? 'hover:bg-white/[0.05]' : 'hover:bg-slate-100';
+
+      chatListEl.innerHTML = filtered.map(contact => {
+        const lastMsgObj = contact.messages[contact.messages.length - 1];
+        let previewHtml = 'Tap to chat';
+        if (lastMsgObj) {
+          if (lastMsgObj.type === 'voice') {
+            previewHtml = `<span class="inline-flex items-center gap-1 text-[#e5f362] font-medium">🎤 Voice message (${lastMsgObj.duration})</span>`;
+          } else if (lastMsgObj.type === 'big-emoji') {
+            previewHtml = `${lastMsgObj.emoji} Sent a big emoji`;
+          } else if (lastMsgObj.type === 'attachment') {
+            previewHtml = lastMsgObj.oneView ? `👁️ 1x One View ${lastMsgObj.kind.toUpperCase()}` : `📎 ${lastMsgObj.fileName}`;
+          } else {
+            previewHtml = lastMsgObj.text;
+          }
+        }
+
+        return `
+          <div onclick="openChat('${contact.id}')" class="flex items-center gap-3.5 py-3.5 px-1.5 -mx-1.5 rounded-2xl cursor-pointer transition-colors ${hoverRow} active:scale-[0.99]">
+            <div class="relative shrink-0">
+              <img
+                src="${contact.avatar}"
+                alt="${contact.fullName}"
+                onerror="this.src='https://placehold.co/120x120/27272a/ffffff?text=${contact.shortName[0]}'"
+                class="w-[50px] h-[50px] rounded-full object-cover"
+              />
+              ${contact.online ? `<span class="w-3 h-3 rounded-full bg-[#38c96a] ring-2 ${ringColor} absolute bottom-0 right-0"></span>` : ''}
+            </div>
+
+            <div class="flex-1 min-w-0">
+              <div class="flex items-baseline justify-between gap-2 mb-0.5">
+                <h4 class="text-[15.5px] font-semibold truncate tracking-tight">${contact.fullName}</h4>
+                <span class="text-[11px] ${timeTextClass} shrink-0">${contact.lastTime}</span>
+              </div>
+              <p class="text-[12.5px] ${subTextClass} truncate leading-snug">${previewHtml}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderMessages(contact) {
+      const feed = document.getElementById('messagesFeed');
+      const targetLangInfo = LANGUAGES[targetTranslateLang] || LANGUAGES.hi;
+
+      feed.innerHTML = contact.messages.map(m => {
+        const isMe = m.sender === 'me';
+
+        if (m.type === 'attachment') {
+          const isVisual = ['photo', 'png', 'gif', 'video'].includes(m.kind);
+          const bubbleTone = isMe
+            ? 'bg-[#1a1c26] border border-[#f5d07a]/25 text-white'
+            : 'bg-[#171820] border border-white/10 text-white';
+
+          if (m.oneView && (m.deleted || m.viewed)) {
+            const statusText = m.kind === 'video' ? '1x Video · Auto-Deleted' : '1x One View · Viewed (5s Expired)';
+            return `
+              <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+                <button
+                  type="button"
+                  onclick="openOneViewRecipientPreview('${m.id}')"
+                  class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl bg-white/[0.04] border border-white/10 text-white/50 text-xs hover:bg-white/[0.07] transition-all"
+                >
+                  <i data-lucide="${m.kind === 'video' ? 'trash-2' : 'eye-off'}" class="w-4 h-4 text-rose-400 shrink-0"></i>
+                  <span class="font-medium">${statusText}</span>
+                </button>
+                <span class="text-[10px] text-white/35 mt-1 px-1">${m.time}</span>
+              </div>
+            `;
+          }
+
+          if (m.oneView) {
+            const ruleBadge = m.kind === 'video' ? '1x Watch · Auto-Delete' : '5s Timer · One View';
+            const docIconName = m.kind === 'pdf' ? 'file-text' : 'folder';
+            return `
+              <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+                <div
+                  onclick="openOneViewRecipientPreview('${m.id}')"
+                  class="cursor-pointer max-w-[82%] w-[238px] p-3 rounded-2xl ${isMe ? 'rounded-br-sm' : 'rounded-bl-sm'} bg-gradient-to-br from-[#232638] to-[#141620] border border-[#e5f362]/50 shadow-[0_8px_24px_rgba(229,243,98,0.12)] hover:border-[#e5f362] transition-all"
+                >
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#e5f362] text-black text-[9.5px] font-extrabold uppercase">
+                      <i data-lucide="eye-off" class="w-2.5 h-2.5"></i>
+                      <span>1x One View</span>
+                    </span>
+                    <span class="text-[9.5px] font-mono text-[#e5f362]">${ruleBadge}</span>
+                  </div>
+
+                  <div class="flex items-center gap-2.5 bg-black/45 rounded-xl p-2 border border-white/10">
+                    <div class="w-9 h-9 rounded-lg bg-[#e5f362]/15 text-[#e5f362] flex items-center justify-center shrink-0">
+                      <i data-lucide="${isVisual ? (m.kind === 'video' ? 'film' : 'image') : docIconName}" class="w-4 h-4"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <div class="text-xs font-semibold text-white truncate">${m.fileName}</div>
+                      <div class="text-[10px] text-white/60 truncate">Tap to open recipient view</div>
+                    </div>
+                  </div>
+                </div>
+                <span class="text-[10px] text-white/35 mt-1 px-1">${m.time}</span>
+              </div>
+            `;
+          }
+
+          const iconMap = {
+            photo: 'image',
+            png: 'file-image',
+            gif: 'sparkles',
+            video: 'film',
+            pdf: 'file-text',
+            file: 'file'
+          };
+
+          return `
+            <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+              <div
+                onclick="openNormalAttachmentPreview('${m.id}')"
+                class="cursor-pointer max-w-[82%] w-[236px] p-2.5 rounded-2xl ${isMe ? 'rounded-br-sm' : 'rounded-bl-sm'} ${bubbleTone} transition-all"
+              >
+                ${isVisual && m.mediaUrl ? `
+                  <div class="relative h-28 w-full rounded-xl overflow-hidden mb-2 bg-black/50">
+                    <img src="${m.mediaUrl}" alt="${m.fileName}" class="w-full h-full object-cover" />
+                    <span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/70 text-[9px] font-bold uppercase text-[#e5f362]">${m.kind}</span>
+                  </div>
+                ` : ''}
+                <div class="flex items-center gap-2.5">
+                  <div class="w-9 h-9 rounded-xl bg-white/10 text-[#e5f362] flex items-center justify-center shrink-0">
+                    <i data-lucide="${iconMap[m.kind] || 'file'}" class="w-4 h-4"></i>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-xs font-semibold text-white truncate">${m.fileName}</div>
+                    <div class="text-[10px] text-white/55 truncate">${m.meta}</div>
+                  </div>
+                </div>
+              </div>
+              <span class="text-[10px] text-white/35 mt-1 px-1">${m.time}</span>
+            </div>
+          `;
+        }
+
+        if (m.type === 'big-emoji') {
+          const animCls = getStickerAnimClass(m.emoji);
+          return `
+            <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} py-1">
+              <div class="text-[58px] leading-none select-none px-2 ${animCls}">
+                ${m.emoji}
+              </div>
+              <span class="text-[10px] text-white/35 mt-1 px-1">${m.time}</span>
+            </div>
+          `;
+        }
+
+        if (m.type === 'voice') {
+          const isSelected = selectedVoiceId === m.id;
+          const isPlayingThis = isSelected && isAudioPlaying;
+          const selectedRing = isSelected
+            ? 'ring-2 ring-[#e5f362] shadow-[0_0_24px_rgba(229,243,98,0.28)] scale-[1.01]'
+            : 'border border-white/10 hover:border-white/25';
+
+          const bubbleBg = isMe
+            ? 'bg-gradient-to-tr from-[#9c9ab5] to-[#a8c6c2] text-slate-950'
+            : 'bg-[#181922] text-white';
+
+          const barsHtml = (m.bars || [40, 70, 50, 90, 60, 80, 45, 75, 95, 55, 40, 85, 65, 50]).map((h, idx) => `
+            <span
+              class="w-[2.5px] rounded-full transition-all ${isMe ? 'bg-slate-900/75' : isSelected ? 'bg-[#e5f362]' : 'bg-white/65'} ${isPlayingThis ? 'eq-active' : ''}"
+              style="height: ${Math.max(22, h)}%; animation-delay: ${(idx % 5) * 0.08}s"
+            ></span>
+          `).join('');
+
+          return `
+            <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+              <div
+                onclick="toggleSelectAndPlayVoice('${m.id}')"
+                title="Tap once to select & play audio"
+                class="relative overflow-hidden cursor-pointer max-w-[84%] w-[248px] px-3.5 py-2.5 rounded-2xl ${isMe ? 'rounded-br-sm' : 'rounded-bl-sm'} ${bubbleBg} ${selectedRing} transition-all duration-200"
+              >
+                <div
+                  id="voice-progress-${m.id}"
+                  class="absolute inset-y-0 left-0 ${isMe ? 'bg-black/15' : 'bg-[#e5f362]/15'} pointer-events-none transition-all duration-75"
+                  style="width: ${isPlayingThis ? audioProgressPercent : 0}%"
+                ></div>
+
+                <div class="relative z-10 flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-full ${isMe ? 'bg-black/85 text-[#e5f362]' : isSelected ? 'bg-[#e5f362] text-black' : 'bg-white/15 text-white'} flex items-center justify-center shrink-0 shadow-sm">
+                    <i data-lucide="${isPlayingThis ? 'pause' : 'play'}" class="w-3.5 h-3.5 fill-current"></i>
+                  </div>
+
+                  <div class="flex-1 flex items-center justify-between gap-[2px] h-6">
+                    ${barsHtml}
+                  </div>
+
+                  <span class="font-mono text-[10.5px] font-bold shrink-0 ${isMe ? 'text-slate-900' : 'text-white/85'}">
+                    ${m.duration}
+                  </span>
+                </div>
+
+                <div class="relative z-10 mt-1.5 pt-1 border-t ${isMe ? 'border-black/10 text-slate-900/80' : 'border-white/10 text-white/65'} flex items-center justify-between text-[10px]">
+                  <span class="truncate">${isSelected ? '🔊 Selected • Playing Audio...' : (m.transcript || 'Tap to select & listen')}</span>
+                  ${isSelected ? '<span class="ml-1 font-bold uppercase tracking-wider text-[9px] px-1.5 py-0.5 rounded bg-black/20">Selected</span>' : ''}
+                </div>
+              </div>
+              <span class="text-[10px] text-white/35 mt-1 px-1">${m.time}</span>
+            </div>
+          `;
+        }
+
+        const isTranslated = Boolean(m.translatedTo && m.translatedText);
+
+        return `
+          <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+            <div class="max-w-[82%] px-3.5 py-2.5 rounded-2xl text-[13px] leading-relaxed ${
+              isMe
+                ? 'bg-gradient-to-tr from-[#9c9ab5] to-[#a8c6c2] text-slate-950 font-medium rounded-br-sm shadow-md'
+                : 'bg-[#171820] text-white border border-white/10 rounded-bl-sm'
+            }">
+              <div>${isTranslated ? m.translatedText : m.text}</div>
+
+              ${isTranslated ? `
+                <div class="mt-1.5 pt-1.5 border-t ${isMe ? 'border-black/15 text-slate-800' : 'border-white/10 text-white/60'} text-[11px] italic">
+                  Original: ${m.text}
+                </div>
+              ` : ''}
+
+              <div class="mt-1.5 flex items-center justify-end">
+                <button
+                  type="button"
+                  onclick="toggleMessageTranslation('${m.id}')"
+                  class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full transition-all ${
+                    isMe
+                      ? 'bg-black/10 hover:bg-black/20 text-slate-900'
+                      : 'bg-white/10 hover:bg-white/15 text-[#e5f362]'
+                  }"
+                >
+                  <i data-lucide="languages" class="w-2.5 h-2.5"></i>
+                  <span>${isTranslated ? 'Show Original' : `Translate (${targetLangInfo.name})`}</span>
+                </button>
+              </div>
+            </div>
+            <span class="text-[10px] text-white/35 mt-1 px-1">${m.time}</span>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function handleSendMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('messageInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = '';
+      closeAllBottomDrawers();
+
+      if (isPureEmojiMessage(text)) {
+        sendBigEmojiMessage(text);
+        return;
+      }
+
+      const contact = contacts.find(c => c.id === activeChatId);
+      contact.messages.push({
+        id: 'txt-' + Date.now(),
+        type: 'text',
+        sender: 'me',
+        text,
+        time: 'Just Now',
+        translatedTo: null
+      });
+      contact.lastTime = 'Just Now';
+
+      renderMessages(contact);
+      renderChatList();
+
+      const feed = document.getElementById('messagesFeed');
+      const typingId = 'typing-' + Date.now();
+      feed.insertAdjacentHTML('beforeend', `
+        <div id="${typingId}" class="flex items-start">
+          <div class="bg-[#171820] border border-white/10 px-3.5 py-2.5 rounded-2xl rounded-bl-sm flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-white/70 dot-1"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-white/70 dot-2"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-white/70 dot-3"></span>
+          </div>
+        </div>
+      `);
+      feed.scrollTop = feed.scrollHeight;
+
+      const replies = [
+        "That sounds awesome! Let's lock it in ✨",
+        "¡Me encanta! Nos vemos pronto en MEEi 🙌",
+        "Totally agree, love how smooth this chat is!",
+        "Sounds great! Talk soon ☕"
+      ];
+      const randomReply = replies[Math.floor(Math.random() * replies.length)];
+
+      setTimeout(() => {
+        const typingEl = document.getElementById(typingId);
+        if (typingEl) typingEl.remove();
+        contact.messages.push({
+          id: 'rep-' + Date.now(),
+          type: 'text',
+          sender: 'them',
+          text: randomReply,
+          time: 'Just Now',
+          translatedTo: null
+        });
+        contact.lastTime = 'Just Now';
+        renderMessages(contact);
+        renderChatList();
+      }, 1100);
+    }
+
+    function filterChats(val) {
+      searchQuery = val;
+      renderChatList();
+    }
+
+    function resetSearch() {
+      searchQuery = '';
+      document.getElementById('searchInput').value = '';
+      renderChatList();
+    }
+
+    function toggleQuickFilter() {
+      const bar = document.getElementById('quickFilterBar');
+      const icon = document.getElementById('chevronIcon');
+      bar.classList.toggle('hidden');
+      icon.classList.toggle('rotate-180');
+    }
+
+    function setFilterTag(tag, btnEl) {
+      currentFilter = tag;
+      document.querySelectorAll('.filter-chip').forEach(btn => {
+        btn.classList.remove('bg-black/75', 'font-semibold');
+        btn.classList.add('bg-white/25');
+      });
+      if (btnEl) {
+        btnEl.classList.remove('bg-white/25');
+        btnEl.classList.add('bg-black/75', 'font-semibold');
+      }
+      renderChatList();
+    }
+
+    function switchScreen(screenName) {
+      const homeScreen = document.getElementById('homeScreen');
+      const chatScreen = document.getElementById('chatScreen');
+      const statusBar = document.getElementById('iosStatusBar');
+      const navHome = document.getElementById('nav-home');
+      const navChat = document.getElementById('nav-chat');
+
+      if (screenName === 'home') {
+        chatScreen.classList.add('translate-x-full', 'opacity-0', 'pointer-events-none');
+        homeScreen.classList.remove('-translate-x-8', 'opacity-60');
+        statusBar.classList.remove('text-white');
+        statusBar.classList.add('text-black');
+
+        navHome.className = 'px-3 py-1.5 rounded-full text-[11px] font-medium transition-all bg-white text-slate-900 shadow-sm';
+        navChat.className = 'px-3 py-1.5 rounded-full text-[11px] font-medium text-white/85 hover:text-white transition-all';
+      } else if (screenName === 'chat') {
+        homeScreen.classList.add('-translate-x-8', 'opacity-60');
+        chatScreen.classList.remove('translate-x-full', 'opacity-0', 'pointer-events-none');
+        statusBar.classList.remove('text-black');
+        statusBar.classList.add('text-white');
+
+        navChat.className = 'px-3 py-1.5 rounded-full text-[11px] font-medium transition-all bg-white text-slate-900 shadow-sm';
+        navHome.className = 'px-3 py-1.5 rounded-full text-[11px] font-medium text-white/85 hover:text-white transition-all';
+      }
+    }
+
+    function openChat(contactId) {
+      activeChatId = contactId;
+      const contact = contacts.find(c => c.id === contactId);
+      if (!contact) return;
+
+      document.getElementById('threadAvatar').src = contact.avatar;
+      document.getElementById('threadName').textContent = contact.fullName;
+      document.getElementById('threadStatus').textContent = contact.online ? 'Active now' : `Last seen ${contact.lastTime}`;
+      document.getElementById('threadStatus').className = contact.online ? 'text-[10.5px] text-emerald-400 font-medium' : 'text-[10.5px] text-white/45';
+      document.getElementById('threadOnlineDot').style.display = contact.online ? 'block' : 'none';
+
+      renderMessages(contact);
+      renderChatList();
+      switchScreen('chat');
+      lucide.createIcons();
+    }
+
+    function openStory(index) {
+      currentStoryIndex = index;
+      document.getElementById('storyOverlay').classList.remove('hidden');
+      renderStoryContent();
+    }
+
+    function renderStoryContent() {
+      const contact = contacts[currentStoryIndex];
+      if (!contact) return closeStory();
+
+      document.getElementById('storyUserAvatar').src = contact.avatar;
+      document.getElementById('storyUserName').textContent = contact.fullName;
+      document.getElementById('storyTime').textContent = contact.storyTime;
+      document.getElementById('storyImage').src = contact.storyImg;
+      document.getElementById('storyCaption').textContent = contact.storyCaption;
+
+      const progContainer = document.getElementById('storyProgressContainer');
+      progContainer.innerHTML = contacts.map((_, idx) => `
+        <div class="h-1 flex-1 bg-white/25 rounded-full overflow-hidden">
+          <div class="h-full bg-white ${idx < currentStoryIndex ? 'w-full' : idx === currentStoryIndex ? 'animate-story-progress' : 'w-0'}"></div>
+        </div>
+      `).join('');
+
+      clearTimeout(storyTimer);
+      storyTimer = setTimeout(() => nextStory(), 4000);
+      lucide.createIcons();
+    }
+
+    function nextStory() {
+      if (currentStoryIndex < contacts.length - 1) {
+        currentStoryIndex++;
+        renderStoryContent();
+      } else {
+        closeStory();
+      }
+    }
+
+    function prevStory() {
+      if (currentStoryIndex > 0) {
+        currentStoryIndex--;
+        renderStoryContent();
+      }
+    }
+
+    function closeStory() {
+      clearTimeout(storyTimer);
+      document.getElementById('storyOverlay').classList.add('hidden');
+    }
+
+    function sendStoryReply() {
+      const input = document.getElementById('storyReplyInput');
+      const text = input.value.trim();
+      if (!text) return;
+      const contact = contacts[currentStoryIndex];
+      contact.messages.push({
+        id: 'sr-' + Date.now(),
+        type: 'text',
+        sender: 'me',
+        text: `Replied to story: "${text}"`,
+        time: 'Just Now',
+        translatedTo: null
+      });
+      contact.lastTime = 'Just Now';
+      input.value = '';
+      closeStory();
+      openChat(contact.id);
+    }
+
+    function openAddContactModal() {
+      document.getElementById('addContactModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeAddContactModal() {
+      document.getElementById('addContactModal').classList.add('hidden');
+    }
+
+    function handleAddContact(e) {
+      e.preventDefault();
+      const name = document.getElementById('newContactName').value.trim();
+      const msg = document.getElementById('newContactMsg').value.trim();
+      if (!name || !msg) return;
+
+      const shortName = name.split(' ')[0];
+      const newId = 'user-' + Date.now();
+      contacts.unshift({
+        id: newId,
+        shortName,
+        fullName: name,
+        avatar: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=200&q=80',
+        videoFeed: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=800&q=85',
+        storyImg: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=600&q=80',
+        storyCaption: 'Connected via MEEi 👋',
+        storyTime: 'Just Now',
+        online: true,
+        lastTime: 'Just Now',
+        messages: [{ id: 'init-' + Date.now(), type: 'text', sender: 'them', text: msg, time: 'Just Now', translatedTo: null }]
+      });
+
+      document.getElementById('newContactName').value = '';
+      document.getElementById('newContactMsg').value = '';
+      closeAddContactModal();
+      renderStories();
+      renderChatList();
+      showToast(`Added ${name}`);
+    }
+
+    function toggleThemeMode() {
+      isDarkAppTheme = !isDarkAppTheme;
+      const container = document.getElementById('chatListContainer');
+      const screen = document.getElementById('phoneScreen');
+      const label = document.getElementById('themeLabel');
+
+      if (isDarkAppTheme) {
+        container.classList.remove('bg-white', 'text-slate-900');
+        container.classList.add('bg-[#08080a]', 'text-white');
+        screen.classList.remove('bg-white');
+        screen.classList.add('bg-[#08080a]');
+        label.textContent = 'Dark OLED';
+      } else {
+        container.classList.remove('bg-[#08080a]', 'text-white');
+        container.classList.add('bg-white', 'text-slate-900');
+        screen.classList.remove('bg-[#08080a]');
+        screen.classList.add('bg-white');
+        label.textContent = 'Light UI';
+      }
+      renderChatList();
+    }
+
+    function toggleInspector() {
+      document.getElementById('specPanel').classList.toggle('hidden');
+      lucide.createIcons();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('inAppToast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2200);
+    }
+
+    function toggleBookmark() {
+      const btn = document.getElementById('bookmarkBtn');
+      btn.classList.toggle('text-[#e5f362]');
+      btn.classList.toggle('text-white/40');
+    }
+  </script>
+</body>
+</html>
