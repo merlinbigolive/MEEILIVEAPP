@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEEi Admin &amp; SA Control Panel · Android 5G Preview</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            espresso: {
+              950: '#120E0C',
+              900: '#171311',
+              850: '#1E1916',
+              800: '#241E1A',
+              750: '#2C2520',
+              700: '#352C26',
+            },
+            gold: {
+              light: '#FFF0B8',
+              mid: '#E6B84C',
+              deep: '#9E6F1B',
+            },
+            cream: {
+              50: '#FFF8EB',
+              200: '#EBD9BE',
+              400: '#B8A286',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #2c2219 0%, #120e0c 68%);
+      color: #fff8eb;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .gold-border { border: 1px solid rgba(230, 184, 76, 0.35); }
+    .warm-border { border: 1px solid rgba(255, 240, 184, 0.14); }
+    .gold-shine-grad {
+      background: linear-gradient(115deg, #b88424 0%, #e6b84c 32%, #fff0b8 50%, #e6b84c 68%, #9e6f1b 100%);
+      background-size: 220% 100%;
+      color: #241604;
+      animation: goldSweep 3.4s ease-in-out infinite;
+    }
+    @keyframes goldSweep {
+      0% { background-position: 100% 0; }
+      50% { background-position: 0% 0; }
+      100% { background-position: 100% 0; }
+    }
+    .marquee-track {
+      display: inline-block;
+      white-space: nowrap;
+      animation: marqueeMedium 14s linear infinite;
+    }
+    @keyframes marqueeMedium {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-3 sm:p-5">
+  <div class="w-full max-w-[430px] rounded-[38px] bg-espresso-900 gold-border shadow-2xl overflow-hidden flex flex-col relative">
+    <!-- Top Android 5G Header -->
+    <header class="px-4 pt-3.5 pb-2.5 bg-espresso-850 warm-border space-y-2.5">
+      <div class="flex items-center justify-between text-[10px] font-bold text-cream-400">
+        <span>MEEi ADMIN &amp; SA · 5G</span>
+        <span id="roleModeBadge" class="px-2 py-0.5 rounded-full gold-shine-grad text-[9px] font-extrabold">
+          INDIA SA (MASTER)
+        </span>
+      </div>
+
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h1 id="headerTitle" class="text-sm font-extrabold text-cream-50 truncate">
+            MEEi SA Control · India Master
+          </h1>
+          <p id="headerSub" class="text-[10px] text-cream-400 truncate">
+            Full Global &amp; Country Control · All 196 Countries + Global
+          </p>
+        </div>
+        <button type="button" onclick="toggleOperatorMode()" class="px-2.5 py-1.5 rounded-xl bg-espresso-950 gold-border text-[10px] font-extrabold text-gold-light shrink-0">
+          Switch SA / Country
+        </button>
+      </div>
+
+      <!-- Country Scope Selector across all 196 countries + GLOBAL -->
+      <div class="space-y-1.5">
+        <input
+          id="countrySearchInput"
+          oninput="state.countrySearch = this.value; renderCountryPicker();"
+          placeholder="Search all 196 countries or GLOBAL..."
+          class="w-full rounded-xl bg-espresso-950 warm-border px-3 py-1.5 text-[11px] text-cream-50"
+        />
+        <div id="countryQuickStrip" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </div>
+
+      <!-- 4 Primary Section Tabs -->
+      <nav class="grid grid-cols-4 gap-1 pt-0.5">
+        <button id="tab_SA_HUB" type="button" onclick="setScreen('SA_HUB')" class="py-1.5 rounded-xl text-[10px] font-extrabold transition"></button>
+        <button id="tab_LIVE_STEALTH" type="button" onclick="setScreen('LIVE_STEALTH')" class="py-1.5 rounded-xl text-[10px] font-extrabold transition"></button>
+        <button id="tab_ID_WALLET" type="button" onclick="setScreen('ID_WALLET')" class="py-1.5 rounded-xl text-[10px] font-extrabold transition"></button>
+        <button id="tab_SVIP_BANNERS" type="button" onclick="setScreen('SVIP_BANNERS')" class="py-1.5 rounded-xl text-[10px] font-extrabold transition"></button>
+      </nav>
+    </header>
+
+    <!-- Toast Banner -->
+    <div id="toastBar" class="hidden mx-3 mt-2 rounded-full bg-cream-50 text-espresso-950 px-3 py-1.5 text-[11px] font-extrabold flex items-center justify-center gap-1.5 shadow-lg">
+      <i id="toastIcon" data-lucide="shield-check" class="w-3.5 h-3.5 shrink-0"></i>
+      <span id="toastText" class="truncate"></span>
+    </div>
+
+    <!-- Scrollable Body -->
+    <main id="mainBody" class="flex-1 overflow-y-auto no-scrollbar p-3.5 space-y-3 max-h-[700px]"></main>
+
+    <!-- Bottom Navigation -->
+    <footer class="grid grid-cols-4 bg-espresso-850 warm-border px-2 py-2 gap-1">
+      <button id="nav_SA_HUB" type="button" onclick="setScreen('SA_HUB')" class="flex flex-col items-center py-1 rounded-xl text-[9.5px] font-extrabold"></button>
+      <button id="nav_LIVE_STEALTH" type="button" onclick="setScreen('LIVE_STEALTH')" class="flex flex-col items-center py-1 rounded-xl text-[9.5px] font-extrabold"></button>
+      <button id="nav_ID_WALLET" type="button" onclick="setScreen('ID_WALLET')" class="flex flex-col items-center py-1 rounded-xl text-[9.5px] font-extrabold"></button>
+      <button id="nav_SVIP_BANNERS" type="button" onclick="setScreen('SVIP_BANNERS')" class="flex flex-col items-center py-1 rounded-xl text-[9.5px] font-extrabold"></button>
+    </footer>
+  </div>
+
+  <script>
+    const WORLD_COUNTRIES = [
+      { code: 'GLOBAL', name: 'Global / Worldwide' },
+      { code: 'AF', name: 'Afghanistan' },
+      { code: 'AL', name: 'Albania' },
+      { code: 'DZ', name: 'Algeria' },
+      { code: 'AD', name: 'Andorra' },
+      { code: 'AO', name: 'Angola' },
+      { code: 'AG', name: 'Antigua and Barbuda' },
+      { code: 'AR', name: 'Argentina' },
+      { code: 'AM', name: 'Armenia' },
+      { code: 'AU', name: 'Australia' },
+      { code: 'AT', name: 'Austria' },
+      { code: 'AZ', name: 'Azerbaijan' },
+      { code: 'BS', name: 'Bahamas' },
+      { code: 'BH', name: 'Bahrain' },
+      { code: 'BD', name: 'Bangladesh' },
+      { code: 'BB', name: 'Barbados' },
+      { code: 'BY', name: 'Belarus' },
+      { code: 'BE', name: 'Belgium' },
+      { code: 'BZ', name: 'Belize' },
+      { code: 'BJ', name: 'Benin' },
+      { code: 'BT', name: 'Bhutan' },
+      { code: 'BO', name: 'Bolivia' },
+      { code: 'BA', name: 'Bosnia and Herzegovina' },
+      { code: 'BW', name: 'Botswana' },
+      { code: 'BR', name: 'Brazil' },
+      { code: 'BN', name: 'Brunei' },
+      { code: 'BG', name: 'Bulgaria' },
+      { code: 'BF', name: 'Burkina Faso' },
+      { code: 'BI', name: 'Burundi' },
+      { code: 'CV', name: 'Cabo Verde' },
+      { code: 'KH', name: 'Cambodia' },
+      { code: 'CM', name: 'Cameroon' },
+      { code: 'CA', name: 'Canada' },
+      { code: 'CF', name: 'Central African Republic' },
+      { code: 'TD', name: 'Chad' },
+      { code: 'CL', name: 'Chile' },
+      { code: 'CN', name: 'China' },
+      { code: 'CO', name: 'Colombia' },
+      { code: 'KM', name: 'Comoros' },
+      { code: 'CG', name: 'Congo' },
+      { code: 'CD', name: 'Congo (DRC)' },
+      { code: 'CR', name: 'Costa Rica' },
+      { code: 'CI', name: 'Cote d\'Ivoire' },
+      { code: 'HR', name: 'Croatia' },
+      { code: 'CU', name: 'Cuba' },
+      { code: 'CY', name: 'Cyprus' },
+      { code: 'CZ', name: 'Czechia' },
+      { code: 'DK', name: 'Denmark' },
+      { code: 'DJ', name: 'Djibouti' },
+      { code: 'DM', name: 'Dominica' },
+      { code: 'DO', name: 'Dominican Republic' },
+      { code: 'EC', name: 'Ecuador' },
+      { code: 'EG', name: 'Egypt' },
+      { code: 'SV', name: 'El Salvador' },
+      { code: 'GQ', name: 'Equatorial Guinea' },
+      { code: 'ER', name: 'Eritrea' },
+      { code: 'EE', name: 'Estonia' },
+      { code: 'SZ', name: 'Eswatini' },
+      { code: 'ET', name: 'Ethiopia' },
+      { code: 'FJ', name: 'Fiji' },
+      { code: 'FI', name: 'Finland' },
+      { code: 'FR', name: 'France' },
+      { code: 'GA', name: 'Gabon' },
+      { code: 'GM', name: 'Gambia' },
+      { code: 'GE', name: 'Georgia' },
+      { code: 'DE', name: 'Germany' },
+      { code: 'GH', name: 'Ghana' },
+      { code: 'GR', name: 'Greece' },
+      { code: 'GD', name: 'Grenada' },
+      { code: 'GT', name: 'Guatemala' },
+      { code: 'GN', name: 'Guinea' },
+      { code: 'GW', name: 'Guinea-Bissau' },
+      { code: 'GY', name: 'Guyana' },
+      { code: 'HT', name: 'Haiti' },
+      { code: 'HN', name: 'Honduras' },
+      { code: 'HU', name: 'Hungary' },
+      { code: 'IS', name: 'Iceland' },
+      { code: 'IN', name: 'India (SA Master)' },
+      { code: 'ID', name: 'Indonesia' },
+      { code: 'IR', name: 'Iran' },
+      { code: 'IQ', name: 'Iraq' },
+      { code: 'IE', name: 'Ireland' },
+      { code: 'IL', name: 'Israel' },
+      { code: 'IT', name: 'Italy' },
+      { code: 'JM', name: 'Jamaica' },
+      { code: 'JP', name: 'Japan' },
+      { code: 'JO', name: 'Jordan' },
+      { code: 'KZ', name: 'Kazakhstan' },
+      { code: 'KE', name: 'Kenya' },
+      { code: 'KI', name: 'Kiribati' },
+      { code: 'KP', name: 'North Korea' },
+      { code: 'KR', name: 'South Korea' },
+      { code: 'KW', name: 'Kuwait' },
+      { code: 'KG', name: 'Kyrgyzstan' },
+      { code: 'LA', name: 'Laos' },
+      { code: 'LV', name: 'Latvia' },
+      { code: 'LB', name: 'Lebanon' },
+      { code: 'LS', name: 'Lesotho' },
+      { code: 'LR', name: 'Liberia' },
+      { code: 'LY', name: 'Libya' },
+      { code: 'LI', name: 'Liechtenstein' },
+      { code: 'LT', name: 'Lithuania' },
+      { code: 'LU', name: 'Luxembourg' },
+      { code: 'MG', name: 'Madagascar' },
+      { code: 'MW', name: 'Malawi' },
+      { code: 'MY', name: 'Malaysia' },
+      { code: 'MV', name: 'Maldives' },
+      { code: 'ML', name: 'Mali' },
+      { code: 'MT', name: 'Malta' },
+      { code: 'MH', name: 'Marshall Islands' },
+      { code: 'MR', name: 'Mauritania' },
+      { code: 'MU', name: 'Mauritius' },
+      { code: 'MX', name: 'Mexico' },
+      { code: 'FM', name: 'Micronesia' },
+      { code: 'MD', name: 'Moldova' },
+      { code: 'MC', name: 'Monaco' },
+      { code: 'MN', name: 'Mongolia' },
+      { code: 'ME', name: 'Montenegro' },
+      { code: 'MA', name: 'Morocco' },
+      { code: 'MZ', name: 'Mozambique' },
+      { code: 'MM', name: 'Myanmar' },
+      { code: 'NA', name: 'Namibia' },
+      { code: 'NR', name: 'Nauru' },
+      { code: 'NP', name: 'Nepal' },
+      { code: 'NL', name: 'Netherlands' },
+      { code: 'NZ', name: 'New Zealand' },
+      { code: 'NI', name: 'Nicaragua' },
+      { code: 'NE', name: 'Niger' },
+      { code: 'NG', name: 'Nigeria' },
+      { code: 'MK', name: 'North Macedonia' },
+      { code: 'NO', name: 'Norway' },
+      { code: 'OM', name: 'Oman' },
+      { code: 'PK', name: 'Pakistan' },
+      { code: 'PW', name: 'Palau' },
+      { code: 'PS', name: 'Palestine' },
+      { code: 'PA', name: 'Panama' },
+      { code: 'PG', name: 'Papua New Guinea' },
+      { code: 'PY', name: 'Paraguay' },
+      { code: 'PE', name: 'Peru' },
+      { code: 'PH', name: 'Philippines' },
+      { code: 'PL', name: 'Poland' },
+      { code: 'PT', name: 'Portugal' },
+      { code: 'QA', name: 'Qatar' },
+      { code: 'RO', name: 'Romania' },
+      { code: 'RU', name: 'Russia' },
+      { code: 'RW', name: 'Rwanda' },
+      { code: 'KN', name: 'Saint Kitts and Nevis' },
+      { code: 'LC', name: 'Saint Lucia' },
+      { code: 'VC', name: 'Saint Vincent and the Grenadines' },
+      { code: 'WS', name: 'Samoa' },
+      { code: 'SM', name: 'San Marino' },
+      { code: 'ST', name: 'Sao Tome and Principe' },
+      { code: 'SA', name: 'Saudi Arabia' },
+      { code: 'SN', name: 'Senegal' },
+      { code: 'RS', name: 'Serbia' },
+      { code: 'SC', name: 'Seychelles' },
+      { code: 'SL', name: 'Sierra Leone' },
+      { code: 'SG', name: 'Singapore' },
+      { code: 'SK', name: 'Slovakia' },
+      { code: 'SI', name: 'Slovenia' },
+      { code: 'SB', name: 'Solomon Islands' },
+      { code: 'SO', name: 'Somalia' },
+      { code: 'ZA', name: 'South Africa' },
+      { code: 'SS', name: 'South Sudan' },
+      { code: 'ES', name: 'Spain' },
+      { code: 'LK', name: 'Sri Lanka' },
+      { code: 'SD', name: 'Sudan' },
+      { code: 'SR', name: 'Suriname' },
+      { code: 'SE', name: 'Sweden' },
+      { code: 'CH', name: 'Switzerland' },
+      { code: 'SY', name: 'Syria' },
+      { code: 'TW', name: 'Taiwan' },
+      { code: 'TJ', name: 'Tajikistan' },
+      { code: 'TZ', name: 'Tanzania' },
+      { code: 'TH', name: 'Thailand' },
+      { code: 'TL', name: 'Timor-Leste' },
+      { code: 'TG', name: 'Togo' },
+      { code: 'TO', name: 'Tonga' },
+      { code: 'TT', name: 'Trinidad and Tobago' },
+      { code: 'TN', name: 'Tunisia' },
+      { code: 'TR', name: 'Turkey' },
+      { code: 'TM', name: 'Turkmenistan' },
+      { code: 'TV', name: 'Tuvalu' },
+      { code: 'UG', name: 'Uganda' },
+      { code: 'UA', name: 'Ukraine' },
+      { code: 'AE', name: 'United Arab Emirates' },
+      { code: 'GB', name: 'United Kingdom' },
+      { code: 'US', name: 'United States' },
+      { code: 'UY', name: 'Uruguay' },
+      { code: 'UZ', name: 'Uzbekistan' },
+      { code: 'VU', name: 'Vanuatu' },
+      { code: 'VA', name: 'Vatican City' },
+      { code: 'VE', name: 'Venezuela' },
+      { code: 'VN', name: 'Vietnam' },
+      { code: 'YE', name: 'Yemen' },
+      { code: 'ZM', name: 'Zambia' },
+      { code: 'ZW', name: 'Zimbabwe' },
+    ];
+
+    function countryOptionsHtml(selectedCode) {
+      return WORLD_COUNTRIES.map(c =>
+        `<option value="${c.code}" ${c.code === selectedCode ? 'selected' : ''}>${c.code} · ${c.name}</option>`
+      ).join('');
+    }
+
+    const ALL_10_SVIP_PRIVILEGES = [
+      { id: 'svip_badge', title: 'SVIP Crest Badge', minTier: 1 },
+      { id: 'room_entry_effect', title: 'Golden Entry Ride', minTier: 3 },
+      { id: 'vip_chat_bubble', title: 'Gold Chat Bubble', minTier: 1 },
+      { id: 'mystery_man', title: 'Mystery Man Cloaking', minTier: 3 },
+      { id: 'nameplate_frame', title: 'Custom Nameplate', minTier: 2 },
+      { id: 'priority_seat', title: 'Priority Audio Seat', minTier: 2 },
+      { id: 'anti_kick_shield', title: 'Anti-Kick & Mute Shield', minTier: 4 },
+      { id: 'broadcast_megaphone', title: 'Room Megaphone', minTier: 4 },
+      { id: 'reset_id', title: 'Reset Custom ID', minTier: 5 },
+      { id: 'country_banner_pass', title: 'Country Banner Pass', minTier: 6 },
+    ];
+
+    const state = {
+      activeScreen: 'LIVE_STEALTH',
+      isIndiaSaMaster: true,
+      selectedCountryCode: 'IN',
+      countrySearch: '',
+      powerToggleCountryCode: 'AE',
+      roleCountryCode: 'AE',
+      stealthCountryCode: 'IN',
+      walletCountryCode: 'IN',
+      banCountryCode: 'IN',
+      bannerFilterCountryCode: 'ALL',
+      svipCountryCode: 'IN',
+      countryAdminPower: {
+        IN: true,
+        US: true,
+        AE: true,
+        GB: true,
+        PK: true,
+        BD: true,
+      },
+      roleAssignments: [
+        { userId: '9021145', role: 'COUNTRY_ADMIN', country: 'AE', active: true },
+        { userId: '4481092', role: 'SALARY_MANAGER', country: 'IN', active: true },
+      ],
+      salaryQueue: [
+        { id: 'SAL-101', hostId: '6619042', country: 'IN', amountBeans: 45000, salaryUsd: 180, status: 'PENDING' },
+        { id: 'SAL-102', hostId: '3391028', country: 'AE', amountBeans: 62000, salaryUsd: 248, status: 'PENDING' },
+      ],
+      stealthHostId: '7741902',
+      stealthReason: 'Audio/LIVE policy compliance check',
+      stealthWarningText: 'Policy Warning: Please keep your live stream & audio compliant with MEEi community rules.',
+      lastWarningSent: null,
+      stealthLogs: [
+        { hostId: '7741902', country: 'IN', action: 'STEALTH_WATCH_ACTIVE', hiddenFromRoom: true, time: 'Just now' },
+      ],
+      marqueeText: 'MEEi Official · SVIP Gala & Country Spotlight Live Now!',
+      marqueeScope: 'GLOBAL',
+      marqueeActive: true,
+      bannersQueue: [
+        { id: 'BAN-11', title: 'India Opening Fest', scope: 'IN', status: 'PENDING_REVIEW' },
+        { id: 'BAN-12', title: 'Global Winter SVIP', scope: 'GLOBAL', status: 'APPROVED' },
+      ],
+      svipPrivilegeApprovals: [
+        { id: 'PRV-88', userId: '5510293', country: 'IN', privilegeId: 'country_banner_pass', title: 'Country Banner Pass', pointsRefundable: 8000, status: 'PENDING_ADMIN' },
+        { id: 'PRV-89', userId: '8820194', country: 'AE', privilegeId: 'anti_kick_shield', title: 'Anti-Kick & Mute Shield', pointsRefundable: 5000, status: 'PENDING_ADMIN' },
+      ],
+      auditLogs: [
+        { id: 'AUD-1', actor: 'SA_INDIA', scope: 'GLOBAL', event: 'MASTER_CONTROL_ONLINE' },
+      ],
+    };
+
+    let toastTimer = null;
+    function showToast(msg, icon = 'shield-check') {
+      const bar = document.getElementById('toastBar');
+      const txt = document.getElementById('toastText');
+      const ic = document.getElementById('toastIcon');
+      txt.textContent = msg;
+      ic.setAttribute('data-lucide', icon);
+      bar.classList.remove('hidden');
+      lucide.createIcons();
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => bar.classList.add('hidden'), 2600);
+    }
+
+    function pushAudit(eventName, scope = state.selectedCountryCode) {
+      state.auditLogs.unshift({
+        id: 'AUD-' + Math.floor(100 + Math.random() * 899),
+        actor: state.isIndiaSaMaster ? 'SA_INDIA' : 'COUNTRY_ADMIN_' + state.selectedCountryCode,
+        scope,
+        event: eventName,
+      });
+    }
+
+    function isCountryPowerEnabled(code) {
+      if (code === 'GLOBAL' || code === 'IN') return true;
+      return state.countryAdminPower[code] !== false;
+    }
+
+    function toggleOperatorMode() {
+      state.isIndiaSaMaster = !state.isIndiaSaMaster;
+      if (!state.isIndiaSaMaster && state.selectedCountryCode === 'IN') {
+        state.selectedCountryCode = 'AE';
+      }
+      pushAudit(state.isIndiaSaMaster ? 'SWITCHED_TO_SA_INDIA' : 'SWITCHED_TO_COUNTRY_PANEL');
+      showToast(
+        state.isIndiaSaMaster
+          ? 'SA (India Master) active — full control over all countries'
+          : `Country Admin panel (${state.selectedCountryCode}) active`,
+        'crown'
+      );
+      renderAll();
+    }
+
+    function selectCountry(code) {
+      state.selectedCountryCode = code;
+      if (code !== 'IN') state.powerToggleCountryCode = code;
+      state.roleCountryCode = code;
+      state.stealthCountryCode = code;
+      state.walletCountryCode = code;
+      state.banCountryCode = code;
+      state.svipCountryCode = code;
+      renderAll();
+    }
+
+    function setScreen(scr) {
+      state.activeScreen = scr;
+      renderAll();
+    }
+
+    function renderCountryPicker() {
+      const q = (state.countrySearch || '').trim().toLowerCase();
+      const filtered = WORLD_COUNTRIES.filter(
+        c => !q || c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q)
+      );
+      const strip = document.getElementById('countryQuickStrip');
+      const visible = filtered.slice(0, 60);
+      strip.innerHTML = visible.map(c => {
+        const active = c.code === state.selectedCountryCode;
+        return `<button type="button" onclick="selectCountry('${c.code}')" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold shrink-0 transition ${
+          active ? 'gold-shine-grad' : 'bg-espresso-950 text-cream-200 warm-border'
+        }">${c.code} · ${c.name}</button>`;
+      }).join('') + `<span class="px-2 py-1 text-[9.5px] font-bold text-gold-light shrink-0">${filtered.length} shown</span>`;
+    }
+
+    function toggleCountryAdminPower(code) {
+      if (!state.isIndiaSaMaster) {
+        showToast('Only SA (India) can toggle country admin powers', 'lock');
+        return;
+      }
+      const next = !isCountryPowerEnabled(code);
+      state.countryAdminPower[code] = next;
+      pushAudit(`COUNTRY_ADMIN_POWER_${next ? 'ON' : 'OFF'}_${code}`, code);
+      showToast(`${code} Admin power turned ${next ? 'ON' : 'OFF'}`, 'power');
+      renderAll();
+    }
+
+    function assignUserRole() {
+      if (!state.isIndiaSaMaster) {
+        showToast('Only SA (India) can assign admin/operator roles by User ID', 'lock');
+        return;
+      }
+      const uid = (document.getElementById('roleUserIdInput')?.value || '').trim();
+      const role = document.getElementById('roleSelect')?.value || 'COUNTRY_ADMIN';
+      const targetCountry = document.getElementById('roleCountrySelect')?.value || state.roleCountryCode || state.selectedCountryCode;
+      state.roleCountryCode = targetCountry;
+      if (!uid) {
+        showToast('Enter a MEEi User ID first', 'alert-circle');
+        return;
+      }
+      state.roleAssignments.unshift({
+        userId: uid,
+        role,
+        country: targetCountry,
+        active: true,
+      });
+      pushAudit(`ASSIGNED_${role}_TO_${uid}_${targetCountry}`, targetCountry);
+      showToast(`Assigned ${role} (${targetCountry}) to User ID ${uid}`, 'user-check');
+      renderAll();
+    }
+
+    function approveSalary(id) {
+      const sal = state.salaryQueue.find(x => x.id === id);
+      const scope = sal?.country || state.walletCountryCode || state.selectedCountryCode;
+      if (!state.isIndiaSaMaster && !isCountryPowerEnabled(scope)) {
+        showToast(`Country admin power is OFF for ${scope}`, 'lock');
+        return;
+      }
+      state.salaryQueue = state.salaryQueue.map(s => s.id === id ? { ...s, status: 'APPROVED_CREDITED' } : s);
+      pushAudit(`SALARY_APPROVED_${id}_${scope}`, scope);
+      showToast(`Salary ${id} (${scope}) approved & credited`, 'check-circle-2');
+      renderAll();
+    }
+
+    function creditWalletAsset(kind) {
+      const scope = document.getElementById('walletCountrySelect')?.value || state.walletCountryCode || state.selectedCountryCode;
+      state.walletCountryCode = scope;
+      if (!state.isIndiaSaMaster && !isCountryPowerEnabled(scope)) {
+        showToast(`Country admin power is OFF for ${scope}`, 'lock');
+        return;
+      }
+      const uid = (document.getElementById('walletTargetUserId')?.value || '').trim();
+      const amt = Number(document.getElementById('walletAmountInput')?.value || 0);
+      if (!uid || amt <= 0) {
+        showToast('Enter valid User ID and positive credit amount', 'alert-circle');
+        return;
+      }
+      pushAudit(`CREDIT_${kind}_${amt}_TO_${uid}_${scope}`, scope);
+      showToast(`Credited ${amt.toLocaleString()} ${kind} (${scope}) -> ID ${uid}`, 'coins');
+      renderAll();
+    }
+
+    function applyBanAction(banClass, unban = false) {
+      const scope = document.getElementById('banCountrySelect')?.value || state.banCountryCode || state.selectedCountryCode;
+      state.banCountryCode = scope;
+      if (!state.isIndiaSaMaster && !isCountryPowerEnabled(scope)) {
+        showToast(`Country admin power is OFF for ${scope}`, 'lock');
+        return;
+      }
+      const uid = (document.getElementById('banTargetUserId')?.value || '').trim();
+      if (!uid) {
+        showToast('Enter target User ID for ban/unban', 'alert-circle');
+        return;
+      }
+      const label = `${banClass} ID ${unban ? 'UNBAN' : 'BAN'}`;
+      pushAudit(`${label.replace(/\s+/g, '_')}_${uid}_${scope}`, scope);
+      showToast(`${label} applied to ID ${uid} (${scope})`, unban ? 'shield-check' : 'ban');
+      renderAll();
+    }
+
+    function setBannerDecision(id, status) {
+      const bObj = state.bannersQueue.find(x => x.id === id);
+      const scope = bObj?.scope || state.selectedCountryCode;
+      if (!state.isIndiaSaMaster && !isCountryPowerEnabled(scope)) {
+        showToast(`Country admin power is OFF for ${scope}`, 'lock');
+        return;
+      }
+      state.bannersQueue = state.bannersQueue.map(b => b.id === id ? { ...b, status } : b);
+      pushAudit(`BANNER_${status}_${id}_${scope}`, scope);
+      showToast(`Banner ${id} (${scope}) marked ${status}`, 'image');
+      renderAll();
+    }
+
+    function updateMarquee() {
+      const txt = (document.getElementById('marqueeInput')?.value || '').trim() || state.marqueeText;
+      const scope = document.getElementById('marqueeScopeSelect')?.value || state.selectedCountryCode;
+      state.marqueeText = txt;
+      state.marqueeScope = scope;
+      state.marqueeActive = true;
+      pushAudit(`MARQUEE_PUBLISHED_${scope}`, scope);
+      showToast(`Medium-speed pop-up marquee live (${scope})`, 'radio');
+      renderAll();
+    }
+
+    function openStealthLive() {
+      const hid = (document.getElementById('stealthHostInput')?.value || '').trim();
+      const rsn = (document.getElementById('stealthReasonInput')?.value || '').trim();
+      const scope = document.getElementById('stealthCountrySelect')?.value || state.stealthCountryCode || state.selectedCountryCode;
+      state.stealthCountryCode = scope;
+      if (!hid) {
+        showToast('Enter Live Host User ID to watch stealthily', 'alert-circle');
+        return;
+      }
+      state.stealthHostId = hid;
+      state.stealthReason = rsn || 'Silent violation check';
+      state.stealthLogs.unshift({
+        hostId: hid,
+        country: scope,
+        action: 'STEALTH_FULLSCREEN_OPEN',
+        hiddenFromRoom: true,
+        time: 'Just now',
+      });
+      pushAudit(`STEALTH_WATCH_HOST_${hid}_${scope}`, scope);
+      showToast(`Watching Host ${hid} (${scope}) silently — hidden from host & viewers`, 'eye-off');
+      renderAll();
+    }
+
+    function sendHostScreenWarning() {
+      const scope = document.getElementById('stealthCountrySelect')?.value || state.stealthCountryCode || state.selectedCountryCode;
+      state.stealthCountryCode = scope;
+      if (!state.isIndiaSaMaster && !isCountryPowerEnabled(scope)) {
+        showToast(`Country admin power is OFF for ${scope}`, 'lock');
+        return;
+      }
+      const hid = (document.getElementById('stealthHostInput')?.value || state.stealthHostId || '').trim();
+      const wText = (document.getElementById('stealthWarningInput')?.value || state.stealthWarningText || '').trim();
+      if (!hid) {
+        showToast('Enter Live Host User ID first', 'alert-circle');
+        return;
+      }
+      if (!wText) {
+        showToast('Enter warning pop-up message for the live host', 'alert-circle');
+        return;
+      }
+      state.stealthHostId = hid;
+      state.stealthWarningText = wText;
+      state.lastWarningSent = {
+        hostId: hid,
+        country: scope,
+        message: wText,
+        time: 'Just now',
+      };
+      state.stealthLogs.unshift({
+        hostId: hid,
+        country: scope,
+        action: `SCREEN_WARNING_POPUP: ${wText}`,
+        hiddenFromRoom: true,
+        time: 'Just now',
+      });
+      pushAudit(`HOST_SCREEN_WARNING_${hid}_${scope}`, scope);
+      showToast(`Screen warning pop-up sent to Host ${hid} (${scope})`, 'alert-triangle');
+      renderAll();
+    }
+
+    function punishStealthHost(punishment) {
+      const scope = document.getElementById('stealthCountrySelect')?.value || state.stealthCountryCode || state.selectedCountryCode;
+      state.stealthCountryCode = scope;
+      if (!state.isIndiaSaMaster && !isCountryPowerEnabled(scope)) {
+        showToast(`Country admin power is OFF for ${scope}`, 'lock');
+        return;
+      }
+      const hid = state.stealthHostId || '7741902';
+      state.stealthLogs.unshift({
+        hostId: hid,
+        country: scope,
+        action: punishment,
+        hiddenFromRoom: true,
+        time: 'Just now',
+      });
+      pushAudit(`HOST_PUNISHMENT_${punishment.replace(/\s+/g, '_')}_${hid}_${scope}`, scope);
+      showToast(`${punishment} (${scope}) issued to Host ${hid}`, 'gavel');
+      renderAll();
+    }
+
+    function decideSvipPrivilege(id, decision) {
+      const item = state.svipPrivilegeApprovals.find(x => x.id === id);
+      const scope = document.getElementById('svipCountrySelect')?.value || item?.country || state.svipCountryCode || state.selectedCountryCode;
+      state.svipCountryCode = scope;
+      if (!state.isIndiaSaMaster && !isCountryPowerEnabled(scope)) {
+        showToast(`Country admin power is OFF for ${scope}`, 'lock');
+        return;
+      }
+      const nextStatus = decision === 'REJECTED' ? 'REJECTED_AND_REFUNDED' : 'APPROVED';
+      state.svipPrivilegeApprovals = state.svipPrivilegeApprovals.map(x => x.id === id ? { ...x, status: nextStatus, country: scope } : x);
+      pushAudit(`SVIP_PRIV_${nextStatus}_${id}_${scope}`, scope);
+      showToast(
+        decision === 'REJECTED'
+          ? `Rejected ${id} (${scope}) & refunded ${item?.pointsRefundable?.toLocaleString() || 0} PTS`
+          : `Approved SVIP privilege ${id} (${scope})`,
+        decision === 'REJECTED' ? 'rotate-ccw' : 'check-circle-2'
+      );
+      renderAll();
+    }
+
+    function renderSaHub() {
+      const powerTarget = state.powerToggleCountryCode === 'IN' ? 'AE' : state.powerToggleCountryCode;
+      const powerOn = isCountryPowerEnabled(powerTarget);
+      const cObj = WORLD_COUNTRIES.find(c => c.code === state.selectedCountryCode) || WORLD_COUNTRIES[0];
+      return `
+        <section class="rounded-2xl bg-espresso-800 gold-border p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xs font-extrabold uppercase tracking-wider text-gold-light">
+                ${state.isIndiaSaMaster ? 'SA (India) Master Control' : `Country Panel · ${cObj.name}`}
+              </h2>
+              <p class="text-[10px] text-cream-400">
+                Active Scope: ${cObj.code} · ${cObj.name} · All 196 Countries + Global
+              </p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-espresso-950 gold-border text-[9px] font-extrabold text-gold-light">
+              ${state.isIndiaSaMaster ? 'SA FULL POWER' : 'COUNTRY SCOPE'}
+            </span>
+          </div>
+
+          <!-- Toggle Admin Power for ANY Country (All 196 Countries) -->
+          <div class="rounded-xl bg-espresso-950/90 warm-border p-2.5 space-y-2">
+            <div class="text-[10.5px] font-extrabold text-cream-50">Country Admin Power ON / OFF (All Countries)</div>
+            <div class="flex gap-1.5">
+              <select id="powerCountrySelect" onchange="state.powerToggleCountryCode = this.value; renderAll();" class="flex-1 rounded-xl bg-espresso-900 warm-border px-2 py-1.5 text-[11px] text-cream-50">
+                ${WORLD_COUNTRIES.filter(c => c.code !== 'IN' && c.code !== 'GLOBAL').map(c =>
+                  `<option value="${c.code}" ${c.code === powerTarget ? 'selected' : ''}>${c.code} · ${c.name} (${isCountryPowerEnabled(c.code) ? 'ON' : 'OFF'})</option>`
+                ).join('')}
+              </select>
+              <button type="button" onclick="toggleCountryAdminPower('${powerTarget}')" class="px-3 py-1.5 rounded-xl text-[10px] font-extrabold shrink-0 ${
+                powerOn ? 'gold-shine-grad' : 'bg-espresso-800 text-rose-300 warm-border'
+              }">
+                ${powerOn ? 'Turn OFF' : 'Turn ON'}
+              </button>
+            </div>
+          </div>
+
+          <!-- Assign Role by User ID across ANY Country -->
+          <div class="rounded-xl bg-espresso-950/90 warm-border p-2.5 space-y-2">
+            <div class="text-[10.5px] font-extrabold text-cream-50">Add User ID &amp; Assign Admin / Role (Any Country)</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <input id="roleUserIdInput" placeholder="User ID (e.g. 9011223)" class="rounded-xl bg-espresso-900 warm-border px-2.5 py-1.5 text-[11px] text-cream-50" />
+              <select id="roleSelect" class="rounded-xl bg-espresso-900 warm-border px-2 py-1.5 text-[11px] text-cream-50">
+                <option value="COUNTRY_ADMIN">Country Admin</option>
+                <option value="SALARY_ADMIN">Salary Approver</option>
+                <option value="BAN_MODERATOR">ID Ban Moderator</option>
+                <option value="BANNER_REVIEWER">Banner Reviewer</option>
+              </select>
+            </div>
+            <select id="roleCountrySelect" onchange="state.roleCountryCode = this.value;" class="w-full rounded-xl bg-espresso-900 warm-border px-2 py-1.5 text-[11px] text-cream-50">
+              ${countryOptionsHtml(state.roleCountryCode)}
+            </select>
+            <button type="button" onclick="assignUserRole()" class="w-full py-2 rounded-xl gold-shine-grad text-[11px] font-extrabold">
+              Assign Role (${state.roleCountryCode})
+            </button>
+            <div class="space-y-1">
+              ${state.roleAssignments.map(r => `
+                <div class="flex items-center justify-between text-[10px] bg-espresso-900 rounded-lg px-2.5 py-1.5 warm-border">
+                  <span class="font-bold text-cream-50">ID ${r.userId} · ${r.role}</span>
+                  <span class="text-gold-light font-extrabold">${r.country}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+
+        <!-- Pop-Up Medium-Speed Live Room Scrolling Marquee (All 196 Countries + GLOBAL) -->
+        <section class="rounded-2xl bg-espresso-800 gold-border p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-gold-light">Live Room Pop-Up Marquee (Medium)</h3>
+            <span class="text-[9.5px] font-extrabold text-gold-light">${state.marqueeScope}</span>
+          </div>
+          <div class="rounded-xl bg-espresso-950 gold-border px-2.5 py-2 overflow-hidden">
+            <div class="marquee-track text-[11px] font-extrabold text-gold-light">
+              ${state.marqueeText}
+            </div>
+          </div>
+          <input id="marqueeInput" value="${state.marqueeText}" placeholder="Marquee announcement text..." class="w-full rounded-xl bg-espresso-950 warm-border px-2.5 py-1.5 text-[11px] text-cream-50" />
+          <select id="marqueeScopeSelect" onchange="state.marqueeScope = this.value;" class="w-full rounded-xl bg-espresso-950 warm-border px-2 py-1.5 text-[11px] text-cream-50">
+            ${countryOptionsHtml(state.marqueeScope)}
+          </select>
+          <button type="button" onclick="updateMarquee()" class="w-full py-2 rounded-xl gold-shine-grad text-[11px] font-extrabold">
+            Display Pop-Up Marquee (Medium Speed)
+          </button>
+        </section>
+
+        <!-- Direct All-10 SVIP Privileges Catalog Reference -->
+        <section class="rounded-2xl bg-espresso-800 gold-border p-3 space-y-1.5">
+          <div class="text-[10.5px] font-extrabold uppercase tracking-wider text-gold-light">All 10 SVIP Privileges Supported</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            ${ALL_10_SVIP_PRIVILEGES.map(pr => `
+              <div class="rounded-lg bg-espresso-950 warm-border px-2 py-1.5 text-[9.5px] flex items-center justify-between gap-1">
+                <span class="font-bold text-cream-50 truncate">${pr.title}</span>
+                <span class="text-gold-light font-extrabold shrink-0">L${pr.minTier}+</span>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderLiveStealth() {
+      return `
+        <section class="rounded-2xl bg-espresso-800 gold-border p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-xs font-extrabold uppercase tracking-wider text-gold-light">Stealth Full-Screen Live Watch</h2>
+              <p class="text-[10px] text-cream-400">Host &amp; viewers cannot see SA/Admin watching</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-espresso-950 gold-border text-[9px] font-extrabold text-gold-light">STEALTH ON</span>
+          </div>
+
+          <select id="stealthCountrySelect" onchange="state.stealthCountryCode = this.value;" class="w-full rounded-xl bg-espresso-950 warm-border px-2 py-1.5 text-[11px] text-cream-50">
+            ${countryOptionsHtml(state.stealthCountryCode)}
+          </select>
+          <div class="flex gap-1.5">
+            <input id="stealthHostInput" value="${state.stealthHostId}" placeholder="Live Host User ID" class="flex-1 rounded-xl bg-espresso-950 warm-border px-2.5 py-1.5 text-[11px] text-cream-50" />
+            <input id="stealthReasonInput" value="${state.stealthReason}" placeholder="Violation note" class="flex-1 rounded-xl bg-espresso-950 warm-border px-2.5 py-1.5 text-[11px] text-cream-50" />
+          </div>
+          <button type="button" onclick="openStealthLive()" class="w-full py-2 rounded-xl gold-shine-grad text-[11px] font-extrabold">
+            Open Stealth Full-Screen Live (ID ${state.stealthHostId} · ${state.stealthCountryCode})
+          </button>
+
+          <!-- Full-Screen Stealth Stage Frame -->
+          <div class="rounded-2xl bg-espresso-950 gold-border p-3 space-y-2.5">
+            <div class="flex items-center justify-between text-[10px]">
+              <span class="font-extrabold text-gold-light">STEALTH FEED · ID ${state.stealthHostId} (${state.stealthCountryCode})</span>
+              <span class="text-cream-400">0 Viewer Ping</span>
+            </div>
+            <div class="h-32 rounded-xl bg-espresso-850 warm-border flex flex-col items-center justify-center text-center p-3">
+              <i data-lucide="eye-off" class="w-6 h-6 text-gold-light mb-1"></i>
+              <div class="text-xs font-extrabold text-cream-50">Silent Stream Monitor Active</div>
+              <div class="text-[10px] text-cream-400">Reason: ${state.stealthReason}</div>
+            </div>
+            <!-- Host Screen Warning Pop-Up Dispatch -->
+            <div class="rounded-xl bg-espresso-850 gold-border p-2.5 space-y-2">
+              <div class="flex items-center justify-between text-[10px]">
+                <span class="font-extrabold text-gold-light">SEND WARNING POP-UP TO HOST SCREEN</span>
+                <span class="text-cream-400">Host Only</span>
+              </div>
+              <input id="stealthWarningInput" value="${state.stealthWarningText}" placeholder="Type warning message shown on host screen..." class="w-full rounded-xl bg-espresso-950 warm-border px-2.5 py-1.5 text-[11px] text-cream-50" />
+              <div class="flex gap-1.5">
+                <button type="button" onclick="document.getElementById('stealthWarningInput').value='Audio/Video Guideline Warning: Lower volume & fix content within 60s.';" class="px-2 py-1 rounded-lg bg-espresso-900 warm-border text-[9.5px] font-bold text-cream-200">Preset 1</button>
+                <button type="button" onclick="document.getElementById('stealthWarningInput').value='Final Live Warning: Next violation will cut stream & apply strike.';" class="px-2 py-1 rounded-lg bg-espresso-900 warm-border text-[9.5px] font-bold text-cream-200">Preset 2</button>
+                <button type="button" onclick="sendHostScreenWarning()" class="flex-1 py-1.5 rounded-xl gold-shine-grad text-[10px] font-extrabold">
+                  Send Warning Pop-Up
+                </button>
+              </div>
+              ${state.lastWarningSent ? `
+                <div class="rounded-lg bg-amber-950/70 border border-amber-400/50 px-2.5 py-1.5 text-[10px] text-amber-100">
+                  <span class="font-extrabold text-gold-light">Sent to Host ${state.lastWarningSent.hostId} (${state.lastWarningSent.country}):</span>
+                  <span> "${state.lastWarningSent.message}"</span>
+                </div>
+              ` : ''}
+            </div>
+
+
+
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" onclick="punishStealthHost('Room Mute 30m')" class="py-1.5 rounded-xl bg-espresso-800 warm-border text-[10px] font-extrabold text-cream-50">Mute Room</button>
+              <button type="button" onclick="punishStealthHost('Live Cut & Strike')" class="py-1.5 rounded-xl bg-espresso-800 warm-border text-[10px] font-extrabold text-rose-300">Cut Live</button>
+              <button type="button" onclick="punishStealthHost('B-Class ID Ban')" class="py-1.5 rounded-xl gold-shine-grad text-[10px] font-extrabold">B-Class Ban</button>
+            </div>
+          </div>
+
+          <!-- Stealth & Audit Log Trail -->
+          <div class="rounded-xl bg-espresso-950/90 warm-border p-2.5 space-y-1.5">
+            <div class="flex items-center justify-between text-[10px]">
+              <span class="font-extrabold text-gold-light">STEALTH &amp; SECURITY AUDIT LOG</span>
+              <span class="text-cream-400">${state.auditLogs.length} events</span>
+            </div>
+            <div class="space-y-1 max-h-28 overflow-y-auto no-scrollbar">
+              ${state.auditLogs.slice(0, 6).map(a => `
+                <div class="flex items-center justify-between text-[9.5px] bg-espresso-900 rounded-lg px-2 py-1 warm-border gap-2">
+                  <span class="font-bold text-cream-50 truncate">${a.actor} · ${a.event}</span>
+                  <span class="text-gold-light font-extrabold shrink-0">${a.scope}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderIdWallet() {
+      return `
+        <!-- Salary Approvals & Beans/Salary/Diamond/Referral Credits -->
+        <section class="rounded-2xl bg-espresso-800 gold-border p-3 space-y-2.5">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-gold-light">Salary Approval &amp; Wallet Credits</h2>
+          <div class="space-y-1.5">
+            ${state.salaryQueue.map(s => `
+              <div class="rounded-xl bg-espresso-950 warm-border p-2.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-[11px] font-bold text-cream-50 truncate">${s.id} · Host ${s.hostId} (${s.country})</div>
+                  <div class="text-[10px] text-cream-400">${s.amountBeans.toLocaleString()} Beans · $${s.salaryUsd} · ${s.status}</div>
+                </div>
+                <button type="button" onclick="approveSalary('${s.id}')" class="px-2.5 py-1 rounded-xl gold-shine-grad text-[10px] font-extrabold shrink-0">
+                  Approve
+                </button>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="rounded-xl bg-espresso-950/90 warm-border p-2.5 space-y-2">
+            <div class="text-[10.5px] font-extrabold text-cream-50">Credit Beans / Salary / Diamonds / Referral (Any Country)</div>
+            <select id="walletCountrySelect" onchange="state.walletCountryCode = this.value;" class="w-full rounded-xl bg-espresso-900 warm-border px-2 py-1.5 text-[11px] text-cream-50">
+              ${countryOptionsHtml(state.walletCountryCode)}
+            </select>
+            <div class="grid grid-cols-2 gap-1.5">
+              <input id="walletTargetUserId" placeholder="Target User ID" class="rounded-xl bg-espresso-900 warm-border px-2.5 py-1.5 text-[11px] text-cream-50" />
+              <input id="walletAmountInput" type="number" placeholder="Amount (e.g. 5000)" class="rounded-xl bg-espresso-900 warm-border px-2.5 py-1.5 text-[11px] text-cream-50" />
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" onclick="creditWalletAsset('BEANS_SALARY')" class="py-1.5 rounded-xl bg-espresso-800 warm-border text-[10px] font-extrabold text-gold-light">+ Beans / Salary</button>
+              <button type="button" onclick="creditWalletAsset('DIAMONDS')" class="py-1.5 rounded-xl bg-espresso-800 warm-border text-[10px] font-extrabold text-gold-light">+ Diamonds</button>
+              <button type="button" onclick="creditWalletAsset('REFERRAL_COMMISSION')" class="col-span-2 py-1.5 rounded-xl gold-shine-grad text-[10px] font-extrabold">+ Referral Commission</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- A Class, B Class & Global ID Ban / Unban (All Countries) -->
+        <section class="rounded-2xl bg-espresso-800 gold-border p-3 space-y-2">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-gold-light">A-Class · B-Class · Global ID Ban / Unban</h3>
+          <select id="banCountrySelect" onchange="state.banCountryCode = this.value;" class="w-full rounded-xl bg-espresso-950 warm-border px-2 py-1.5 text-[11px] text-cream-50">
+            ${countryOptionsHtml(state.banCountryCode)}
+          </select>
+          <input id="banTargetUserId" placeholder="Target User ID for Ban / Unban" class="w-full rounded-xl bg-espresso-950 warm-border px-2.5 py-1.5 text-[11px] text-cream-50" />
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" onclick="applyBanAction('A-Class', false)" class="py-1.5 rounded-xl bg-espresso-950 warm-border text-[10px] font-extrabold text-rose-300">A-Class Ban</button>
+            <button type="button" onclick="applyBanAction('B-Class', false)" class="py-1.5 rounded-xl bg-espresso-950 warm-border text-[10px] font-extrabold text-rose-300">B-Class Ban</button>
+            <button type="button" onclick="applyBanAction('Global', false)" class="py-1.5 rounded-xl gold-shine-grad text-[10px] font-extrabold">Global Ban</button>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" onclick="applyBanAction('A-Class', true)" class="py-1.5 rounded-xl bg-espresso-950 warm-border text-[10px] font-extrabold text-cream-200">A-Class Unban</button>
+            <button type="button" onclick="applyBanAction('B-Class', true)" class="py-1.5 rounded-xl bg-espresso-950 warm-border text-[10px] font-extrabold text-cream-200">B-Class Unban</button>
+            <button type="button" onclick="applyBanAction('Global', true)" class="py-1.5 rounded-xl bg-espresso-950 gold-border text-[10px] font-extrabold text-gold-light">Global Unban</button>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderSvipBanners() {
+      const filteredBanners = state.bannerFilterCountryCode === 'ALL'
+        ? state.bannersQueue
+        : state.bannersQueue.filter(b => b.scope === state.bannerFilterCountryCode);
+
+      return `
+        <!-- Global & Country Opening Banner Approvals (All Countries Filter) -->
+        <section class="rounded-2xl bg-espresso-800 gold-border p-3 space-y-2">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-gold-light">Global &amp; Country Opening Banners</h2>
+          <select id="bannerFilterCountrySelect" onchange="state.bannerFilterCountryCode = this.value; renderAll();" class="w-full rounded-xl bg-espresso-950 warm-border px-2 py-1.5 text-[11px] text-cream-50">
+            <option value="ALL" ${state.bannerFilterCountryCode === 'ALL' ? 'selected' : ''}>ALL · All Countries &amp; Global</option>
+            ${countryOptionsHtml(state.bannerFilterCountryCode)}
+          </select>
+          ${filteredBanners.map(b => `
+            <div class="rounded-xl bg-espresso-950 warm-border p-2.5 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[11px] font-bold text-cream-50 truncate">${b.title} (${b.scope})</div>
+                <div class="text-[10px] text-cream-400">${b.id} · ${b.status}</div>
+              </div>
+              <div class="flex gap-1 shrink-0">
+                <button type="button" onclick="setBannerDecision('${b.id}', 'APPROVED')" class="px-2 py-1 rounded-lg gold-shine-grad text-[9.5px] font-extrabold">Approve</button>
+                <button type="button" onclick="setBannerDecision('${b.id}', 'REJECTED')" class="px-2 py-1 rounded-lg bg-espresso-800 warm-border text-[9.5px] font-extrabold text-rose-300">Reject</button>
+              </div>
+            </div>
+          `).join('')}
+        </section>
+
+        <!-- All 10 SVIP Privileges & Refund-on-Reject Queue (Country Selector) -->
+        <section class="rounded-2xl bg-espresso-800 gold-border p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-gold-light">SVIP Privilege Approvals (10 Suite)</h3>
+            <span class="text-[9.5px] text-cream-400">${ALL_10_SVIP_PRIVILEGES.length} Perks</span>
+          </div>
+          <select id="svipCountrySelect" onchange="state.svipCountryCode = this.value;" class="w-full rounded-xl bg-espresso-950 warm-border px-2 py-1.5 text-[11px] text-cream-50">
+            ${countryOptionsHtml(state.svipCountryCode)}
+          </select>
+          ${state.svipPrivilegeApprovals.map(p => `
+            <div class="rounded-xl bg-espresso-950 warm-border p-2.5 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold text-cream-50">${p.title} -> ID ${p.userId} (${p.country})</span>
+                <span class="text-[9.5px] font-extrabold text-gold-light">${p.status}</span>
+              </div>
+              <div class="text-[10px] text-cream-400">Refund on reject: ${p.pointsRefundable.toLocaleString()} PTS</div>
+              <div class="flex gap-1.5">
+                <button type="button" onclick="decideSvipPrivilege('${p.id}', 'APPROVED')" class="flex-1 py-1.5 rounded-lg gold-shine-grad text-[10px] font-extrabold">Approve</button>
+                <button type="button" onclick="decideSvipPrivilege('${p.id}', 'REJECTED')" class="flex-1 py-1.5 rounded-lg bg-espresso-800 warm-border text-[10px] font-extrabold text-rose-300">Reject &amp; Refund</button>
+              </div>
+            </div>
+          `).join('')}
+        </section>
+      `;
+    }
+
+    function renderTabsAndNav() {
+      const tabs = [
+        ['SA_HUB', 'SA Hub', 'shield'],
+        ['LIVE_STEALTH', 'Stealth', 'eye-off'],
+        ['ID_WALLET', 'Ban/Pay', 'coins'],
+        ['SVIP_BANNERS', 'SVIP/Ad', 'crown'],
+      ];
+      tabs.forEach(([key, label, icon]) => {
+        const active = state.activeScreen === key;
+        const tBtn = document.getElementById('tab_' + key);
+        tBtn.textContent = label;
+        tBtn.className = `py-1.5 rounded-xl text-[10px] font-extrabold transition ${
+          active ? 'gold-shine-grad' : 'bg-espresso-950 text-cream-200 warm-border'
+        }`;
+
+        const nBtn = document.getElementById('nav_' + key);
+        nBtn.className = `flex flex-col items-center py-1 rounded-xl text-[9.5px] font-extrabold ${
+          active ? 'bg-espresso-800 text-gold-light gold-border' : 'text-cream-400'
+        }`;
+        nBtn.innerHTML = `<i data-lucide="${icon}" class="w-3.5 h-3.5 mb-0.5"></i><span>${label}</span>`;
+      });
+    }
+
+    function renderAll() {
+      document.getElementById('roleModeBadge').textContent =
+        state.isIndiaSaMaster ? 'INDIA SA (MASTER)' : `COUNTRY (${state.selectedCountryCode})`;
+      document.getElementById('headerTitle').textContent =
+        state.isIndiaSaMaster
+          ? 'MEEi SA Control · India Master'
+          : `MEEi Country Admin · ${state.selectedCountryCode}`;
+      renderCountryPicker();
+      renderTabsAndNav();
+
+      const body = document.getElementById('mainBody');
+      if (state.activeScreen === 'SA_HUB') body.innerHTML = renderSaHub();
+      else if (state.activeScreen === 'LIVE_STEALTH') body.innerHTML = renderLiveStealth();
+      else if (state.activeScreen === 'ID_WALLET') body.innerHTML = renderIdWallet();
+      else body.innerHTML = renderSvipBanners();
+
+      lucide.createIcons();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>

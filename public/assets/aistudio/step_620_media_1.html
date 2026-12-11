@@ -1,0 +1,2789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MEEi Live — Full-Screen Global Live House & Golden Event Banner</title>
+  <style>
+    /* ========================================================================
+       DESIGN TOKENS & WARM GOLD + DARK BROWN AESTHETIC
+       ======================================================================== */
+    :root {
+      --bg-canvas: #0A0604;
+      --bg-surface: #120B08;
+      --bg-elevated: #1C110C;
+      --bg-card: #22140E;
+      --gold: #FBBF24;
+      --gold-bright: #FDE68A;
+      --amber: #F59E0B;
+      --copper: #D97706;
+      --text-main: #FFFBEB;
+      --text-muted: #B89F82;
+      --border: rgba(251, 191, 36, 0.24);
+      --border-active: rgba(251, 191, 36, 0.68);
+      --nav-height: 64px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input {
+      user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-canvas);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* ========================================================================
+       430PX CENTERED MOBILE FRAME
+       ======================================================================== */
+    .phone-frame {
+      width: 100%;
+      max-width: 430px;
+      height: 100dvh;
+      max-height: 920px;
+      background: var(--bg-surface);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.88);
+    }
+
+    @media (max-width: 450px) {
+      .phone-frame {
+        max-height: 100dvh;
+        border-left: none;
+        border-right: none;
+      }
+    }
+
+    /* Single Unified Vertical Scroll Container above Fixed 64px Bottom Nav */
+    .unified-scroll-view {
+      height: calc(100% - var(--nav-height));
+      width: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+      scroll-behavior: smooth;
+      position: relative;
+    }
+
+    .unified-scroll-view::-webkit-scrollbar {
+      width: 0;
+      height: 0;
+      display: none;
+    }
+
+    /* ========================================================================
+       SECTION 1: ORIGINAL FULL-SCREEN GLOBAL LIVE HOUSE STAGE
+       ======================================================================== */
+    .fullscreen-stage-section {
+      min-height: calc(100dvh - var(--nav-height));
+      height: calc(100dvh - var(--nav-height));
+      width: 100%;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px 14px 14px;
+      background:
+        radial-gradient(ellipse at 50% 18%, rgba(251, 191, 36, 0.24) 0%, rgba(120, 42, 16, 0.36) 34%, rgba(28, 17, 12, 0.92) 68%, #0B0604 100%);
+      overflow: hidden;
+    }
+
+    /* Animated Stage Spotlights & Floor Glow */
+    .stage-rays {
+      position: absolute;
+      top: -15%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 160%;
+      height: 75%;
+      background: conic-gradient(
+        from 165deg at 50% 0%,
+        transparent 0deg,
+        rgba(251, 191, 36, 0.11) 12deg,
+        transparent 24deg,
+        rgba(253, 230, 138, 0.08) 38deg,
+        transparent 52deg
+      );
+      pointer-events: none;
+      animation: spotlightSway 7s ease-in-out infinite alternate;
+      z-index: 0;
+    }
+
+    @keyframes spotlightSway {
+      0% { transform: translateX(-52%) rotate(-3deg); }
+      100% { transform: translateX(-48%) rotate(3deg); }
+    }
+
+    .stage-floor-glow {
+      position: absolute;
+      bottom: 24%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 290px;
+      height: 90px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(251, 191, 36, 0.28) 0%, rgba(217, 119, 6, 0.08) 55%, transparent 75%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Top Header & Room Pills */
+    .stage-header-group {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-title {
+      font-size: 21px;
+      font-weight: 900;
+      margin: 0;
+      letter-spacing: -0.3px;
+      background: linear-gradient(180deg, #FFFBEB 15%, #FDE68A 65%, #F59E0B 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .live-badge-pulse {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 900;
+      color: var(--gold-bright);
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #EF4444;
+      box-shadow: 0 0 8px #EF4444;
+      animation: pulseBeat 1.3s infinite;
+    }
+
+    @keyframes pulseBeat {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.65; }
+    }
+
+    .pill-action-btn {
+      background: rgba(28, 17, 12, 0.85);
+      color: var(--gold-bright);
+      border: 1px solid var(--border-active);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: transform 0.15s ease;
+    }
+
+    .pill-action-btn:active {
+      transform: scale(0.95);
+    }
+
+    .subtabs-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: rgba(18, 11, 8, 0.65);
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .subtab-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      border-radius: 999px;
+      padding: 6px 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .subtab-btn.active {
+      background: linear-gradient(180deg, #331D14, #1C110C);
+      color: var(--gold-bright);
+      box-shadow: inset 0 1px 0 rgba(253, 230, 138, 0.3), 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    .room-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .house-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(20, 12, 8, 0.85);
+      border: 1px solid var(--border-active);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--gold-bright);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .gold-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 8px var(--gold);
+    }
+
+    .host-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(20, 12, 8, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 4px 3px 9px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .follow-btn {
+      background: linear-gradient(180deg, #FDE68A, #F59E0B 60%, #B45309);
+      color: #1A0E07;
+      border: none;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 10.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .follow-btn.following {
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--gold-bright);
+      border: 1px solid var(--gold);
+    }
+
+    /* Centered Glowing Golden Ring Medallion & Equalizer */
+    .stage-centerpiece {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: auto 0;
+      gap: 8px;
+    }
+
+    .avatar-aura-wrap {
+      position: relative;
+      width: 118px;
+      height: 118px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .aura-ring-outer {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(251, 191, 36, 0.48);
+      animation: spinSlow 16s linear infinite;
+    }
+
+    .aura-ring-pulse {
+      position: absolute;
+      inset: 8px;
+      border-radius: 50%;
+      border: 2px solid rgba(253, 230, 138, 0.35);
+      animation: auraPulse 2.4s ease-out infinite;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes auraPulse {
+      0% { transform: scale(0.95); opacity: 0.85; }
+      100% { transform: scale(1.24); opacity: 0; }
+    }
+
+    .host-stage-medallion {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, #FFFBEB, #FBBF24 45%, #92400E 85%, #FDE68A);
+      box-shadow: 0 0 28px rgba(251, 191, 36, 0.45);
+      position: relative;
+      z-index: 2;
+      overflow: hidden;
+    }
+
+    .host-stage-medallion svg {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .stage-crown-badge {
+      position: absolute;
+      top: -8px;
+      z-index: 3;
+      background: linear-gradient(180deg, #FEF08A, #D97706);
+      color: #1A0E07;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 9px;
+      border-radius: 999px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
+    }
+
+    .equalizer-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 14px;
+      margin-left: 5px;
+    }
+
+    .eq-bar {
+      width: 3px;
+      background: var(--gold-bright);
+      border-radius: 2px;
+      animation: eqDance 0.65s ease-in-out infinite alternate;
+    }
+
+    .eq-bar:nth-child(2) { animation-delay: 0.18s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.34s; }
+    .eq-bar:nth-child(4) { animation-delay: 0.1s; }
+
+    @keyframes eqDance {
+      0% { height: 4px; }
+      100% { height: 14px; }
+    }
+
+    .stage-title-chip {
+      display: flex;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--gold-bright);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+    }
+
+    /* Celebration Toast inside Stage */
+    .gift-celebration-toast {
+      position: absolute;
+      top: 118px;
+      left: 14px;
+      right: 14px;
+      z-index: 16;
+      background: linear-gradient(90deg, rgba(120, 53, 15, 0.94), rgba(217, 119, 6, 0.94), rgba(120, 53, 15, 0.94));
+      border: 1.5px solid var(--gold-bright);
+      border-radius: 14px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #FFFBEB;
+      box-shadow: 0 10px 26px rgba(245, 158, 11, 0.45);
+      animation: popIn 0.25s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.9) translateY(-6px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    /* Floating Reaction Particles */
+    .floating-particles-layer {
+      position: absolute;
+      right: 18px;
+      bottom: 155px;
+      width: 60px;
+      height: 210px;
+      pointer-events: none;
+      z-index: 8;
+    }
+
+    .particle-emoji {
+      position: absolute;
+      bottom: 0;
+      font-size: 20px;
+      animation: floatUpEmoji 2.2s ease-out forwards;
+    }
+
+    @keyframes floatUpEmoji {
+      0% { transform: translateY(0) scale(0.7) rotate(0deg); opacity: 0; }
+      15% { opacity: 1; }
+      100% { transform: translateY(-185px) scale(1.3) rotate(16deg); opacity: 0; }
+    }
+
+    /* Bottom Chat & Utility Controls inside Stage */
+    .stage-bottom-controls {
+      position: relative;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .chat-stream-box {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 112px;
+      overflow: hidden;
+      mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 100%);
+    }
+
+    .chat-bubble {
+      align-self: flex-start;
+      max-width: 90%;
+      background: rgba(18, 11, 8, 0.82);
+      border: 1px solid rgba(251, 191, 36, 0.22);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 11.5px;
+      line-height: 1.35;
+      backdrop-filter: blur(6px);
+    }
+
+    .chat-bubble strong {
+      color: var(--gold-bright);
+    }
+
+    .chat-input-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stage-input {
+      flex: 1;
+      min-width: 0;
+      background: rgba(25, 15, 11, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 12px;
+      color: var(--text-main);
+      font-size: 12px;
+      outline: none;
+    }
+
+    .stage-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .gold-cta-btn {
+      background: linear-gradient(180deg, #FDE68A, #F59E0B 60%, #B45309);
+      color: #1A0E07;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-size: 11.5px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+      white-space: nowrap;
+    }
+
+    .gold-cta-btn:active {
+      transform: scale(0.95);
+    }
+
+    .reaction-circle-btn {
+      width: 33px;
+      height: 33px;
+      border-radius: 50%;
+      background: rgba(25, 15, 11, 0.9);
+      border: 1px solid var(--border);
+      color: #fff;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .reaction-circle-btn:active {
+      transform: scale(0.9);
+    }
+
+    .stage-utility-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .upcoming-pill-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(28, 17, 12, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 12px;
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .stage-inline-drawer {
+      background: rgba(22, 13, 9, 0.96);
+      border: 1px solid var(--border-active);
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.8);
+    }
+
+    /* ========================================================================
+       BIGO-STYLE INTERACTIVE GIFT DRAWER SHEET
+       ======================================================================== */
+    .gift-drawer-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.58);
+      z-index: 45;
+      display: none;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .gift-drawer-backdrop.open {
+      display: flex;
+    }
+
+    .bigo-gift-sheet {
+      width: 100%;
+      background: linear-gradient(180deg, #160D09 0%, #0E0806 100%);
+      border-top: 1.5px solid var(--border-active);
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.92);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: slideSheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes slideSheetUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .gift-context-strip {
+      background: linear-gradient(90deg, rgba(44, 24, 15, 0.96), rgba(28, 16, 11, 0.96));
+      border-bottom: 1px solid rgba(251, 191, 36, 0.16);
+      padding: 7px 12px;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 10.5px;
+    }
+
+    .xp-strip-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .xp-labels-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .xp-progress-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 251, 235, 0.12);
+      overflow: hidden;
+    }
+
+    .xp-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #EC4899, #F59E0B, #FDE68A);
+      transition: width 0.35s ease;
+    }
+
+    .mini-toggle-pill {
+      width: 34px;
+      height: 18px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid var(--border);
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.2s ease;
+    }
+
+    .mini-toggle-pill.on {
+      background: linear-gradient(90deg, #10B981, #34D399);
+      border-color: #6EE7B7;
+    }
+
+    .mini-toggle-pill::after {
+      content: "";
+      position: absolute;
+      top: 1.5px;
+      left: 2px;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #FFFBEB;
+      transition: transform 0.2s ease;
+    }
+
+    .mini-toggle-pill.on::after {
+      transform: translateX(15px);
+    }
+
+    .context-badge-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 900;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-global { background: linear-gradient(90deg, #DB2777, #F59E0B); color: #FFFBEB; }
+    .badge-rtp { background: linear-gradient(90deg, #F59E0B, #D97706); color: #1A0E07; }
+    .badge-svip { background: linear-gradient(90deg, #7C3AED, #F59E0B); color: #FFFBEB; }
+    .badge-custom { background: linear-gradient(90deg, #B45309, #FBBF24); color: #1A0E07; }
+
+    .marquee-track {
+      flex: 1;
+      overflow: hidden;
+      white-space: nowrap;
+      position: relative;
+    }
+
+    .marquee-text {
+      display: inline-block;
+      padding-left: 100%;
+      animation: marqueeScroll 9s linear infinite;
+      color: var(--gold-bright);
+      font-weight: 700;
+    }
+
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    .gift-recipient-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 12px;
+      border-bottom: 1px solid rgba(251, 191, 36, 0.12);
+    }
+
+    .recipient-avatars-list {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+      flex: 1;
+    }
+
+    .recipient-avatars-list::-webkit-scrollbar {
+      display: none;
+    }
+
+    .recipient-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px 3px 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .recipient-chip.selected {
+      background: rgba(236, 72, 153, 0.18);
+      border-color: #EC4899;
+      box-shadow: 0 0 10px rgba(236, 72, 153, 0.35);
+    }
+
+    .recipient-mini-pic {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #F59E0B, #78350F);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 900;
+      color: #FFFBEB;
+      position: relative;
+    }
+
+    .recipient-mic-num {
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      background: #EC4899;
+      color: #fff;
+      font-size: 7.5px;
+      font-weight: 900;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .recipient-name-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      max-width: 68px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .recipient-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .all-recipients-btn {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 900;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .all-recipients-btn.active {
+      background: linear-gradient(90deg, #EC4899, #F59E0B);
+      color: #FFFBEB;
+      border-color: #FDE68A;
+    }
+
+    .backpack-icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid var(--border-active);
+      color: var(--gold-bright);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .gift-main-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px 2px;
+      gap: 4px;
+    }
+
+    .gift-cat-tab {
+      position: relative;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 7px 7px;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    .gift-cat-tab.active {
+      color: #FFFBEB;
+    }
+
+    .gift-cat-tab.active::after {
+      content: "";
+      position: absolute;
+      bottom: 1px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 18px;
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #EC4899, #FBBF24);
+    }
+
+    .gift-subfilter-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px 7px;
+      overflow-x: auto;
+    }
+
+    .gift-subfilter-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .gift-sub-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .gift-sub-pill.active {
+      background: rgba(251, 191, 36, 0.18);
+      color: var(--gold-bright);
+      border-color: var(--gold);
+    }
+
+    .custom-gift-search {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      color: var(--text-main);
+      font-size: 11px;
+      outline: none;
+    }
+
+    .gift-items-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      padding: 2px 12px 10px;
+      max-height: 230px;
+      overflow-y: auto;
+    }
+
+    .gift-items-grid-4::-webkit-scrollbar {
+      width: 0;
+      display: none;
+    }
+
+    .inline-event-promo-tile {
+      grid-column: span 2;
+      border-radius: 12px;
+      padding: 8px 10px;
+      border: 1px solid var(--gold);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      min-height: 96px;
+    }
+
+    .bigo-gift-cell {
+      position: relative;
+      background: rgba(34, 20, 14, 0.75);
+      border: 1.5px solid rgba(251, 191, 36, 0.14);
+      border-radius: 12px;
+      padding: 6px 4px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 96px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .bigo-gift-cell:active {
+      transform: scale(0.95);
+    }
+
+    .bigo-gift-cell.selected {
+      background: radial-gradient(circle at 50% 35%, rgba(236, 72, 153, 0.25), rgba(34, 20, 14, 0.96));
+      border-color: #EC4899;
+      box-shadow: 0 0 14px rgba(236, 72, 153, 0.45), inset 0 0 10px rgba(251, 191, 36, 0.2);
+    }
+
+    .gift-xp-top-tag {
+      position: absolute;
+      top: 0;
+      right: 0;
+      background: linear-gradient(90deg, #EC4899, #F59E0B);
+      color: #FFFBEB;
+      font-size: 8px;
+      font-weight: 900;
+      padding: 1.5px 5px;
+      border-top-right-radius: 10px;
+      border-bottom-left-radius: 8px;
+      z-index: 3;
+    }
+
+    .gift-corner-badge {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      font-size: 8px;
+      font-weight: 900;
+      padding: 1px 4px;
+      border-radius: 5px;
+      z-index: 3;
+    }
+
+    .g-badge-music { background: rgba(59, 130, 246, 0.88); color: #fff; }
+    .g-badge-effect { background: rgba(236, 72, 153, 0.92); color: #fff; }
+    .g-badge-r { background: linear-gradient(180deg, #FEF08A, #D97706); color: #1A0E07; }
+    .g-badge-svip { background: linear-gradient(90deg, #9333EA, #F59E0B); color: #FFFBEB; }
+    .g-badge-lv { background: linear-gradient(90deg, #B91C1C, #F59E0B); color: #FFFBEB; }
+
+    .gift-svg-wrap {
+      width: 46px;
+      height: 46px;
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease;
+    }
+
+    .gift-svg-wrap svg {
+      width: 46px;
+      height: 46px;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.7));
+    }
+
+    .bigo-gift-cell.selected .gift-svg-wrap {
+      transform: scale(1.13);
+    }
+
+    .gift-cell-name {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: rgba(255, 251, 235, 0.9);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+
+    .gift-cell-price {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 10px;
+      font-weight: 900;
+      color: var(--gold-bright);
+    }
+
+    .gift-bottom-action-bar {
+      background: #0D0705;
+      border-top: 1px solid rgba(251, 191, 36, 0.2);
+      padding: 8px 12px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .coin-wallet-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid var(--border-active);
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--gold-bright);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .qty-pills-group {
+      display: flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(251, 191, 36, 0.24);
+      border-radius: 999px;
+      padding: 2px;
+      overflow-x: auto;
+    }
+
+    .qty-pills-group::-webkit-scrollbar {
+      display: none;
+    }
+
+    .qty-num-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 6px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .qty-num-btn.active {
+      background: rgba(236, 72, 153, 0.28);
+      color: #FFFBEB;
+    }
+
+    .bigo-send-cta {
+      background: linear-gradient(90deg, #EC4899 0%, #F43F5E 52%, #F59E0B 100%);
+      color: #FFFBEB;
+      border: 1px solid rgba(253, 230, 138, 0.65);
+      border-radius: 999px;
+      padding: 7px 15px;
+      font-size: 11.5px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(236, 72, 153, 0.45);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .bigo-send-cta:active {
+      transform: scale(0.95);
+    }
+
+    /* Falling Lucky Cash / Coin Rain Layer */
+    .lucky-rain-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 22;
+      overflow: hidden;
+    }
+
+    .falling-cash-item {
+      position: absolute;
+      top: -36px;
+      font-size: 22px;
+      animation: cashFallDown 2.4s linear forwards;
+    }
+
+    @keyframes cashFallDown {
+      0% { transform: translateY(0) rotate(0deg) scale(0.85); opacity: 0; }
+      12% { opacity: 1; }
+      88% { opacity: 1; }
+      100% { transform: translateY(740px) rotate(320deg) scale(1.15); opacity: 0; }
+    }
+
+    /* Full-Screen Stage Gift Blast Overlay */
+    .stage-gift-blast {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.28) 0%, rgba(10, 6, 4, 0.48) 75%);
+      transition: opacity 0.4s ease;
+    }
+
+    .stage-gift-blast-art {
+      width: 112px;
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 0 24px rgba(251, 191, 36, 0.9));
+      animation: giftBlastPop 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .stage-gift-blast-art svg {
+      width: 112px;
+      height: 112px;
+    }
+
+    .stage-gift-blast-badge {
+      margin-top: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(28, 17, 12, 0.92);
+      border: 1px solid #FDE68A;
+      color: #FFFBEB;
+      font-weight: 900;
+      font-size: 14px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.7);
+    }
+
+    .stage-gift-blast-target {
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #FDE68A;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+    }
+
+    @keyframes giftBlastPop {
+      0% { transform: scale(0.4) rotate(-10deg); opacity: 0; }
+      70% { transform: scale(1.1) rotate(3deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    /* ========================================================================
+       SECTION 2: ROYAL GOLDEN SHINE EVENT BANNER (~202PX) + 2-COL LIVE HOSTS
+       ======================================================================== */
+    .discovery-feed-wrapper {
+      background: var(--bg-surface);
+      position: relative;
+      z-index: 10;
+      padding: 12px 12px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      border-top: 1px solid rgba(251, 191, 36, 0.28);
+    }
+
+    .golden-banner-shine-shell {
+      position: relative;
+      width: 100%;
+      padding: 3px;
+      border-radius: 20px;
+      background: linear-gradient(
+        135deg,
+        #78480C 0%,
+        #FBBF24 25%,
+        #FFFBEB 50%,
+        #D97706 75%,
+        #5C3406 100%
+      );
+      box-shadow:
+        0 12px 30px rgba(0, 0, 0, 0.72),
+        0 0 22px rgba(251, 191, 36, 0.28);
+      overflow: hidden;
+    }
+
+    .golden-banner-shine-shell::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 251, 235, 0.45) 50%,
+        transparent 100%
+      );
+      animation: goldSweep 4.2s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    @keyframes goldSweep {
+      0% { transform: translateX(-150%) skewX(-24deg); }
+      55% { transform: translateX(260%) skewX(-24deg); }
+      100% { transform: translateX(260%) skewX(-24deg); }
+    }
+
+    .admin-event-banner-card {
+      position: relative;
+      width: 100%;
+      height: 202px;
+      border-radius: 17px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #6B1414 0%, #330808 58%, #140404 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .admin-banner-custom-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 2;
+    }
+
+    .admin-banner-ornament {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .admin-banner-overlay-text {
+      position: relative;
+      z-index: 3;
+      padding: 12px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .event-crown-chip {
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: #1A0E07;
+      background: linear-gradient(180deg, #FEF08A, #F59E0B);
+      padding: 3px 12px;
+      border-radius: 999px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
+    }
+
+    .event-hero-heading {
+      margin: 0;
+      font-size: 25px;
+      font-weight: 900;
+      line-height: 1.12;
+      background: linear-gradient(180deg, #FFFBEB 0%, #FDE68A 48%, #F59E0B 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.92));
+    }
+
+    .event-timer-pill {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #FDE68A;
+      background: rgba(10, 6, 4, 0.84);
+      border: 1px solid rgba(251, 191, 36, 0.6);
+      border-radius: 999px;
+      padding: 4px 13px;
+    }
+
+    .admin-config-trigger {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      z-index: 6;
+      background: rgba(10, 6, 4, 0.84);
+      color: var(--gold-bright);
+      border: 1px solid var(--border-active);
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+
+    .banner-dots-row {
+      position: absolute;
+      bottom: 9px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 4;
+      display: flex;
+      gap: 6px;
+    }
+
+    .b-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 251, 235, 0.45);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .b-dot.active {
+      width: 18px;
+      background: #FDE68A;
+    }
+
+    /* 2-Column Live Hosts Grid Directly Below Banner */
+    .feed-body-content {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .section-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .section-heading {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+
+    .live-hosts-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+
+    .host-portrait-card {
+      position: relative;
+      height: 215px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+
+    .host-portrait-card:active {
+      transform: scale(0.97);
+    }
+
+    .host-portrait-card:hover {
+      border-color: var(--gold);
+    }
+
+    .portrait-art-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    .portrait-bottom-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(10, 6, 4, 0.16) 0%,
+        rgba(10, 6, 4, 0.05) 45%,
+        rgba(10, 6, 4, 0.92) 100%
+      );
+      z-index: 1;
+    }
+
+    .card-top-ribbon {
+      position: relative;
+      z-index: 2;
+      align-self: flex-start;
+      padding: 4px 10px;
+      border-bottom-right-radius: 12px;
+      font-size: 10px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    .ribbon-premier {
+      background: linear-gradient(90deg, #3B1228, #631D42);
+      color: #FFFBEB;
+      border-right: 1px solid rgba(251, 191, 36, 0.45);
+      border-bottom: 1px solid rgba(251, 191, 36, 0.45);
+    }
+
+    .ribbon-hourly {
+      background: linear-gradient(90deg, #9333EA, #EC4899);
+      color: #FFFBEB;
+    }
+
+    .card-bottom-info {
+      position: relative;
+      z-index: 2;
+      padding: 8px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .card-badges-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .level-pill {
+      background: linear-gradient(180deg, #FDE68A, #D97706);
+      color: #1A0E07;
+      font-size: 9.5px;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .pk-3v3-pill {
+      background: linear-gradient(90deg, #2563EB, #E11D48);
+      color: #FFFBEB;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      font-size: 9px;
+      font-weight: 900;
+      font-style: italic;
+      padding: 1px 5px;
+      border-radius: 6px;
+    }
+
+    .card-status-line {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #FFFBEB;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+    }
+
+    .card-footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+
+    .card-host-name {
+      color: rgba(255, 251, 235, 0.92);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .card-viewer-count {
+      color: var(--gold-bright);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    /* ========================================================================
+       FIXED 64PX BOTTOM NAVIGATION BAR
+       ======================================================================== */
+    .bottom-nav {
+      height: var(--nav-height);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-active);
+      padding: 5px 6px 8px;
+      position: relative;
+      z-index: 30;
+    }
+
+    .nav-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 9.5px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--gold-bright);
+    }
+
+    .plus-studio-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      margin-top: -20px;
+      background: linear-gradient(180deg, #FEF08A, #F59E0B 60%, #92400E);
+      border: 2px solid var(--gold-bright);
+      color: #1A0E07;
+      font-size: 23px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ========================================================================
+       BOTTOM SHEETS (MEEi STUDIO & ADMIN BANNER MODAL)
+       ======================================================================== */
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: flex-end;
+      padding: 14px;
+      z-index: 50;
+      backdrop-filter: blur(4px);
+    }
+
+    .sheet-backdrop.open {
+      display: flex;
+    }
+
+    .sheet-box {
+      width: 100%;
+      background: var(--bg-elevated);
+      border: 1.2px solid var(--border-active);
+      border-radius: 22px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.88);
+    }
+
+    .grid-3-btns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .sheet-chip-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 6px;
+      color: var(--gold-bright);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .sheet-chip-btn:hover {
+      border-color: var(--gold);
+    }
+
+    .tab-placeholder {
+      padding: 60px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <!-- Single Unified Vertical Scroll Container -->
+    <div id="unifiedScrollView" class="unified-scroll-view"></div>
+
+    <!-- Falling Lucky Cash & Coin Celebration Layer -->
+    <div id="luckyRainLayer" class="lucky-rain-layer"></div>
+
+    <!-- Bigo-Style Interactive Gift Drawer Sheet -->
+    <div id="bigoGiftDrawerBackdrop" class="gift-drawer-backdrop" onclick="closeGiftDrawer()">
+      <div id="bigoGiftSheetContainer" class="bigo-gift-sheet" onclick="event.stopPropagation()"></div>
+    </div>
+
+    <!-- MEEi Studio '+' Bottom Sheet -->
+    <div id="plusSheet" class="sheet-backdrop" onclick="toggleSheet('plusSheet', false)">
+      <div class="sheet-box" onclick="event.stopPropagation()">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-weight:900;color:var(--gold-bright);font-size:14px;">MEEi Studio</span>
+          <button class="sheet-chip-btn" style="padding:4px 10px;" onclick="toggleSheet('plusSheet', false)">✕</button>
+        </div>
+        <div style="font-size:12px;font-weight:700;color:var(--text-muted);">1. Create Post</div>
+        <div class="grid-3-btns">
+          <button class="sheet-chip-btn" onclick="triggerStudioAction('Create Post: Reels')">🎬 Reels</button>
+          <button class="sheet-chip-btn" onclick="triggerStudioAction('Create Post: Videos')">📹 Videos</button>
+          <button class="sheet-chip-btn" onclick="triggerStudioAction('Create Post: Normal Post')">🖼️ Normal Post</button>
+        </div>
+        <button class="gold-cta-btn" style="padding:11px;font-size:13px;" onclick="triggerStudioAction('2. Go Live Broadcast Started')">2. Go Live</button>
+      </div>
+    </div>
+
+    <!-- Admin Event Banner Configurator Modal Sheet -->
+    <div id="adminBannerSheet" class="sheet-backdrop" onclick="toggleSheet('adminBannerSheet', false)">
+      <div class="sheet-box" onclick="event.stopPropagation()">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-weight:900;color:var(--gold-bright);font-size:14px;">⚙️ Admin Event Banner</span>
+          <button class="sheet-chip-btn" style="padding:4px 10px;" onclick="toggleSheet('adminBannerSheet', false)">✕</button>
+        </div>
+        <div style="font-size:11px;color:var(--text-muted);">Switch Admin Event Presets or apply a custom banner title / image URL:</div>
+        <div class="grid-3-btns">
+          <button class="sheet-chip-btn" onclick="selectBannerPreset(0)">👑 Gift Battle</button>
+          <button class="sheet-chip-btn" onclick="selectBannerPreset(1)">⚔️ 3v3 PK League</button>
+          <button class="sheet-chip-btn" onclick="selectBannerPreset(2)">✨ VIP Gala</button>
+        </div>
+        <div class="chat-input-row">
+          <input id="customBannerTitleInput" class="stage-input" placeholder="Custom Event Title (optional)..." />
+        </div>
+        <div class="chat-input-row">
+          <input id="customBannerUrlInput" class="stage-input" placeholder="Custom Banner Image URL (optional)..." />
+          <button class="gold-cta-btn" onclick="applyCustomAdminBanner()">Apply</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fixed 64px Bottom Navigation Bar -->
+    <nav class="bottom-nav">
+      <button class="nav-btn" id="nav-Feed" onclick="selectNav('Feed')">🏠<span>Feed</span></button>
+      <button class="nav-btn" id="nav-Search" onclick="selectNav('Search')">🔍<span>Search</span></button>
+      <button class="nav-btn active" id="nav-Live" onclick="selectNav('Live')">📡<span>Live</span></button>
+      <button class="plus-studio-btn" aria-label="MEEi Studio" onclick="toggleSheet('plusSheet', true)">+</button>
+      <button class="nav-btn" id="nav-Games" onclick="selectNav('Games')">🎮<span>Games</span></button>
+      <button class="nav-btn" id="nav-IM" onclick="selectNav('IM')">💬<span>IM</span></button>
+      <button class="nav-btn" id="nav-Profile" onclick="selectNav('Profile')">👤<span>Profile</span></button>
+    </nav>
+  </div>
+
+  <script>
+    /* ========================================================================
+       APPLICATION STATE & CATALOG DATA
+       ======================================================================== */
+    const state = {
+      nav: 'Live',
+      page: 'MAIN_LIVE',
+      subTab: 'Hot Live',
+      hostName: 'Aarohi',
+      hostFlag: '🇮🇳',
+      hostViewers: '24.8K',
+      hostColors: ['#FBBF24', '#92400E', '#2D1910'],
+      following: false,
+      giftDrawerOpen: false,
+      upcomingDrawerOpen: false,
+      celebrationBanner: '',
+      // Bigo Gift Drawer State
+      coinBalance: 2500,
+      roomXp: 3200,
+      roomXpGoal: 10800,
+      roomLevel: 0,
+      xpBoostToggle: true,
+      giftTab: 'Event',
+      eventSubTab: 'All',
+      hotSubTab: 'All',
+      customGiftQuery: '',
+      selectedRecipientIds: ['host_main'],
+      allRecipientsSelected: false,
+      selectedGiftId: 'ev_1',
+      giftQty: 1,
+      // Royal Golden Shine Event Banner State
+      bannerIndex: 0,
+      customBannerUrl: '',
+      customBannerTitle: '',
+      comments: [
+        { flag: '🇺🇸', sender: 'Chloe', text: 'Hello from LA! 👋' },
+        { flag: '🇯🇵', sender: 'Yuki', text: 'Konnichiwa MEEi! 🌸' },
+        { flag: '🇮🇳', sender: 'Aarav', text: 'Send gifts to boost the room 💎' }
+      ]
+    };
+
+    // Strictly returns ONLY the single currently active live host on Mic 1
+    function getActiveRoomSeats() {
+      return [
+        { id: 'host_main', mic: 1, name: state.hostName, flag: state.hostFlag, isCurrentLiveHost: true }
+      ];
+    }
+
+    const eventPromoBanners = {
+      'THE GRAND LEGACY': {
+        title: 'THE GRAND LEGACY',
+        dates: '04/12/2025 - 11/12/2026 (UTC+5)',
+        bg: 'linear-gradient(135deg, #450A0A 0%, #991B1B 52%, #78350F 100%)',
+        accent: '#FDE68A'
+      },
+      'Constellation Sagittarius': {
+        title: 'Constellation Sagittarius',
+        dates: '22/11/2026 - 21/12/2026',
+        bg: 'linear-gradient(135deg, #1E1B4B 0%, #6D28D9 52%, #B45309 100%)',
+        accent: '#FDE047'
+      },
+      'Dance Party': {
+        title: 'DANCE PARTY',
+        dates: '07-12 DECEMBER 2026 • DJ LIVE',
+        bg: 'linear-gradient(135deg, #3B0764 0%, #BE185D 55%, #1D4ED8 100%)',
+        accent: '#F9A8D4'
+      }
+    };
+
+    const bigoGiftCatalog = {
+      Event: [
+        { id: 'ev_1', name: 'Royal Scepter', artType: 'scepter', price: 10, xp: '300XP', badge: '🎵', badgeType: 'music', sub: 'THE GRAND LEGACY' },
+        { id: 'ev_2', name: 'Golden Crest', artType: 'crest', price: 300, xp: '3000XP', badge: '🎵', badgeType: 'music', sub: 'THE GRAND LEGACY' },
+        { id: 'ev_3', name: 'Legacy Throne', artType: 'throne', price: 900, xp: '9000XP', badge: '🎵', badgeType: 'music', sub: 'THE GRAND LEGACY' },
+        { id: 'ev_4', name: 'Imperial Lion', artType: 'lion', price: 2500, xp: '25000XP', badge: '🎵', badgeType: 'music', sub: 'THE GRAND LEGACY' },
+        { id: 'ev_5', name: 'Star Bow', artType: 'bow', price: 10, xp: '100XP', badge: '🎵', badgeType: 'music', sub: 'Constellation Sagittarius' },
+        { id: 'ev_6', name: 'Zodiac Crown', artType: 'crown', price: 65, xp: '650XP', badge: '✨', badgeType: 'effect', sub: 'Constellation Sagittarius' },
+        { id: 'ev_7', name: 'Astral Pegasus', artType: 'pegasus', price: 2000, xp: '20000XP', badge: '🎵', badgeType: 'music', sub: 'Constellation Sagittarius' },
+        { id: 'ev_8', name: 'Disco Neon', artType: 'disco', price: 10, xp: '100XP', badge: '🎵', badgeType: 'music', sub: 'Dance Party' },
+        { id: 'ev_9', name: 'DJ Turntable', artType: 'dj', price: 100, xp: '1000XP', badge: '✨', badgeType: 'effect', sub: 'Dance Party' },
+        { id: 'ev_10', name: 'Cyber Stage', artType: 'stage', price: 2688, xp: '26880XP', badge: '🎵', badgeType: 'music', sub: 'Dance Party' },
+        { id: 'ev_11', name: 'Grand Castle', artType: 'castle', price: 10000, xp: '100000XP', badge: '✨', badgeType: 'effect', sub: 'THE GRAND LEGACY' },
+        { id: 'ev_12', name: 'Galaxy Empire', artType: 'galaxy', price: 18000, xp: '180000XP', badge: '✨', badgeType: 'effect', sub: 'THE GRAND LEGACY' }
+      ],
+      Hot: [
+        { id: 'hot_1', name: 'Golden Sports Car', artType: 'car', price: 15000, xp: '150000XP', badge: '🎵', badgeType: 'music', range: '10000-40000' },
+        { id: 'hot_2', name: 'Royal Lion King', artType: 'lion', price: 15000, xp: '150000XP', badge: '🎵', badgeType: 'music', range: '10000-40000' },
+        { id: 'hot_3', name: 'Flaming Tiger', artType: 'tiger', price: 20000, xp: '200000XP', badge: '🎵', badgeType: 'music', range: '10000-40000' },
+        { id: 'hot_4', name: 'Diamond Castle', artType: 'castle', price: 25000, xp: '250000XP', badge: '🎵', badgeType: 'music', range: '10000-40000' },
+        { id: 'hot_5', name: 'Ocean Superyacht', artType: 'yacht', price: 35000, xp: '350000XP', badge: '✨', badgeType: 'effect', range: '10000-40000' },
+        { id: 'hot_6', name: 'Private Jet', artType: 'jet', price: 40000, xp: '400000XP', badge: '✨', badgeType: 'effect', range: '40000-200000' },
+        { id: 'hot_7', name: 'Celestial Phoenix', artType: 'phoenix', price: 50000, xp: '500000XP', badge: '✨', badgeType: 'effect', range: '40000-200000' },
+        { id: 'hot_8', name: 'Emperor Dragon', artType: 'dragon', price: 75000, xp: '750000XP', badge: '✨', badgeType: 'effect', range: '40000-200000' },
+        { id: 'hot_9', name: 'Rose Bouquet', artType: 'rose', price: 299, xp: '2990XP', badge: '🎵', badgeType: 'music', range: '1-10000' },
+        { id: 'hot_10', name: 'Universe Throne', artType: 'throne', price: 250000, xp: '2500000XP', badge: '✨', badgeType: 'effect', range: '200000+' }
+      ],
+      Lucky: [
+        { id: 'lk_1', name: 'Lucky Gift Box', artType: 'box', price: 1, xp: '0.2XP', badge: 'R', badgeType: 'r' },
+        { id: 'lk_2', name: 'Diamond Ring', artType: 'ring', price: 10, xp: '2XP', badge: 'R', badgeType: 'r' },
+        { id: 'lk_3', name: 'Crystal Heart', artType: 'heart', price: 20, xp: '4XP', badge: 'R', badgeType: 'r' },
+        { id: 'lk_4', name: 'Amethyst Gem', artType: 'gem', price: 50, xp: '10XP', badge: 'R', badgeType: 'r' },
+        { id: 'lk_5', name: 'Magic Atom', artType: 'atom', price: 100, xp: '20XP', badge: 'R', badgeType: 'r' },
+        { id: 'lk_6', name: 'Neon Shades', artType: 'glasses', price: 200, xp: '40XP', badge: 'R', badgeType: 'r' },
+        { id: 'lk_7', name: 'Star Wand', artType: 'scepter', price: 300, xp: '60XP', badge: 'R', badgeType: 'r' },
+        { id: 'lk_8', name: 'Crystal Orb', artType: 'orb', price: 400, xp: '80XP', badge: 'R', badgeType: 'r' }
+      ],
+      SVIP: [
+        { id: 'sv_1', name: 'Golden Pegasus', artType: 'pegasus', price: 1000, xp: '10000XP', badge: 'SVIP1', badgeType: 'svip' },
+        { id: 'sv_2', name: 'Solar Phoenix', artType: 'phoenix', price: 2000, xp: '20000XP', badge: 'SVIP2', badgeType: 'svip' },
+        { id: 'sv_3', name: 'Dragon Throne', artType: 'dragon', price: 3000, xp: '30000XP', badge: 'SVIP3', badgeType: 'svip' },
+        { id: 'sv_4', name: 'Fire Lion', artType: 'lion', price: 4000, xp: '40000XP', badge: 'SVIP4', badgeType: 'svip' },
+        { id: 'sv_5', name: 'Royal Galaxy', artType: 'galaxy', price: 5000, xp: '50000XP', badge: 'SVIP5', badgeType: 'svip' },
+        { id: 'sv_6', name: 'Cosmic Palace', artType: 'castle', price: 6000, xp: '60000XP', badge: 'SVIP6', badgeType: 'svip' },
+        { id: 'sv_7', name: 'Golden Angel', artType: 'wings', price: 7000, xp: '70000XP', badge: 'SVIP7', badgeType: 'svip' },
+        { id: 'sv_8', name: 'Emperor Crown', artType: 'crown', price: 8000, xp: '80000XP', badge: 'SVIP8', badgeType: 'svip' }
+      ],
+      Customized: [
+        { id: 'cu_1', name: 'Priyanka VIP', artType: 'crown', owner: 'Priyanka', price: 1500, xp: '15000XP', badge: 'LV.1', badgeType: 'lv' },
+        { id: 'cu_2', name: 'Mystic Aura', artType: 'orb', owner: 'RUCHIRA', price: 1500, xp: '15000XP', badge: 'LV.2', badgeType: 'lv' },
+        { id: 'cu_3', name: 'King RDX', artType: 'lion', owner: 'RDX_99', price: 1500, xp: '15000XP', badge: 'LV.1', badgeType: 'lv' },
+        { id: 'cu_4', name: 'Royal Emblem', artType: 'crest', owner: 'MARISA', price: 1500, xp: '15000XP', badge: 'LV.1', badgeType: 'lv' },
+        { id: 'cu_5', name: 'Riya Queen', artType: 'gem', owner: 'Riya', price: 1500, xp: '15000XP', badge: 'LV.3', badgeType: 'lv' },
+        { id: 'cu_6', name: 'Neha Star', artType: 'scepter', owner: 'Neha', price: 1500, xp: '15000XP', badge: 'LV.1', badgeType: 'lv' },
+        { id: 'cu_7', name: 'Shankar Boss', artType: 'throne', owner: 'Shankar', price: 1500, xp: '15000XP', badge: 'LV.2', badgeType: 'lv' },
+        { id: 'cu_8', name: 'Saif Legend', artType: 'box', owner: 'Saif', price: 1500, xp: '15000XP', badge: 'LV.1', badgeType: 'lv' }
+      ]
+    };
+
+    const adminBannerPresets = [
+      {
+        tag: '👑 MEEi Official Event',
+        title: 'Customized Gift Battle',
+        date: '01/12/2026 00:00:00 - 31/12/2026 23:59:59 UTC+5'
+      },
+      {
+        tag: '⚔️ Global Arena Finals',
+        title: 'Royal 3v3 PK Championship',
+        date: 'WIN 500,000 GOLD COINS • LIVE STAGE'
+      },
+      {
+        tag: '✨ VIP Agency Ranking',
+        title: 'Golden Crown Star Gala',
+        date: 'TOP 10 HOSTS FEATURED IN GLOBAL LIVE HOUSE'
+      }
+    ];
+
+    const discoveryHosts = [
+      {
+        name: 'Daizy Sharma',
+        flag: '🇮🇳',
+        ribbon: 'Premier',
+        level: 15,
+        has3v3: false,
+        caption: '',
+        viewers: '52.1K',
+        colors: ['#FBBF24', '#6B21A8', '#1E102E'],
+        hair: '#1A110B',
+        outfit: '#18181B'
+      },
+      {
+        name: 'PRADA',
+        flag: '🇺🇸',
+        ribbon: 'Premier',
+        level: 12,
+        has3v3: true,
+        caption: 'Come say 👋 to PRADA💕',
+        viewers: '22.2K',
+        colors: ['#F59E0B', '#9D174D', '#2A0E1B'],
+        hair: '#271710',
+        outfit: '#BE185D'
+      },
+      {
+        name: 'RAHA 🍀',
+        flag: '🇮🇳',
+        ribbon: 'Hourly',
+        level: 12,
+        has3v3: true,
+        caption: '',
+        viewers: '117K',
+        colors: ['#FDE68A', '#B45309', '#241309'],
+        hair: '#1F140E',
+        outfit: '#EAB308'
+      },
+      {
+        name: 'Kashu',
+        flag: '🇧🇩',
+        ribbon: 'Premier',
+        level: 10,
+        has3v3: false,
+        caption: '',
+        viewers: '14.1K',
+        colors: ['#D97706', '#78350F', '#1F1109'],
+        hair: '#3B1F12',
+        outfit: '#111827'
+      },
+      {
+        name: 'Tala Queen',
+        flag: '🇵🇭',
+        ribbon: 'Premier',
+        level: 18,
+        has3v3: true,
+        caption: 'Manila Music & PK ✨',
+        viewers: '68.4K',
+        colors: ['#FBBF24', '#881337', '#260A13'],
+        hair: '#17100C',
+        outfit: '#9F1239'
+      },
+      {
+        name: 'Aarohi Live',
+        flag: '🇮🇳',
+        ribbon: 'Hourly',
+        level: 16,
+        has3v3: false,
+        caption: 'Golden Gift Battle Round 2 🔥',
+        viewers: '84.9K',
+        colors: ['#FDE68A', '#92400E', '#211108'],
+        hair: '#1C120C',
+        outfit: '#D97706'
+      }
+    ];
+
+    const upcomingHostsList = [
+      { name: 'Aarohi', flag: '🇮🇳', eta: 'In 2m', viewers: '24.8K' },
+      { name: 'Sophia', flag: '🇺🇸', eta: 'In 5m', viewers: '19.4K' },
+      { name: 'Yuki', flag: '🇯🇵', eta: 'In 7m', viewers: '16.2K' },
+      { name: 'Mateo', flag: '🇧🇷', eta: 'In 9m', viewers: '14.9K' }
+    ];
+
+    /* ========================================================================
+       MULTI-LAYERED GLOSSY / 3D SVG GIFT ARTWORK GENERATOR
+       ======================================================================== */
+    function buildGiftVisualSvg(gift) {
+      const t = gift.artType || 'gem';
+      const uid = gift.id + '_' + Math.floor(Math.random() * 9999);
+
+      const defs = `
+        <defs>
+          <linearGradient id="gold3d_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#FFFBEB" />
+            <stop offset="30%" stop-color="#FDE68A" />
+            <stop offset="65%" stop-color="#F59E0B" />
+            <stop offset="100%" stop-color="#92400E" />
+          </linearGradient>
+          <radialGradient id="gemGlow_${uid}" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.92" />
+            <stop offset="35%" stop-color="#F472B6" />
+            <stop offset="75%" stop-color="#9333EA" />
+            <stop offset="100%" stop-color="#3B0764" />
+          </radialGradient>
+          <linearGradient id="ruby3d_${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#FDA4AF" />
+            <stop offset="45%" stop-color="#E11D48" />
+            <stop offset="100%" stop-color="#4C0519" />
+          </linearGradient>
+          <radialGradient id="aura_${uid}" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FBBF24" stop-opacity="0.4" />
+            <stop offset="100%" stop-color="#FBBF24" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <circle cx="24" cy="24" r="21" fill="url(#aura_${uid})" />
+      `;
+
+      let body = '';
+      switch (t) {
+        case 'crown':
+          body = `
+            <path d="M9 34 L6 16 L17 24 L24 11 L31 24 L42 16 L39 34 Z" fill="url(#gold3d_${uid})" stroke="#FFFBEB" stroke-width="1.2" />
+            <rect x="9" y="34" width="30" height="5" rx="2.5" fill="url(#gold3d_${uid})" />
+            <circle cx="24" cy="26" r="3" fill="url(#ruby3d_${uid})" />
+            <circle cx="15" cy="28" r="2" fill="#38BDF8" />
+            <circle cx="33" cy="28" r="2" fill="#38BDF8" />
+          `;
+          break;
+        case 'scepter':
+          body = `
+            <line x1="12" y1="38" x2="32" y2="18" stroke="url(#gold3d_${uid})" stroke-width="4" stroke-linecap="round" />
+            <circle cx="35" cy="14" r="7.5" fill="url(#gemGlow_${uid})" stroke="#FDE68A" stroke-width="1.5" />
+            <path d="M35 5 L37 10 L42 12 L37 14 L35 19 L33 14 L28 12 L33 10 Z" fill="#FFFBEB" opacity="0.85" />
+          `;
+          break;
+        case 'castle':
+          body = `
+            <rect x="11" y="22" width="26" height="16" rx="2" fill="url(#gold3d_${uid})" />
+            <rect x="8" y="15" width="7" height="23" rx="1.5" fill="url(#gold3d_${uid})" />
+            <rect x="33" y="15" width="7" height="23" rx="1.5" fill="url(#gold3d_${uid})" />
+            <polygon points="18,22 24,10 30,22" fill="url(#ruby3d_${uid})" stroke="#FDE68A" stroke-width="1" />
+            <path d="M21 38 L21 30 A3 3 0 0 1 27 30 L27 38 Z" fill="#2A0A0A" />
+          `;
+          break;
+        case 'car':
+          body = `
+            <path d="M7 29 L12 21 L24 20 L33 22 L41 26 L41 32 L7 32 Z" fill="url(#gold3d_${uid})" stroke="#FFFBEB" stroke-width="1" />
+            <path d="M15 21 L19 16 L29 16 L33 22 Z" fill="url(#gemGlow_${uid})" opacity="0.92" />
+            <circle cx="14" cy="32" r="5" fill="#18181B" stroke="#FDE68A" stroke-width="2" />
+            <circle cx="34" cy="32" r="5" fill="#18181B" stroke="#FDE68A" stroke-width="2" />
+          `;
+          break;
+        case 'ring':
+          body = `
+            <circle cx="24" cy="28" r="10" fill="none" stroke="url(#gold3d_${uid})" stroke-width="4" />
+            <polygon points="18,16 24,9 30,16 24,20" fill="url(#gemGlow_${uid})" stroke="#FFFBEB" stroke-width="1.2" />
+          `;
+          break;
+        case 'heart':
+          body = `
+            <path d="M24 38 C24 38 9 28 9 18 C9 12.5 14 9 19 12 C21.5 13.5 23 16 24 17.5 C25 16 26.5 13.5 29 12 C34 9 39 12.5 39 18 C39 28 24 38 24 38 Z" fill="url(#ruby3d_${uid})" stroke="#FDE68A" stroke-width="1.4" />
+            <ellipse cx="17" cy="17" rx="3" ry="1.8" transform="rotate(-25 17 17)" fill="#FFFBEB" opacity="0.7" />
+          `;
+          break;
+        case 'box':
+          body = `
+            <rect x="11" y="21" width="26" height="17" rx="3" fill="url(#ruby3d_${uid})" stroke="#FDE68A" stroke-width="1.2" />
+            <rect x="9" y="16" width="30" height="6" rx="2.5" fill="url(#gold3d_${uid})" />
+            <rect x="22" y="16" width="4" height="22" fill="url(#gold3d_${uid})" />
+            <circle cx="24" cy="13" r="4" fill="none" stroke="#FDE68A" stroke-width="2" />
+          `;
+          break;
+        case 'throne':
+          body = `
+            <path d="M13 14 Q24 6 35 14 L34 34 L14 34 Z" fill="url(#gold3d_${uid})" stroke="#FFFBEB" stroke-width="1.1" />
+            <rect x="11" y="32" width="26" height="6" rx="2" fill="url(#ruby3d_${uid})" />
+            <circle cx="24" cy="21" r="4" fill="url(#gemGlow_${uid})" />
+          `;
+          break;
+        case 'lion':
+        case 'tiger':
+        case 'dragon':
+        case 'phoenix':
+        case 'pegasus':
+          body = `
+            <circle cx="24" cy="24" r="14" fill="url(#gold3d_${uid})" opacity="0.35" />
+            <path d="M12 28 C12 16, 20 11, 28 13 L37 18 L31 24 L35 33 C27 37, 16 36, 12 28 Z" fill="url(#gold3d_${uid})" stroke="#FFFBEB" stroke-width="1.2" />
+            <circle cx="28" cy="19" r="2.2" fill="#1A0E07" />
+            <path d="M22 11 L24 6 L27 11" fill="none" stroke="#FDE68A" stroke-width="2" />
+          `;
+          break;
+        default:
+          body = `
+            <polygon points="24,8 37,20 24,40 11,20" fill="url(#gemGlow_${uid})" stroke="#FDE68A" stroke-width="1.5" />
+            <line x1="11" y1="20" x2="37" y2="20" stroke="#FFFBEB" stroke-width="1.2" opacity="0.8" />
+            <polygon points="24,8 29,20 24,40 19,20" fill="#FFFBEB" opacity="0.22" />
+          `;
+      }
+
+      return `<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">${defs}${body}</svg>`;
+    }
+
+    /* ========================================================================
+       SVG HOST PORTRAIT GENERATOR
+       ======================================================================== */
+    function buildHostSvg(name, colors, hairColor = '#1C120C', outfitColor = '#B45309') {
+      const [c1, c2, c3] = colors || ['#FBBF24', '#92400E', '#1C110C'];
+      const uid = name.replace(/[^a-zA-Z0-9]/g, '') + Math.floor(Math.random() * 9999);
+      return `
+        <svg viewBox="0 0 200 260" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="bg_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${c2}" />
+              <stop offset="55%" stop-color="${c3}" />
+              <stop offset="100%" stop-color="#0D0705" />
+            </linearGradient>
+            <radialGradient id="glow_${uid}" cx="50%" cy="32%" r="55%">
+              <stop offset="0%" stop-color="${c1}" stop-opacity="0.48" />
+              <stop offset="100%" stop-color="${c1}" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="skin_${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#F7C9A9" />
+              <stop offset="100%" stop-color="#DC9D78" />
+            </linearGradient>
+          </defs>
+          <rect width="200" height="260" fill="url(#bg_${uid})" />
+          <circle cx="100" cy="88" r="95" fill="url(#glow_${uid})" />
+          <circle cx="34" cy="48" r="3" fill="${c1}" opacity="0.55" />
+          <circle cx="166" cy="62" r="4" fill="${c1}" opacity="0.45" />
+          <circle cx="154" cy="128" r="2.5" fill="#FFFBEB" opacity="0.5" />
+          <path d="M52 105 C48 52, 152 52, 148 105 L158 195 L42 195 Z" fill="${hairColor}" />
+          <path d="M36 260 C42 194, 72 178, 100 178 C128 178, 158 194, 164 260 Z" fill="${outfitColor}" />
+          <path d="M74 182 Q100 206 126 182" fill="none" stroke="${c1}" stroke-width="2.5" />
+          <rect x="88" y="142" width="24" height="40" rx="10" fill="url(#skin_${uid})" />
+          <ellipse cx="100" cy="112" rx="34" ry="41" fill="url(#skin_${uid})" />
+          <ellipse cx="87" cy="109" rx="4.2" ry="3" fill="#1F1209" />
+          <ellipse cx="113" cy="109" rx="4.2" ry="3" fill="#1F1209" />
+          <circle cx="88" cy="108" r="1.2" fill="#FFFBEB" />
+          <circle cx="114" cy="108" r="1.2" fill="#FFFBEB" />
+          <path d="M91 127 Q100 135 109 127" fill="none" stroke="#B91C1C" stroke-width="2.6" stroke-linecap="round" />
+          <path d="M64 104 C66 64, 134 64, 136 104 C124 84, 96 82, 64 104 Z" fill="${hairColor}" />
+          <path d="M78 74 L90 64 L100 72 L110 64 L122 74" fill="none" stroke="${c1}" stroke-width="2.5" stroke-linejoin="round" />
+        </svg>
+      `;
+    }
+
+    /* ========================================================================
+       INTERACTIVE HANDLERS
+       ======================================================================== */
+    function selectNav(tabName) {
+      state.nav = tabName;
+      if (tabName === 'Live') state.page = 'MAIN_LIVE';
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+      const activeBtn = document.getElementById('nav-' + tabName);
+      if (activeBtn) activeBtn.classList.add('active');
+      renderApp();
+    }
+
+    function toggleSheet(sheetId, isOpen) {
+      const el = document.getElementById(sheetId);
+      if (el) el.classList.toggle('open', isOpen);
+    }
+
+    function triggerStudioAction(msg) {
+      toggleSheet('plusSheet', false);
+      pushComment('✨', 'MEEi Studio', msg);
+    }
+
+    function openGiftDrawer() {
+      state.giftDrawerOpen = true;
+      state.upcomingDrawerOpen = false;
+      state.allRecipientsSelected = false;
+      state.selectedRecipientIds = ['host_main'];
+      const backdrop = document.getElementById('bigoGiftDrawerBackdrop');
+      if (backdrop) backdrop.classList.add('open');
+      renderGiftDrawer();
+    }
+
+    function closeGiftDrawer() {
+      state.giftDrawerOpen = false;
+      const backdrop = document.getElementById('bigoGiftDrawerBackdrop');
+      if (backdrop) backdrop.classList.remove('open');
+    }
+
+    function switchGiftTab(tabName) {
+      state.giftTab = tabName;
+      const list = bigoGiftCatalog[tabName] || [];
+      if (list.length > 0) state.selectedGiftId = list[0].id;
+      renderGiftDrawer();
+    }
+
+    function toggleRecipientSeat(seatId) {
+      state.allRecipientsSelected = false;
+      state.selectedRecipientIds = ['host_main'];
+      renderGiftDrawer();
+    }
+
+    function toggleAllRecipients() {
+      state.allRecipientsSelected = false;
+      state.selectedRecipientIds = ['host_main'];
+      renderGiftDrawer();
+    }
+
+    function promptCustomQty() {
+      const box = document.getElementById('customQtyInlineBox');
+      if (box) {
+        box.style.display = box.style.display === 'flex' ? 'none' : 'flex';
+      }
+    }
+
+    function applyCustomQtyInput() {
+      const val = parseInt(document.getElementById('customQtyField')?.value || '1', 10);
+      if (!isNaN(val) && val > 0) {
+        state.giftQty = Math.min(val, 9999);
+      }
+      renderGiftDrawer();
+    }
+
+    function topUpCoins() {
+      state.coinBalance += 5000;
+      pushComment('🪙', 'Wallet', 'Recharged +5,000 Gold Coins!');
+      renderGiftDrawer();
+    }
+
+    function triggerLuckyCashRain() {
+      const layer = document.getElementById('luckyRainLayer');
+      if (!layer) return;
+      const icons = ['💵', '🪙', '💰', '✨', '💎'];
+      for (let i = 0; i < 22; i++) {
+        setTimeout(() => {
+          const item = document.createElement('span');
+          item.className = 'falling-cash-item';
+          item.textContent = icons[Math.floor(Math.random() * icons.length)];
+          item.style.left = `${4 + Math.random() * 90}%`;
+          item.style.animationDuration = `${1.8 + Math.random() * 0.9}s`;
+          layer.appendChild(item);
+          setTimeout(() => item.remove(), 2700);
+        }, i * 65);
+      }
+    }
+
+    function showStageGiftBlast(gift, qty, targetNames) {
+      const stage = document.querySelector('.fullscreen-stage-section');
+      if (!stage) return;
+
+      stage.querySelectorAll('.stage-gift-blast').forEach(el => el.remove());
+
+      const blast = document.createElement('div');
+      blast.className = 'stage-gift-blast';
+      blast.innerHTML = `
+        <div class="stage-gift-blast-art">${buildGiftVisualSvg(gift)}</div>
+        <div class="stage-gift-blast-badge">${gift.name} ×${qty}</div>
+        <div class="stage-gift-blast-target">→ ${targetNames}</div>
+      `;
+
+      stage.appendChild(blast);
+      setTimeout(() => { blast.style.opacity = '0'; }, 1800);
+      setTimeout(() => blast.remove(), 2250);
+    }
+
+    function sendSelectedBigoGift() {
+      const allGifts = Object.values(bigoGiftCatalog).flat();
+      const gift = allGifts.find(g => g.id === state.selectedGiftId) || allGifts[0];
+      const activeSeats = getActiveRoomSeats();
+      const activeHost = activeSeats[0] || { name: state.hostName, flag: state.hostFlag };
+      const recipientCount = 1;
+      const totalCost = gift.price * state.giftQty * recipientCount;
+
+      if (state.coinBalance < totalCost) {
+        state.celebrationBanner = `Low Coins (${state.coinBalance.toLocaleString()} 🪙)! Tap wallet to recharge +5,000.`;
+        renderApp();
+        setTimeout(() => { state.celebrationBanner = ''; renderApp(); }, 2800);
+        return;
+      }
+
+      state.coinBalance -= totalCost;
+      const xpGain = Math.max(100, Math.round(totalCost * 10));
+      state.roomXp += xpGain;
+      while (state.roomXp >= state.roomXpGoal) {
+        state.roomXp -= state.roomXpGoal;
+        state.roomLevel += 1;
+      }
+
+      const targetNames = `${activeHost.flag ? activeHost.flag + ' ' : ''}${activeHost.name}`;
+
+      state.celebrationBanner = `You x${state.giftQty} sent ${gift.name} to ${targetNames}! (+${xpGain}XP)`;
+      pushComment('🎁', 'You', `x${state.giftQty} ${gift.name} → ${targetNames} (${totalCost.toLocaleString()} 🪙)`);
+
+      showStageGiftBlast(gift, state.giftQty, targetNames);
+
+      if (state.giftTab === 'Lucky' || gift.badgeType === 'r') {
+        triggerLuckyCashRain();
+      } else {
+        spawnFloatingEmoji('💎');
+      }
+
+      renderGiftDrawer();
+      setTimeout(() => {
+        state.celebrationBanner = '';
+        renderApp();
+      }, 3400);
+    }
+
+    function renderGiftDrawer() {
+      const container = document.getElementById('bigoGiftSheetContainer');
+      if (!container) return;
+
+      const activeSeats = getActiveRoomSeats();
+      const allGifts = Object.values(bigoGiftCatalog).flat();
+      const activeGift = allGifts.find(g => g.id === state.selectedGiftId) || bigoGiftCatalog[state.giftTab][0];
+      const xpPct = Math.min(100, Math.round((state.roomXp / state.roomXpGoal) * 100));
+
+      let contextStripHTML = '';
+      if (state.giftTab === 'Event') {
+        contextStripHTML = `
+          <div class="xp-strip-wrap">
+            <div class="xp-labels-row">
+              <span style="color:var(--gold-bright);">LV.${state.roomLevel} <span style="color:#F472B6;margin-left:6px;">+${activeGift.xp || '300XP'}</span></span>
+              <span style="color:var(--text-muted);">XP requires: ${state.roomXpGoal}</span>
+            </div>
+            <div class="xp-progress-track">
+              <div class="xp-progress-fill" style="width:${xpPct}%;"></div>
+            </div>
+          </div>
+          <div class="mini-toggle-pill ${state.xpBoostToggle ? 'on' : ''}" onclick="state.xpBoostToggle=!state.xpBoostToggle;renderGiftDrawer()"></div>
+        `;
+      } else if (state.giftTab === 'Hot') {
+        contextStripHTML = `
+          <span class="context-badge-tag badge-global">🌍 Global Gift</span>
+          <span style="color:var(--text-main);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Send a global gift and people in other rooms will also see it!</span>
+        `;
+      } else if (state.giftTab === 'Lucky') {
+        contextStripHTML = `
+          <span class="context-badge-tag badge-rtp">🍀 RTP</span>
+          <span style="color:var(--gold-bright);font-weight:800;flex:1;">RTP: 98% &nbsp;•&nbsp; <span style="color:var(--text-main);font-weight:600;">The host earns 2% of the revenue</span></span>
+        `;
+      } else if (state.giftTab === 'SVIP') {
+        contextStripHTML = `
+          <span class="context-badge-tag badge-svip">👑 SVIP Gift</span>
+          <span style="color:var(--gold-bright);font-weight:800;flex:1;">Can only be gifted by SVIP</span>
+        `;
+      } else if (state.giftTab === 'Customized') {
+        contextStripHTML = `
+          <span class="context-badge-tag badge-custom">🎖️ Customized Gift</span>
+          <div class="marquee-track">
+            <span class="marquee-text">Higher Customized Gift level will have more privileges ✨ &nbsp;&nbsp;&nbsp; Higher Customized Gift level will have more privileges ✨</span>
+          </div>
+        `;
+      }
+
+      let subFilterHTML = '';
+      if (state.giftTab === 'Event') {
+        const subs = ['All', 'THE GRAND LEGACY', 'Constellation Sagittarius', 'Dance Party'];
+        subFilterHTML = `
+          <div class="gift-subfilter-bar">
+            ${subs.map(s => `
+              <button class="gift-sub-pill ${state.eventSubTab === s ? 'active' : ''}"
+                      onclick="state.eventSubTab='${s}';renderGiftDrawer()">${s}</button>
+            `).join('')}
+          </div>
+        `;
+      } else if (state.giftTab === 'Hot') {
+        const ranges = ['All', '1-10000', '10000-40000', '40000-200000', '200000+'];
+        subFilterHTML = `
+          <div class="gift-subfilter-bar">
+            ${ranges.map(r => `
+              <button class="gift-sub-pill ${state.hotSubTab === r ? 'active' : ''}"
+                      onclick="state.hotSubTab='${r}';renderGiftDrawer()">${r}</button>
+            `).join('')}
+          </div>
+        `;
+      } else if (state.giftTab === 'Customized') {
+        subFilterHTML = `
+          <div class="gift-subfilter-bar">
+            <input class="custom-gift-search" value="${state.customGiftQuery}"
+                   placeholder="🔍 Search by custom gift owner ID/nickname"
+                   oninput="state.customGiftQuery=this.value;renderGiftDrawer()" />
+          </div>
+        `;
+      }
+
+      let visibleGifts = bigoGiftCatalog[state.giftTab] || [];
+      if (state.giftTab === 'Event' && state.eventSubTab !== 'All') {
+        visibleGifts = visibleGifts.filter(g => g.sub === state.eventSubTab);
+      } else if (state.giftTab === 'Hot' && state.hotSubTab !== 'All') {
+        visibleGifts = visibleGifts.filter(g => g.range === state.hotSubTab);
+      } else if (state.giftTab === 'Customized' && state.customGiftQuery.trim()) {
+        const q = state.customGiftQuery.toLowerCase();
+        visibleGifts = visibleGifts.filter(g => g.name.toLowerCase().includes(q) || (g.owner && g.owner.toLowerCase().includes(q)));
+      }
+
+      let inlineBannerHTML = '';
+      if (state.giftTab === 'Event' && state.eventSubTab !== 'All' && eventPromoBanners[state.eventSubTab]) {
+        const b = eventPromoBanners[state.eventSubTab];
+        inlineBannerHTML = `
+          <div class="inline-event-promo-tile" style="background:${b.bg};">
+            <span style="font-size:8.5px;font-weight:900;color:${b.accent};letter-spacing:0.6px;">👑 OFFICIAL EVENT</span>
+            <div style="font-size:13px;font-weight:900;color:#FFFBEB;line-height:1.15;text-shadow:0 2px 6px rgba(0,0,0,0.8);">${b.title}</div>
+            <div style="font-size:8px;font-weight:800;color:${b.accent};background:rgba(0,0,0,0.55);padding:2px 6px;border-radius:999px;align-self:flex-start;">${b.dates}</div>
+          </div>
+        `;
+      }
+
+      const badgeClassMap = {
+        music: 'g-badge-music',
+        effect: 'g-badge-effect',
+        r: 'g-badge-r',
+        svip: 'g-badge-svip',
+        lv: 'g-badge-lv'
+      };
+
+      const qtyOptions = [1, 10, 20, 50, 99];
+
+      container.innerHTML = `
+        <div class="gift-context-strip">${contextStripHTML}</div>
+
+        <div class="gift-recipient-row">
+          <div class="recipient-avatars-list">
+            ${activeSeats.map(seat => {
+              return `
+                <div class="recipient-chip selected" onclick="toggleRecipientSeat('${seat.id}')">
+                  <div class="recipient-mini-pic">
+                    ${seat.name[0]}
+                    <span class="recipient-mic-num">${seat.mic}</span>
+                  </div>
+                  <span class="recipient-name-label">${seat.flag ? seat.flag + ' ' : ''}${seat.name}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div class="recipient-actions-right">
+            <button class="backpack-icon-btn" title="Backpack" onclick="pushComment('🎒','Backpack','Opened My Gift Backpack')">🎒</button>
+          </div>
+        </div>
+
+        <div class="gift-main-tabs">
+          ${['Event', 'Hot', 'Lucky', 'SVIP', 'Customized'].map(tab => `
+            <button class="gift-cat-tab ${state.giftTab === tab ? 'active' : ''}" onclick="switchGiftTab('${tab}')">${tab}</button>
+          `).join('')}
+        </div>
+
+        ${subFilterHTML}
+
+        <div class="gift-items-grid-4">
+          ${inlineBannerHTML}
+          ${visibleGifts.map(gift => {
+            const isSelected = state.selectedGiftId === gift.id;
+            return `
+              <div class="bigo-gift-cell ${isSelected ? 'selected' : ''}" onclick="state.selectedGiftId='${gift.id}';renderGiftDrawer()">
+                ${gift.badge ? `<span class="gift-corner-badge ${badgeClassMap[gift.badgeType] || 'g-badge-music'}">${gift.badge}</span>` : ''}
+                ${isSelected && gift.xp ? `<span class="gift-xp-top-tag">${gift.xp}</span>` : ''}
+                <div class="gift-svg-wrap">${buildGiftVisualSvg(gift)}</div>
+                <div class="gift-cell-name">${gift.name}</div>
+                <div class="gift-cell-price">🪙 ${gift.price}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div id="customQtyInlineBox" style="display:none;padding:6px 12px;background:#160D09;border-top:1px solid var(--border);align-items:center;gap:8px;">
+          <input id="customQtyField" type="number" min="1" max="9999" value="${state.giftQty}" class="stage-input" style="padding:5px 10px;" placeholder="Enter custom quantity..." />
+          <button class="gold-cta-btn" style="padding:6px 12px;" onclick="applyCustomQtyInput()">Set Qty</button>
+        </div>
+
+        <div class="gift-bottom-action-bar">
+          <button class="coin-wallet-pill" onclick="topUpCoins()" title="Tap to +5,000 Coins">
+            <span>🪙 ${state.coinBalance.toLocaleString()}</span>
+            <span>›</span>
+          </button>
+
+          <div class="qty-pills-group">
+            ${qtyOptions.map(q => `
+              <button class="qty-num-btn ${state.giftQty === q ? 'active' : ''}" onclick="state.giftQty=${q};renderGiftDrawer()">${q}</button>
+            `).join('')}
+            <button class="qty-num-btn ${!qtyOptions.includes(state.giftQty) ? 'active' : ''}" onclick="promptCustomQty()">${!qtyOptions.includes(state.giftQty) ? state.giftQty : 'Other'}</button>
+          </div>
+
+          <button class="bigo-send-cta" onclick="sendSelectedBigoGift()">Send</button>
+        </div>
+      `;
+    }
+
+    function pushComment(flag, sender, text) {
+      const clean = (text || '').trim();
+      if (!clean) return;
+      state.comments = [...state.comments.slice(-3), { flag, sender, text: clean }];
+      renderApp();
+    }
+
+    function spawnFloatingEmoji(emoji) {
+      pushComment(state.hostFlag, 'You', emoji);
+      requestAnimationFrame(() => {
+        const layer = document.getElementById('floatingParticlesLayer');
+        if (!layer) return;
+        for (let i = 0; i < 4; i++) {
+          setTimeout(() => {
+            const node = document.createElement('span');
+            node.className = 'particle-emoji';
+            node.textContent = emoji;
+            node.style.left = `${Math.random() * 34}px`;
+            layer.appendChild(node);
+            setTimeout(() => node.remove(), 2200);
+          }, i * 110);
+        }
+      });
+    }
+
+    function loadHostIntoLiveHouse(host) {
+      state.hostName = host.name;
+      state.hostFlag = host.flag;
+      state.hostViewers = host.viewers || '24.8K';
+      state.hostColors = host.colors || ['#FBBF24', '#92400E', '#2D1910'];
+      state.following = false;
+      state.giftDrawerOpen = false;
+      state.upcomingDrawerOpen = false;
+      state.selectedRecipientIds = ['host_main'];
+      state.allRecipientsSelected = false;
+      state.comments = [
+        { flag: host.flag, sender: host.name, text: `Welcome to my Global Live House! ✨` },
+        { flag: '🇮🇳', sender: 'You', text: `Joined ${host.name}'s Live Room 🔥` }
+      ];
+      renderApp();
+      const scroller = document.getElementById('unifiedScrollView');
+      if (scroller) {
+        scroller.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function selectBannerPreset(idx) {
+      state.bannerIndex = idx;
+      state.customBannerUrl = '';
+      state.customBannerTitle = '';
+      toggleSheet('adminBannerSheet', false);
+      renderApp();
+    }
+
+    function applyCustomAdminBanner() {
+      const urlVal = (document.getElementById('customBannerUrlInput')?.value || '').trim();
+      const titleVal = (document.getElementById('customBannerTitleInput')?.value || '').trim();
+      if (urlVal) state.customBannerUrl = urlVal;
+      if (titleVal) state.customBannerTitle = titleVal;
+      toggleSheet('adminBannerSheet', false);
+      renderApp();
+    }
+
+    /* ========================================================================
+       MAIN RENDER FUNCTION
+       ======================================================================== */
+    function renderApp() {
+      const container = document.getElementById('unifiedScrollView');
+      if (!container) return;
+
+      if (state.nav !== 'Live') {
+        container.innerHTML = `
+          <div class="tab-placeholder">
+            <div style="font-size:38px;">✨</div>
+            <h2 style="margin:0;color:var(--gold-bright);">MEEi ${state.nav}</h2>
+            <p style="margin:0;color:var(--text-muted);font-size:13px;">Tap <strong>Live</strong> in the bottom bar to return to the Full-Screen Global Live House & Golden Shine Feed.</p>
+            <button class="gold-cta-btn" style="margin-top:8px;" onclick="selectNav('Live')">Back to MEEi Live</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.page === 'EXPLORE_COUNTRIES') {
+        container.innerHTML = `
+          <div style="padding:14px;display:flex;flex-direction:column;gap:12px;">
+            <div class="brand-bar">
+              <button class="pill-action-btn" onclick="state.page='MAIN_LIVE';renderApp()">‹ Back to Live</button>
+              <h2 class="section-heading">Global Top Hosts</h2>
+              <span style="width:60px;"></span>
+            </div>
+            <div class="live-hosts-grid-2">
+              ${discoveryHosts.map(host => `
+                <article class="host-portrait-card" onclick='state.page="MAIN_LIVE";loadHostIntoLiveHouse(${JSON.stringify(host)})'>
+                  <div class="portrait-art-bg">${buildHostSvg(host.name, host.colors, host.hair, host.outfit)}</div>
+                  <div class="portrait-bottom-scrim"></div>
+                  <div class="card-top-ribbon ${host.ribbon === 'Hourly' ? 'ribbon-hourly' : 'ribbon-premier'}">
+                    <span>${host.ribbon === 'Hourly' ? '📊' : '👑'}</span>
+                    <span>${host.ribbon}</span>
+                  </div>
+                  <div class="card-bottom-info">
+                    <div class="card-badges-row">
+                      <span class="level-pill">${host.level}</span>
+                      ${host.has3v3 ? '<span class="pk-3v3-pill">3v3</span>' : ''}
+                    </div>
+                    <div class="card-footer-row">
+                      <span class="card-host-name">${host.flag} ${host.name}</span>
+                      <span class="card-viewer-count">🔥 ${host.viewers}</span>
+                    </div>
+                  </div>
+                </article>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const activeBanner = adminBannerPresets[state.bannerIndex];
+      const bannerHeading = state.customBannerTitle || activeBanner.title;
+
+      container.innerHTML = `
+        <!-- ==================================================================
+             SECTION 1: ORIGINAL FULL-SCREEN GLOBAL LIVE HOUSE STAGE
+             ================================================================== -->
+        <section class="fullscreen-stage-section">
+          <div class="stage-rays"></div>
+          <div class="stage-floor-glow"></div>
+
+          <div class="stage-header-group">
+            <div class="brand-bar">
+              <div class="brand-left">
+                <h1 class="brand-title">MEEi Live</h1>
+                <span class="live-badge-pulse"><span class="pulse-dot"></span>LIVE</span>
+              </div>
+              <button class="pill-action-btn" onclick="state.page='EXPLORE_COUNTRIES';renderApp()">More •••</button>
+            </div>
+
+            <div class="subtabs-row">
+              ${['Nearby', 'Popular', 'Hot Live', 'Explore'].map(tab => `
+                <button class="subtab-btn ${state.subTab === tab ? 'active' : ''}"
+                        onclick="state.subTab='${tab}';${tab === 'Explore' ? "state.page='EXPLORE_COUNTRIES';" : ''}renderApp()">
+                  ${tab}
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="room-status-row">
+              <div class="house-pill">
+                <span class="gold-dot"></span>
+                <span>GLOBAL LIVE HOUSE • ${state.hostViewers}</span>
+              </div>
+              <div class="host-pill">
+                <span>${state.hostFlag} ${state.hostName}</span>
+                <button class="follow-btn ${state.following ? 'following' : ''}"
+                        onclick="state.following=!state.following;renderApp()">
+                  ${state.following ? 'Following' : '+ Follow'}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          ${state.celebrationBanner ? `
+            <div class="gift-celebration-toast">
+              <span>🎉</span>
+              <span>${state.celebrationBanner}</span>
+            </div>
+          ` : ''}
+
+          <!-- Centerpiece Glowing Golden Ring Medallion & Equalizer -->
+          <div class="stage-centerpiece">
+            <div class="avatar-aura-wrap">
+              <div class="aura-ring-outer"></div>
+              <div class="aura-ring-pulse"></div>
+              <span class="stage-crown-badge">👑 VIP #1</span>
+              <div class="host-stage-medallion">
+                ${buildHostSvg(state.hostName, state.hostColors)}
+              </div>
+            </div>
+
+            <div class="stage-title-chip">
+              <span>${state.hostFlag} ${state.hostName} • Global Stage</span>
+              <span class="equalizer-bars">
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+              </span>
+            </div>
+          </div>
+
+          <div id="floatingParticlesLayer" class="floating-particles-layer"></div>
+
+          <!-- Bottom Chat, Gifts & Upcoming Hosts -->
+          <div class="stage-bottom-controls">
+            <div class="chat-stream-box">
+              ${state.comments.map(c => `
+                <div class="chat-bubble">${c.flag} <strong>${c.sender}:</strong> ${c.text}</div>
+              `).join('')}
+            </div>
+
+            <div class="chat-input-row">
+              <input id="liveHouseChatInput" class="stage-input" placeholder="Comment in Live House..."
+                     onkeydown="if(event.key==='Enter')pushComment('🇮🇳','You',this.value)" />
+              <button class="gold-cta-btn" onclick="pushComment('🇮🇳','You',document.getElementById('liveHouseChatInput').value)">Send</button>
+              <button class="reaction-circle-btn" onclick="spawnFloatingEmoji('❤️')">❤️</button>
+              <button class="reaction-circle-btn" onclick="spawnFloatingEmoji('🔥')">🔥</button>
+              <button class="reaction-circle-btn" onclick="spawnFloatingEmoji('🤩')">🤩</button>
+            </div>
+
+            <div class="stage-utility-row">
+              <button class="gold-cta-btn" style="padding:8px 14px;" onclick="openGiftDrawer()">
+                Gift 🎁
+              </button>
+              <button class="upcoming-pill-btn"
+                      onclick="state.upcomingDrawerOpen=!state.upcomingDrawerOpen;closeGiftDrawer();renderApp()">
+                <span>🎙️ Upcoming Hosts (in 10m)</span>
+                <span style="color:var(--gold-bright);">4 Hosts ${state.upcomingDrawerOpen ? '▲' : '▼'}</span>
+              </button>
+            </div>
+
+            ${state.upcomingDrawerOpen ? `
+              <div class="stage-inline-drawer">
+                <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:900;color:var(--gold-bright);">
+                  <span>Upcoming Live House Hosts (Next 10m)</span>
+                  <span style="cursor:pointer;" onclick="state.upcomingDrawerOpen=false;renderApp()">✕</span>
+                </div>
+                ${upcomingHostsList.map(u => `
+                  <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;padding:4px 2px;cursor:pointer;"
+                       onclick='loadHostIntoLiveHouse(${JSON.stringify(u)})'>
+                    <span>${u.flag} <strong>${u.name}</strong></span>
+                    <span style="color:var(--gold-bright);font-weight:800;">${u.eta} • Tap to Join</span>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             SECTION 2: ~202PX GOLDEN SHINE EVENT BANNER + 2-COL LIVE HOSTS
+             ================================================================== -->
+        <section id="discoveryFeedSection" class="discovery-feed-wrapper">
+
+          <!-- Pure ~202px Royal Golden Shine Event Banner Slot -->
+          <div class="golden-banner-shine-shell">
+            <div class="admin-event-banner-card" onclick="pushComment('🏆','Event','Joined ${bannerHeading}!')">
+              <button type="button" class="admin-config-trigger"
+                      onclick="event.stopPropagation();toggleSheet('adminBannerSheet', true)">
+                ⚙️ Admin
+              </button>
+
+              ${state.customBannerUrl ? `
+                <img class="admin-banner-custom-img" src="${state.customBannerUrl}"
+                     onerror="this.style.display='none'" alt="Admin Event Banner" />
+              ` : `
+                <svg class="admin-banner-ornament" viewBox="0 0 400 202" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <radialGradient id="bannerCenterGlow" cx="50%" cy="46%" r="54%">
+                      <stop offset="0%" stop-color="#FBBF24" stop-opacity="0.44" />
+                      <stop offset="100%" stop-color="#450A0A" stop-opacity="0" />
+                    </radialGradient>
+                  </defs>
+                  <rect width="400" height="202" fill="url(#bannerCenterGlow)" />
+                  <path d="M0 0 L78 0 C60 72, 38 136, 0 202 Z" fill="#7F1D1D" opacity="0.78" />
+                  <path d="M400 0 L322 0 C340 72, 362 136, 400 202 Z" fill="#7F1D1D" opacity="0.78" />
+                  <circle cx="200" cy="101" r="105" fill="none" stroke="#FDE68A" stroke-width="1.2" stroke-dasharray="5 5" opacity="0.5" />
+                  <circle cx="200" cy="101" r="145" fill="none" stroke="#F59E0B" stroke-width="1.5" opacity="0.38" />
+                </svg>
+              `}
+
+              <div class="admin-banner-overlay-text">
+                <span class="event-crown-chip">${activeBanner.tag}</span>
+                <h2 class="event-hero-heading">${bannerHeading}</h2>
+                <span class="event-timer-pill">${activeBanner.date}</span>
+              </div>
+
+              <div class="banner-dots-row">
+                ${adminBannerPresets.map((_, idx) => `
+                  <span class="b-dot ${state.bannerIndex === idx ? 'active' : ''}"
+                        onclick="event.stopPropagation();selectBannerPreset(${idx})"></span>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- 2-Column Live Hosts Portrait Grid Directly Below Banner -->
+          <div class="feed-body-content">
+            <div class="section-header-bar">
+              <h3 class="section-heading">Live Hosts</h3>
+            </div>
+
+            <div class="live-hosts-grid-2">
+              ${discoveryHosts.map(host => `
+                <article class="host-portrait-card" onclick='loadHostIntoLiveHouse(${JSON.stringify(host)})'>
+                  <div class="portrait-art-bg">
+                    ${buildHostSvg(host.name, host.colors, host.hair, host.outfit)}
+                  </div>
+                  <div class="portrait-bottom-scrim"></div>
+
+                  <div class="card-top-ribbon ${host.ribbon === 'Hourly' ? 'ribbon-hourly' : 'ribbon-premier'}">
+                    <span>${host.ribbon === 'Hourly' ? '📊' : '👑'}</span>
+                    <span>${host.ribbon}</span>
+                  </div>
+
+                  <div class="card-bottom-info">
+                    <div class="card-badges-row">
+                      <span class="level-pill">${host.level}</span>
+                      ${host.has3v3 ? '<span class="pk-3v3-pill">3v3</span>' : ''}
+                    </div>
+                    ${host.caption ? `<div class="card-status-line">${host.caption}</div>` : ''}
+                    <div class="card-footer-row">
+                      <span class="card-host-name">${host.flag} ${host.name}</span>
+                      <span class="card-viewer-count">🔥 ${host.viewers}</span>
+                    </div>
+                  </div>
+                </article>
+              `).join('')}
+            </div>
+          </div>
+
+        </section>
+      `;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderApp();
+    });
+  </script>
+</body>
+</html>
