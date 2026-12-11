@@ -32,15 +32,61 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
+    // SINGLE MAIN ADMIN LOCK — Change email or UID allowlist below to transfer Main Admin
+    function isMainAdmin() {
+      return isSignedIn() && (
+        (
+          request.auth.token.email == 'ashiamdutta1@gmail.com'
+          && request.auth.token.email_verified == true
+        )
+        || request.auth.uid in ['REPLACE_WITH_MAIN_ADMIN_UID_IF_NEEDED']
+      );
+    }
+
     function isAdmin() {
-      return isSignedIn()
-        && request.auth.token.email == 'ashiamdutta1@gmail.com'
-        && request.auth.token.email_verified == true;
+      return isMainAdmin();
+    }
+
+    function hasCountryAdminDoc() {
+      return isVerified()
+        && exists(/databases/$(database)/documents/saRoles/$( 'ca_' + request.auth.uid ))
+        && get(/databases/$(database)/documents/saRoles/$( 'ca_' + request.auth.uid )).data.active == true
+        && get(/databases/$(database)/documents/saRoles/$( 'ca_' + request.auth.uid )).data.role == 'COUNTRY_ADMIN'
+        && get(/databases/$(database)/documents/saRoles/$( 'ca_' + request.auth.uid )).data.country != 'GLOBAL';
+    }
+
+    function getCountryAdminCountry() {
+      return get(/databases/$(database)/documents/saRoles/$( 'ca_' + request.auth.uid )).data.country;
+    }
+
+    function isCountryAdminActive() {
+      return hasCountryAdminDoc() && (
+        !exists(/databases/$(database)/documents/saControl/countryPower)
+        || !(getCountryAdminCountry() in get(/databases/$(database)/documents/saControl/countryPower).data.disabledCountries)
+      );
+    }
+
+    function isAdult18Plus() {
+      return isMainAdmin() || (
+        exists(/databases/$(database)/documents/userPrivacy/$(request.auth.uid))
+        && get(/databases/$(database)/documents/userPrivacy/$(request.auth.uid)).data.verifiedAge is int
+        && get(/databases/$(database)/documents/userPrivacy/$(request.auth.uid)).data.verifiedAge >= 18
+        && get(/databases/$(database)/documents/userPrivacy/$(request.auth.uid)).data.age18Confirmed == true
+      );
+    }
+
+    function recipientBlocksStrangerPk(toUid) {
+      return exists(/databases/$(database)/documents/userPrivacy/$(toUid))
+        && get(/databases/$(database)/documents/userPrivacy/$(toUid)).data.doNotAcceptStrangerPkInvites == true
+        && (
+          !exists(/databases/$(database)/documents/userFollows/$(toUid))
+          || !(request.auth.uid in get(/databases/$(database)/documents/userFollows/$(toUid)).data.followedUids)
+        );
     }
 
     function isValidUserProfile(data, userId) {
       return data.keys().hasAll(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'themeKey', 'appearanceMode', 'createdAt', 'updatedAt'])
         && data.uid is string
         && data.uid == userId
         && data.uid == request.auth.uid
@@ -51,6 +97,8 @@ service cloud.firestore {
         && data.email.size() >= 3
         && data.email.size() <= 180
         && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+        && (!('themeKey' in data) || (data.themeKey is string && data.themeKey.size() <= 32))
+        && (!('appearanceMode' in data) || data.appearanceMode in ['system', 'light', 'dark'])
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -112,6 +160,8 @@ service cloud.firestore {
           'creatorName',
           'tier',
           'priceUsd',
+          'basePriceUsd',
+          'gstUsd',
           'status',
           'createdAt',
           'updatedAt'
@@ -125,6 +175,8 @@ service cloud.firestore {
         && (data.priceUsd is int || data.priceUsd is float)
         && data.priceUsd >= 1
         && data.priceUsd <= 9999
+        && (!('basePriceUsd' in data) || ((data.basePriceUsd is int || data.basePriceUsd is float) && data.basePriceUsd >= 0 && data.basePriceUsd <= 9999))
+        && (!('gstUsd' in data) || ((data.gstUsd is int || data.gstUsd is float) && data.gstUsd >= 0 && data.gstUsd <= 9999))
         && data.status in ['active', 'canceled']
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
@@ -148,7 +200,7 @@ service cloud.firestore {
         && incoming().uid == existing().uid
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
-        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'updatedAt']);
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'themeKey', 'appearanceMode', 'updatedAt']);
 
       allow delete: if false;
     }
@@ -300,6 +352,10 @@ service cloud.firestore {
           'halfMoveClock',
           'history',
           'resultText',
+          'timeControlSec',
+          'whiteTimeMs',
+          'blackTimeMs',
+          'lastMoveAtMs',
           'createdAt',
           'updatedAt'
         ])
@@ -336,6 +392,10 @@ service cloud.firestore {
         && (!('halfMoveClock' in data) || (data.halfMoveClock is int && data.halfMoveClock >= 0 && data.halfMoveClock <= 200))
         && (!('history' in data) || (data.history is list && data.history.size() <= 250))
         && (!('resultText' in data) || (data.resultText is string && data.resultText.size() <= 120))
+        && (!('timeControlSec' in data) || (data.timeControlSec is int && data.timeControlSec >= 60 && data.timeControlSec <= 3600))
+        && (!('whiteTimeMs' in data) || (data.whiteTimeMs is int && data.whiteTimeMs >= 0 && data.whiteTimeMs <= 3600000))
+        && (!('blackTimeMs' in data) || (data.blackTimeMs is int && data.blackTimeMs >= 0 && data.blackTimeMs <= 3600000))
+        && (!('lastMoveAtMs' in data) || (data.lastMoveAtMs is int && data.lastMoveAtMs >= 0))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -396,6 +456,7 @@ service cloud.firestore {
               'playerIsBot',
               'status',
               'instruction',
+              'lastMoveAtMs',
               'updatedAt'
             ])
           )
@@ -412,6 +473,7 @@ service cloud.firestore {
               'playerIsBot',
               'status',
               'instruction',
+              'lastMoveAtMs',
               'updatedAt'
             ])
           )
@@ -437,6 +499,9 @@ service cloud.firestore {
               'halfMoveClock',
               'history',
               'resultText',
+              'whiteTimeMs',
+              'blackTimeMs',
+              'lastMoveAtMs',
               'updatedAt'
             ])
           )
@@ -985,13 +1050,16 @@ service cloud.firestore {
     match /liveRooms/{roomId} {
       allow get: if isValidId(roomId)
         && isSignedIn()
+        && isAdult18Plus()
         && (existing().isPrivate == false || existing().hostUid == request.auth.uid);
 
       allow list: if isSignedIn()
+        && isAdult18Plus()
         && (resource.data.isPrivate == false || resource.data.hostUid == request.auth.uid);
 
       allow create: if isValidId(roomId)
         && isVerified()
+        && isAdult18Plus()
         && isValidLiveRoom(incoming(), roomId)
         && incoming().hostUid == request.auth.uid
         && incoming().status == 'live'
@@ -1000,6 +1068,7 @@ service cloud.firestore {
 
       allow update: if isValidId(roomId)
         && isVerified()
+        && isAdult18Plus()
         && isValidLiveRoom(incoming(), roomId)
         && incoming().roomId == existing().roomId
         && incoming().hostUid == existing().hostUid
@@ -1036,7 +1105,13 @@ service cloud.firestore {
             ])
           )
           || (
-            isAdmin()
+            (
+              isMainAdmin()
+              || (
+                isCountryAdminActive()
+                && (!('countryCode' in existing()) || existing().countryCode == getCountryAdminCountry())
+              )
+            )
             && incoming().diff(existing()).affectedKeys().hasOnly([
               'status',
               'micOn',
@@ -1053,6 +1128,7 @@ service cloud.firestore {
       match /messages/{messageId} {
         allow get, list: if isValidId(roomId)
           && isSignedIn()
+          && isAdult18Plus()
           && (
             get(/databases/$(database)/documents/liveRooms/$(roomId)).data.isPrivate == false
             || get(/databases/$(database)/documents/liveRooms/$(roomId)).data.hostUid == request.auth.uid
@@ -1061,6 +1137,7 @@ service cloud.firestore {
         allow create: if isValidId(roomId)
           && isValidId(messageId)
           && isVerified()
+          && isAdult18Plus()
           && isValidLiveRoomMessage(incoming())
           && incoming().createdAt == request.time
           && get(/databases/$(database)/documents/liveRooms/$(roomId)).data.status == 'live'
@@ -1075,6 +1152,7 @@ service cloud.firestore {
       match /requests/{requestId} {
         allow get, list: if isValidId(roomId)
           && isSignedIn()
+          && isAdult18Plus()
           && (
             get(/databases/$(database)/documents/liveRooms/$(roomId)).data.hostUid == request.auth.uid
             || resource.data.requesterUid == request.auth.uid
@@ -1083,6 +1161,7 @@ service cloud.firestore {
         allow create: if isValidId(roomId)
           && isValidId(requestId)
           && isVerified()
+          && isAdult18Plus()
           && isValidLiveRoomJoinRequest(incoming())
           && incoming().requesterUid == request.auth.uid
           && incoming().status == 'pending'
@@ -1092,6 +1171,7 @@ service cloud.firestore {
         allow update: if isValidId(roomId)
           && isValidId(requestId)
           && isVerified()
+          && isAdult18Plus()
           && get(/databases/$(database)/documents/liveRooms/$(roomId)).data.hostUid == request.auth.uid
           && isValidLiveRoomJoinRequest(incoming())
           && incoming().requesterUid == existing().requesterUid
@@ -1194,6 +1274,8 @@ service cloud.firestore {
 
       allow create: if isValidId(inviteId)
         && isVerified()
+        && isAdult18Plus()
+        && !recipientBlocksStrangerPk(incoming().toUid)
         && isValidPkInvite(incoming(), inviteId)
         && incoming().fromUid == request.auth.uid
         && request.auth.uid in incoming().participantUids
@@ -1205,6 +1287,7 @@ service cloud.firestore {
 
       allow update: if isValidId(inviteId)
         && isVerified()
+        && isAdult18Plus()
         && request.auth.uid in existing().participantUids
         && isValidPkInvite(incoming(), inviteId)
         && incoming().inviteId == existing().inviteId
@@ -1384,7 +1467,7 @@ service cloud.firestore {
         && data.recipientUid is string
         && isValidId(data.recipientUid)
         && (data.recipientUid == request.auth.uid || isAdmin())
-        && data.category in ['service', 'vip', 'id_change', 'video_pack', 'pk', 'live', 'message_route', 'ad_promotion', 'opening_ad', 'svip_action', 'sa_credit', 'sa_moderation']
+        && data.category in ['service', 'vip', 'id_change', 'video_pack', 'pk', 'live', 'message_route', 'ad_promotion', 'opening_ad', 'svip_action', 'sa_credit', 'sa_moderation', 'job_status', 'grievance', 'privacy']
         && data.title is string
         && data.title.size() >= 1
         && data.title.size() <= 100
@@ -1574,6 +1657,8 @@ service cloud.firestore {
           'startAtIso',
           'endAtIso',
           'budgetInr',
+          'baseInr',
+          'gstInr',
           'estimatedReach',
           'paymentStatus',
           'paymentRef',
@@ -1621,8 +1706,10 @@ service cloud.firestore {
         && data.endAtIso.size() >= 4
         && data.endAtIso.size() <= 40
         && (data.budgetInr is int || data.budgetInr is float)
-        && data.budgetInr >= 99
-        && data.budgetInr <= 500000
+        && data.budgetInr >= 10
+        && data.budgetInr <= 5000000
+        && (!('baseInr' in data) || ((data.baseInr is int || data.baseInr is float) && data.baseInr >= 1 && data.baseInr <= 5000000))
+        && (!('gstInr' in data) || ((data.gstInr is int || data.gstInr is float) && data.gstInr >= 0 && data.gstInr <= 1000000))
         && data.estimatedReach is int
         && data.estimatedReach >= 100
         && data.estimatedReach <= 50000000
@@ -1644,14 +1731,16 @@ service cloud.firestore {
         && (
           existing().ownerUid == request.auth.uid
           || existing().status == 'APPROVED'
-          || isAdmin()
+          || isMainAdmin()
+          || isCountryAdminActive()
         );
 
       allow list: if isSignedIn()
         && (
           resource.data.ownerUid == request.auth.uid
           || resource.data.status == 'APPROVED'
-          || isAdmin()
+          || isMainAdmin()
+          || isCountryAdminActive()
         );
 
       allow create: if isValidId(promoId)
@@ -1663,7 +1752,7 @@ service cloud.firestore {
         && incoming().updatedAt == request.time;
 
       allow update: if isValidId(promoId)
-        && isAdmin()
+        && (isMainAdmin() || isCountryAdminActive())
         && isValidAdPromotion(incoming(), promoId)
         && incoming().promoId == existing().promoId
         && incoming().ownerUid == existing().ownerUid
@@ -1715,6 +1804,15 @@ service cloud.firestore {
           'scopeType',
           'countries',
           'budgetInr',
+          'baseInr',
+          'gstInr',
+          'durationDays',
+          'destinationType',
+          'targetProfileUid',
+          'targetProfilePublicId',
+          'targetWebsiteUrl',
+          'slotNumber',
+          'isAdminDirectBanner',
           'paymentStatus',
           'paymentRef',
           'status',
@@ -1753,8 +1851,17 @@ service cloud.firestore {
         && data.countries.size() >= 1
         && data.countries.size() <= 198
         && (data.budgetInr is int || data.budgetInr is float)
-        && data.budgetInr >= 199
-        && data.budgetInr <= 500000
+        && data.budgetInr >= 0
+        && data.budgetInr <= 5000000
+        && (!('baseInr' in data) || ((data.baseInr is int || data.baseInr is float) && data.baseInr >= 0 && data.baseInr <= 5000000))
+        && (!('gstInr' in data) || ((data.gstInr is int || data.gstInr is float) && data.gstInr >= 0 && data.gstInr <= 1000000))
+        && (!('durationDays' in data) || (data.durationDays is int && data.durationDays >= 1 && data.durationDays <= 30))
+        && (!('destinationType' in data) || data.destinationType in ['profile', 'website'])
+        && (!('targetProfileUid' in data) || (data.targetProfileUid is string && data.targetProfileUid.size() <= 128))
+        && (!('targetProfilePublicId' in data) || (data.targetProfilePublicId is string && data.targetProfilePublicId.size() <= 40))
+        && (!('targetWebsiteUrl' in data) || (data.targetWebsiteUrl is string && data.targetWebsiteUrl.size() <= 500))
+        && (!('slotNumber' in data) || (data.slotNumber is int && data.slotNumber >= 0 && data.slotNumber <= 4))
+        && (!('isAdminDirectBanner' in data) || data.isAdminDirectBanner is bool)
         && data.paymentStatus == 'paid'
         && data.paymentRef is string
         && data.paymentRef.size() >= 4
@@ -1771,22 +1878,27 @@ service cloud.firestore {
       allow get: if isValidId(adId)
         && (
           existing().status == 'APPROVED'
-          || (isSignedIn() && (existing().ownerUid == request.auth.uid || isAdmin()))
+          || (isSignedIn() && (existing().ownerUid == request.auth.uid || isMainAdmin() || isCountryAdminActive()))
         );
 
       allow list: if resource.data.status == 'APPROVED'
-        || (isSignedIn() && (resource.data.ownerUid == request.auth.uid || isAdmin()));
+        || (isSignedIn() && (resource.data.ownerUid == request.auth.uid || isMainAdmin() || isCountryAdminActive()));
 
       allow create: if isValidId(adId)
         && isVerified()
         && isValidOpeningAd(incoming(), adId)
-        && incoming().ownerUid == request.auth.uid
-        && incoming().status == 'PENDING_ADMIN_APPROVAL'
+        && (
+          (
+            incoming().ownerUid == request.auth.uid
+            && incoming().status == 'PENDING_ADMIN_APPROVAL'
+          )
+          || isMainAdmin()
+        )
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
 
       allow update: if isValidId(adId)
-        && isAdmin()
+        && (isMainAdmin() || isCountryAdminActive())
         && isValidOpeningAd(incoming(), adId)
         && incoming().adId == existing().adId
         && incoming().ownerUid == existing().ownerUid
@@ -1794,13 +1906,14 @@ service cloud.firestore {
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'status',
+          'slotNumber',
           'adminNote',
           'reviewedByEmail',
           'updatedAtMs',
           'updatedAt'
         ]);
 
-      allow delete: if false;
+      allow delete: if isValidId(adId) && isMainAdmin();
     }
 
     function isValidGiftCatalogItem(data, giftId) {
@@ -2001,17 +2114,21 @@ service cloud.firestore {
           'scopeCountry',
           'active',
           'disabledCountries',
+          'campaignCostPer1kReachInr',
+          'openingAdBaseDailyInr',
           'updatedByEmail',
           'updatedAtMs',
           'updatedAt'
         ])
         && data.docId is string
         && data.docId == docId
-        && data.kind in ['marquee', 'countryPower']
+        && data.kind in ['marquee', 'liveHouseMarquee', 'streamPopupMarquee', 'countryPower', 'pricing', 'openingDirectBanner']
         && (!('text' in data) || (data.text is string && data.text.size() <= 240))
         && (!('scopeCountry' in data) || (data.scopeCountry is string && data.scopeCountry.size() <= 12))
         && (!('active' in data) || data.active is bool)
         && (!('disabledCountries' in data) || (data.disabledCountries is list && data.disabledCountries.size() <= 200))
+        && (!('campaignCostPer1kReachInr' in data) || ((data.campaignCostPer1kReachInr is int || data.campaignCostPer1kReachInr is float) && data.campaignCostPer1kReachInr >= 1 && data.campaignCostPer1kReachInr <= 50000))
+        && (!('openingAdBaseDailyInr' in data) || ((data.openingAdBaseDailyInr is int || data.openingAdBaseDailyInr is float) && data.openingAdBaseDailyInr >= 10 && data.openingAdBaseDailyInr <= 500000))
         && data.updatedByEmail is string
         && data.updatedByEmail == request.auth.token.email
         && data.updatedAtMs is int
@@ -2023,7 +2140,7 @@ service cloud.firestore {
       allow list: if false;
 
       allow create, update: if isValidId(docId)
-        && isAdmin()
+        && isMainAdmin()
         && isValidSaControlDoc(incoming(), docId)
         && incoming().updatedAt == request.time;
 
@@ -2183,11 +2300,753 @@ service cloud.firestore {
       allow list: if isSignedIn();
 
       allow create, update: if isValidId(targetId)
-        && isAdmin()
+        && (isMainAdmin() || (isCountryAdminActive() && incoming().countryCode == getCountryAdminCountry()))
         && isValidSaModeration(incoming(), targetId)
         && incoming().updatedAt == request.time;
 
       allow delete: if false;
+    }
+
+    function isValidSaSvipGrant(data, targetId) {
+      return data.keys().hasAll([
+          'targetId',
+          'countryCode',
+          'enabledPrivilegeIds',
+          'updatedByEmail',
+          'updatedAtMs',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'targetId',
+          'countryCode',
+          'enabledPrivilegeIds',
+          'updatedByEmail',
+          'updatedAtMs',
+          'updatedAt'
+        ])
+        && data.targetId is string
+        && data.targetId == targetId
+        && data.countryCode is string
+        && data.countryCode.size() >= 2
+        && data.countryCode.size() <= 12
+        && data.enabledPrivilegeIds is list
+        && data.enabledPrivilegeIds.size() <= 16
+        && data.updatedByEmail is string
+        && data.updatedByEmail == request.auth.token.email
+        && data.updatedAtMs is int
+        && data.updatedAt is timestamp;
+    }
+
+    match /saSvipGrants/{targetId} {
+      allow get: if isValidId(targetId) && isSignedIn();
+      allow list: if isSignedIn();
+
+      allow create, update: if isValidId(targetId)
+        && isMainAdmin()
+        && isValidSaSvipGrant(incoming(), targetId)
+        && incoming().updatedAt == request.time;
+
+      allow delete: if false;
+    }
+
+    function isValidCountryAdminMessage(data, msgId) {
+      return data.keys().hasAll([
+          'msgId',
+          'countryCode',
+          'senderUid',
+          'senderName',
+          'senderRole',
+          'text',
+          'createdAtMs',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'msgId',
+          'countryCode',
+          'senderUid',
+          'senderName',
+          'senderRole',
+          'text',
+          'createdAtMs',
+          'createdAt'
+        ])
+        && data.msgId is string
+        && data.msgId == msgId
+        && data.countryCode is string
+        && data.countryCode.size() >= 2
+        && data.countryCode.size() <= 12
+        && data.senderUid is string
+        && data.senderUid == request.auth.uid
+        && data.senderName is string
+        && data.senderName.size() >= 1
+        && data.senderName.size() <= 80
+        && data.senderRole in ['MAIN_ADMIN', 'COUNTRY_ADMIN']
+        && data.text is string
+        && data.text.size() >= 1
+        && data.text.size() <= 500
+        && data.createdAtMs is int
+        && data.createdAt is timestamp;
+    }
+
+    match /countryAdminMessages/{msgId} {
+      allow get: if isValidId(msgId)
+        && isSignedIn()
+        && (
+          isMainAdmin()
+          || (isCountryAdminActive() && existing().countryCode == getCountryAdminCountry())
+        );
+
+      allow list: if isSignedIn()
+        && (
+          isMainAdmin()
+          || (isCountryAdminActive() && resource.data.countryCode == getCountryAdminCountry())
+        );
+
+      allow create: if isValidId(msgId)
+        && isVerified()
+        && isValidCountryAdminMessage(incoming(), msgId)
+        && (
+          (isMainAdmin() && incoming().senderRole == 'MAIN_ADMIN')
+          || (isCountryAdminActive() && incoming().senderRole == 'COUNTRY_ADMIN' && incoming().countryCode == getCountryAdminCountry())
+        )
+        && incoming().createdAt == request.time;
+
+      allow update, delete: if false;
+    }
+
+    function isValidUserPrivacy(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'hideLocation',
+          'hideOnlineStatus',
+          'hideDeviceModel',
+          'hideRecentActiveTime',
+          'hideRealmatchModule',
+          'hideTestingGameplayInProfile',
+          'hideMyStreamTime',
+          'doNotDisturbFromStrangers',
+          'strangerMessagesCollapse',
+          'doNotAcceptStrangerPkInvites',
+          'liveRecording',
+          'closeProfileScreenshots',
+          'age18Confirmed',
+          'updatedAtMs',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'hideLocation',
+          'hideOnlineStatus',
+          'hideDeviceModel',
+          'hideRecentActiveTime',
+          'hideRealmatchModule',
+          'hideTestingGameplayInProfile',
+          'hideMyStreamTime',
+          'doNotDisturbFromStrangers',
+          'strangerMessagesCollapse',
+          'doNotAcceptStrangerPkInvites',
+          'liveRecording',
+          'closeProfileScreenshots',
+          'verifiedAge',
+          'age18Confirmed',
+          'updatedAtMs',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.hideLocation is bool
+        && data.hideOnlineStatus is bool
+        && data.hideDeviceModel is bool
+        && data.hideRecentActiveTime is bool
+        && data.hideRealmatchModule is bool
+        && data.hideTestingGameplayInProfile is bool
+        && data.hideMyStreamTime is bool
+        && data.doNotDisturbFromStrangers is bool
+        && data.strangerMessagesCollapse is bool
+        && data.doNotAcceptStrangerPkInvites is bool
+        && data.liveRecording is bool
+        && data.closeProfileScreenshots is bool
+        && (!('verifiedAge' in data) || data.verifiedAge == null || (data.verifiedAge is int && data.verifiedAge >= 13 && data.verifiedAge <= 120))
+        && data.age18Confirmed is bool
+        && (data.age18Confirmed == false || ('verifiedAge' in data && data.verifiedAge is int && data.verifiedAge >= 18))
+        && data.updatedAtMs is int
+        && data.updatedAt is timestamp;
+    }
+
+    match /userPrivacy/{userId} {
+      allow get: if isValidId(userId) && isSignedIn() && (isOwner(userId) || isMainAdmin());
+      allow list: if false;
+
+      allow create: if isValidId(userId)
+        && isVerified()
+        && isOwner(userId)
+        && isValidUserPrivacy(incoming(), userId)
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isVerified()
+        && isOwner(userId)
+        && isValidUserPrivacy(incoming(), userId)
+        && incoming().uid == existing().uid
+        && (
+          !('verifiedAge' in existing())
+          || existing().verifiedAge == null
+          || (
+            'verifiedAge' in incoming()
+            && incoming().verifiedAge == existing().verifiedAge
+            && incoming().age18Confirmed == existing().age18Confirmed
+          )
+        )
+        && incoming().updatedAt == request.time;
+
+      allow delete: if false;
+    }
+
+    function isValidNotificationPrefs(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'directInboxAlerts',
+          'strangerRequestAlerts',
+          'soundAndVibration',
+          'pkAndLiveInviteAlerts',
+          'jobsAndSystemAlerts',
+          'updatedAtMs',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'directInboxAlerts',
+          'strangerRequestAlerts',
+          'soundAndVibration',
+          'pkAndLiveInviteAlerts',
+          'jobsAndSystemAlerts',
+          'updatedAtMs',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.directInboxAlerts is bool
+        && data.strangerRequestAlerts is bool
+        && data.soundAndVibration is bool
+        && data.pkAndLiveInviteAlerts is bool
+        && data.jobsAndSystemAlerts is bool
+        && data.updatedAtMs is int
+        && data.updatedAt is timestamp;
+    }
+
+    match /userNotificationPrefs/{userId} {
+      allow get: if isValidId(userId) && isSignedIn() && isOwner(userId);
+      allow list: if false;
+
+      allow create, update: if isValidId(userId)
+        && isVerified()
+        && isOwner(userId)
+        && isValidNotificationPrefs(incoming(), userId)
+        && incoming().updatedAt == request.time;
+
+      allow delete: if false;
+    }
+
+    function isValidBlockedAccount(data, blockId) {
+      return data.keys().hasAll([
+          'blockId',
+          'ownerUid',
+          'blockedUid',
+          'blockedName',
+          'createdAtMs',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'blockId',
+          'ownerUid',
+          'blockedUid',
+          'blockedName',
+          'blockedPublicId',
+          'blockedAvatar',
+          'reason',
+          'createdAtMs',
+          'createdAt'
+        ])
+        && data.blockId is string
+        && data.blockId == blockId
+        && data.ownerUid is string
+        && data.ownerUid == request.auth.uid
+        && data.blockedUid is string
+        && isValidId(data.blockedUid)
+        && data.blockedName is string
+        && data.blockedName.size() >= 1
+        && data.blockedName.size() <= 80
+        && (!('blockedPublicId' in data) || (data.blockedPublicId is string && data.blockedPublicId.size() <= 40))
+        && (!('blockedAvatar' in data) || (data.blockedAvatar is string && data.blockedAvatar.size() <= 500))
+        && (!('reason' in data) || (data.reason is string && data.reason.size() <= 180))
+        && data.createdAtMs is int
+        && data.createdAt is timestamp;
+    }
+
+    match /blockedAccounts/{blockId} {
+      allow get: if isValidId(blockId)
+        && isSignedIn()
+        && existing().ownerUid == request.auth.uid;
+
+      allow list: if isSignedIn()
+        && resource.data.ownerUid == request.auth.uid;
+
+      allow create: if isValidId(blockId)
+        && isVerified()
+        && isValidBlockedAccount(incoming(), blockId)
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+
+      allow delete: if isValidId(blockId)
+        && isVerified()
+        && existing().ownerUid == request.auth.uid;
+    }
+
+    function isValidLegalPolicy(data, policyId) {
+      return data.keys().hasAll([
+          'policyId',
+          'orderIndex',
+          'title',
+          'summary',
+          'body',
+          'version',
+          'updatedByEmail',
+          'updatedAtMs',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'policyId',
+          'orderIndex',
+          'title',
+          'summary',
+          'body',
+          'version',
+          'updatedByEmail',
+          'updatedAtMs',
+          'updatedAt'
+        ])
+        && data.policyId is string
+        && data.policyId == policyId
+        && data.orderIndex is int
+        && data.orderIndex >= 1
+        && data.orderIndex <= 50
+        && data.title is string
+        && data.title.size() >= 2
+        && data.title.size() <= 120
+        && data.summary is string
+        && data.summary.size() <= 260
+        && data.body is string
+        && data.body.size() >= 10
+        && data.body.size() <= 12000
+        && data.version is string
+        && data.version.size() >= 1
+        && data.version.size() <= 32
+        && data.updatedByEmail is string
+        && data.updatedByEmail == request.auth.token.email
+        && data.updatedAtMs is int
+        && data.updatedAt is timestamp;
+    }
+
+    match /legalPolicies/{policyId} {
+      allow get, list: if true;
+
+      allow create, update: if isValidId(policyId)
+        && isMainAdmin()
+        && isValidLegalPolicy(incoming(), policyId)
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isValidId(policyId) && isMainAdmin();
+    }
+
+    function isValidGrievanceTicket(data, ticketId) {
+      return data.keys().hasAll([
+          'ticketId',
+          'ownerUid',
+          'ownerName',
+          'ownerEmail',
+          'category',
+          'subject',
+          'details',
+          'status',
+          'createdAtMs',
+          'updatedAtMs',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ticketId',
+          'ownerUid',
+          'ownerName',
+          'ownerEmail',
+          'category',
+          'subject',
+          'details',
+          'status',
+          'adminResponse',
+          'createdAtMs',
+          'updatedAtMs',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ticketId is string
+        && data.ticketId == ticketId
+        && data.ownerUid is string
+        && isValidId(data.ownerUid)
+        && data.ownerName is string
+        && data.ownerName.size() >= 1
+        && data.ownerName.size() <= 80
+        && data.ownerEmail is string
+        && data.ownerEmail.size() >= 3
+        && data.ownerEmail.size() <= 180
+        && data.category in ['Privacy', 'Payment', 'Copyright', 'Harassment', 'Suspension Appeal', 'General']
+        && data.subject is string
+        && data.subject.size() >= 3
+        && data.subject.size() <= 140
+        && data.details is string
+        && data.details.size() >= 10
+        && data.details.size() <= 2000
+        && data.status in ['OPEN', 'UNDER_REVIEW', 'RESOLVED']
+        && (!('adminResponse' in data) || (data.adminResponse is string && data.adminResponse.size() <= 1000))
+        && data.createdAtMs is int
+        && data.updatedAtMs is int
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /grievanceTickets/{ticketId} {
+      allow get: if isValidId(ticketId)
+        && isSignedIn()
+        && (existing().ownerUid == request.auth.uid || isMainAdmin());
+
+      allow list: if isSignedIn()
+        && (isMainAdmin() || resource.data.ownerUid == request.auth.uid);
+
+      allow create: if isValidId(ticketId)
+        && isVerified()
+        && isValidGrievanceTicket(incoming(), ticketId)
+        && incoming().ownerUid == request.auth.uid
+        && incoming().status == 'OPEN'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(ticketId)
+        && isMainAdmin()
+        && isValidGrievanceTicket(incoming(), ticketId)
+        && incoming().ticketId == existing().ticketId
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminResponse', 'updatedAtMs', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    function isValidJobPosting(data, jobId) {
+      return data.keys().hasAll([
+          'jobId',
+          'title',
+          'department',
+          'description',
+          'responsibilities',
+          'requiredSkills',
+          'experience',
+          'jobType',
+          'workLocation',
+          'deadlineIso',
+          'status',
+          'published',
+          'createdByEmail',
+          'createdAtMs',
+          'updatedAtMs',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'jobId',
+          'title',
+          'department',
+          'description',
+          'responsibilities',
+          'requiredSkills',
+          'experience',
+          'jobType',
+          'workLocation',
+          'salaryRange',
+          'deadlineIso',
+          'status',
+          'published',
+          'createdByEmail',
+          'createdAtMs',
+          'updatedAtMs',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.jobId is string
+        && data.jobId == jobId
+        && data.title is string
+        && data.title.size() >= 2
+        && data.title.size() <= 120
+        && data.department is string
+        && data.department.size() >= 2
+        && data.department.size() <= 80
+        && data.description is string
+        && data.description.size() >= 10
+        && data.description.size() <= 4000
+        && data.responsibilities is string
+        && data.responsibilities.size() >= 5
+        && data.responsibilities.size() <= 4000
+        && data.requiredSkills is string
+        && data.requiredSkills.size() >= 2
+        && data.requiredSkills.size() <= 1500
+        && data.experience is string
+        && data.experience.size() >= 1
+        && data.experience.size() <= 160
+        && data.jobType in ['Full-time', 'Part-time', 'Contract', 'Internship']
+        && data.workLocation in ['Remote', 'On-site', 'Hybrid']
+        && (!('salaryRange' in data) || (data.salaryRange is string && data.salaryRange.size() <= 120))
+        && data.deadlineIso is string
+        && data.deadlineIso.size() >= 4
+        && data.deadlineIso.size() <= 32
+        && data.status in ['Open', 'Closed']
+        && data.published is bool
+        && data.createdByEmail is string
+        && data.createdByEmail == request.auth.token.email
+        && data.createdAtMs is int
+        && data.updatedAtMs is int
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /jobPostings/{jobId} {
+      allow get: if isValidId(jobId)
+        && isSignedIn()
+        && (existing().published == true || isMainAdmin());
+
+      allow list: if isSignedIn()
+        && (isMainAdmin() || resource.data.published == true);
+
+      allow create: if isValidId(jobId)
+        && isMainAdmin()
+        && isValidJobPosting(incoming(), jobId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(jobId)
+        && isMainAdmin()
+        && isValidJobPosting(incoming(), jobId)
+        && incoming().jobId == existing().jobId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isValidId(jobId) && isMainAdmin();
+    }
+
+    function isValidJobApplication(data, appId) {
+      return data.keys().hasAll([
+          'appId',
+          'jobId',
+          'jobTitle',
+          'applicantUid',
+          'fullName',
+          'meeiUsername',
+          'meeiPublicId',
+          'email',
+          'mobileNumber',
+          'country',
+          'city',
+          'skills',
+          'workExperience',
+          'education',
+          'resumeFileName',
+          'resumeSizeBytes',
+          'coverLetter',
+          'status',
+          'allowResubmission',
+          'statusHistory',
+          'createdAtMs',
+          'updatedAtMs',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'appId',
+          'jobId',
+          'jobTitle',
+          'applicantUid',
+          'fullName',
+          'meeiUsername',
+          'meeiPublicId',
+          'email',
+          'mobileNumber',
+          'country',
+          'city',
+          'skills',
+          'workExperience',
+          'education',
+          'resumeFileName',
+          'resumeSizeBytes',
+          'portfolioUrl',
+          'coverLetter',
+          'status',
+          'adminNotes',
+          'allowResubmission',
+          'statusHistory',
+          'createdAtMs',
+          'updatedAtMs',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.appId is string
+        && data.appId == appId
+        && data.jobId is string
+        && isValidId(data.jobId)
+        && data.jobTitle is string
+        && data.jobTitle.size() >= 2
+        && data.jobTitle.size() <= 120
+        && data.applicantUid is string
+        && isValidId(data.applicantUid)
+        && data.fullName is string
+        && data.fullName.size() >= 2
+        && data.fullName.size() <= 100
+        && data.meeiUsername is string
+        && data.meeiUsername.size() >= 1
+        && data.meeiUsername.size() <= 80
+        && data.meeiPublicId is string
+        && data.meeiPublicId.size() >= 3
+        && data.meeiPublicId.size() <= 40
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 180
+        && data.mobileNumber is string
+        && data.mobileNumber.size() >= 5
+        && data.mobileNumber.size() <= 32
+        && data.country is string
+        && data.country.size() >= 2
+        && data.country.size() <= 80
+        && data.city is string
+        && data.city.size() >= 1
+        && data.city.size() <= 80
+        && data.skills is string
+        && data.skills.size() >= 2
+        && data.skills.size() <= 1000
+        && data.workExperience is string
+        && data.workExperience.size() >= 2
+        && data.workExperience.size() <= 1500
+        && data.education is string
+        && data.education.size() >= 2
+        && data.education.size() <= 500
+        && data.resumeFileName is string
+        && data.resumeFileName.size() >= 4
+        && data.resumeFileName.size() <= 140
+        && data.resumeSizeBytes is int
+        && data.resumeSizeBytes > 0
+        && data.resumeSizeBytes <= 600000
+        && (!('portfolioUrl' in data) || (data.portfolioUrl is string && data.portfolioUrl.size() <= 400))
+        && data.coverLetter is string
+        && data.coverLetter.size() >= 10
+        && data.coverLetter.size() <= 4000
+        && data.status in ['Submitted', 'Under Review', 'Shortlisted', 'Interview Scheduled', 'Selected', 'Rejected', 'Withdrawn']
+        && (!('adminNotes' in data) || (data.adminNotes is string && data.adminNotes.size() <= 1000))
+        && data.allowResubmission is bool
+        && data.statusHistory is list
+        && data.statusHistory.size() >= 1
+        && data.statusHistory.size() <= 30
+        && data.createdAtMs is int
+        && data.updatedAtMs is int
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /jobApplications/{appId} {
+      allow get: if isValidId(appId)
+        && isSignedIn()
+        && (existing().applicantUid == request.auth.uid || isMainAdmin());
+
+      allow list: if isSignedIn()
+        && (isMainAdmin() || resource.data.applicantUid == request.auth.uid);
+
+      allow create: if isValidId(appId)
+        && isVerified()
+        && isValidJobApplication(incoming(), appId)
+        && incoming().applicantUid == request.auth.uid
+        && incoming().status == 'Submitted'
+        && incoming().allowResubmission == false
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(appId)
+        && isVerified()
+        && isValidJobApplication(incoming(), appId)
+        && incoming().appId == existing().appId
+        && incoming().jobId == existing().jobId
+        && incoming().applicantUid == existing().applicantUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            isMainAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status',
+              'adminNotes',
+              'allowResubmission',
+              'statusHistory',
+              'updatedAtMs',
+              'updatedAt'
+            ])
+          )
+          || (
+            existing().applicantUid == request.auth.uid
+            && existing().status != 'Withdrawn'
+            && incoming().status == 'Withdrawn'
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status',
+              'statusHistory',
+              'updatedAtMs',
+              'updatedAt'
+            ])
+          )
+          || (
+            existing().applicantUid == request.auth.uid
+            && existing().allowResubmission == true
+            && incoming().status == 'Submitted'
+            && incoming().allowResubmission == false
+          )
+        );
+
+      allow delete: if isValidId(appId) && isMainAdmin();
+
+      match /privateResume/{docId} {
+        allow get, list: if isValidId(appId)
+          && isSignedIn()
+          && (
+            get(/databases/$(database)/documents/jobApplications/$(appId)).data.applicantUid == request.auth.uid
+            || isMainAdmin()
+          );
+
+        allow create, update: if isValidId(appId)
+          && isValidId(docId)
+          && isVerified()
+          && get(/databases/$(database)/documents/jobApplications/$(appId)).data.applicantUid == request.auth.uid
+          && incoming().keys().hasAll(['applicantUid', 'fileName', 'mimeType', 'sizeBytes', 'pdfBase64', 'updatedAt'])
+          && incoming().keys().hasOnly(['applicantUid', 'fileName', 'mimeType', 'sizeBytes', 'pdfBase64', 'updatedAt'])
+          && incoming().applicantUid == request.auth.uid
+          && incoming().fileName is string
+          && incoming().fileName.size() >= 4
+          && incoming().fileName.size() <= 140
+          && incoming().mimeType == 'application/pdf'
+          && incoming().sizeBytes is int
+          && incoming().sizeBytes > 0
+          && incoming().sizeBytes <= 600000
+          && incoming().pdfBase64 is string
+          && incoming().pdfBase64.size() >= 10
+          && incoming().pdfBase64.size() <= 850000
+          && incoming().updatedAt == request.time;
+
+        allow delete: if isValidId(appId) && isMainAdmin();
+      }
     }
   }
 }

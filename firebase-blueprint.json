@@ -27,6 +27,17 @@
           "description": "Avatar image URL",
           "maxLength": 500
         },
+        "themeKey": {
+          "type": "string",
+          "description": "Persisted user visual theme key",
+          "maxLength": 32
+        },
+        "appearanceMode": {
+          "type": "string",
+          "enum": ["system", "light", "dark"],
+          "description": "Persisted appearance preference",
+          "maxLength": 16
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time",
@@ -120,7 +131,15 @@
         },
         "priceUsd": {
           "type": "number",
-          "description": "Subscription amount in USD"
+          "description": "Total subscription amount in USD (including 18% GST)"
+        },
+        "basePriceUsd": {
+          "type": "number",
+          "description": "Base service price before 18% GST"
+        },
+        "gstUsd": {
+          "type": "number",
+          "description": "18% GST component in USD"
         },
         "status": {
           "type": "string",
@@ -300,6 +319,22 @@
           "type": "string",
           "description": "Chess outcome summary",
           "maxLength": 120
+        },
+        "timeControlSec": {
+          "type": "number",
+          "description": "Chess clock time control in seconds (180, 300, 600, 900)"
+        },
+        "whiteTimeMs": {
+          "type": "number",
+          "description": "Remaining time for White in milliseconds"
+        },
+        "blackTimeMs": {
+          "type": "number",
+          "description": "Remaining time for Black in milliseconds"
+        },
+        "lastMoveAtMs": {
+          "type": "number",
+          "description": "Timestamp in milliseconds when current turn clock started"
         },
         "createdAt": {
           "type": "string",
@@ -1198,7 +1233,7 @@
         },
         "category": {
           "type": "string",
-          "enum": ["service", "vip", "id_change", "video_pack", "pk", "live", "message_route", "ad_promotion"],
+          "enum": ["service", "vip", "id_change", "video_pack", "pk", "live", "message_route", "ad_promotion", "opening_ad", "svip_action", "sa_credit", "sa_moderation", "job_status", "grievance", "privacy"],
           "description": "Notification category",
           "maxLength": 24
         },
@@ -1444,7 +1479,15 @@
         },
         "budgetInr": {
           "type": "number",
-          "description": "Paid campaign budget in INR"
+          "description": "Total payable campaign budget in INR (including 18% GST)"
+        },
+        "baseInr": {
+          "type": "number",
+          "description": "Base service price in INR before 18% GST"
+        },
+        "gstInr": {
+          "type": "number",
+          "description": "18% GST amount in INR"
         },
         "estimatedReach": {
           "type": "number",
@@ -1535,6 +1578,15 @@
         "scopeType": { "type": "string", "enum": ["own_country", "countries", "global"], "maxLength": 24 },
         "countries": { "type": "array" },
         "budgetInr": { "type": "number" },
+        "baseInr": { "type": "number" },
+        "gstInr": { "type": "number" },
+        "durationDays": { "type": "number" },
+        "destinationType": { "type": "string", "enum": ["profile", "website"], "maxLength": 16 },
+        "targetProfileUid": { "type": "string", "maxLength": 128 },
+        "targetProfilePublicId": { "type": "string", "maxLength": 40 },
+        "targetWebsiteUrl": { "type": "string", "maxLength": 500 },
+        "slotNumber": { "type": "number" },
+        "isAdminDirectBanner": { "type": "boolean" },
         "paymentStatus": { "type": "string", "enum": ["paid"], "maxLength": 16 },
         "paymentRef": { "type": "string", "maxLength": 64 },
         "status": { "type": "string", "enum": ["PENDING_ADMIN_APPROVAL", "APPROVED", "REJECTED"], "maxLength": 32 },
@@ -1648,11 +1700,13 @@
       "type": "object",
       "properties": {
         "docId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "kind": { "type": "string", "enum": ["marquee", "countryPower"], "maxLength": 24 },
+        "kind": { "type": "string", "enum": ["marquee", "liveHouseMarquee", "streamPopupMarquee", "countryPower", "pricing", "openingDirectBanner"], "maxLength": 32 },
         "text": { "type": "string", "maxLength": 240 },
         "scopeCountry": { "type": "string", "maxLength": 12 },
         "active": { "type": "boolean" },
         "disabledCountries": { "type": "array" },
+        "campaignCostPer1kReachInr": { "type": "number" },
+        "openingAdBaseDailyInr": { "type": "number" },
         "updatedByEmail": { "type": "string", "maxLength": 180 },
         "updatedAtMs": { "type": "number" },
         "updatedAt": { "type": "string", "format": "date-time" }
@@ -1709,6 +1763,206 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["targetId", "banStatus", "countryCode", "updatedByEmail", "updatedAtMs", "updatedAt"]
+    },
+    "SaSvipGrant": {
+      "title": "SaSvipGrant",
+      "description": "Main Admin direct ON/OFF SVIP privileges granted per User ID & Country.",
+      "type": "object",
+      "properties": {
+        "targetId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "countryCode": { "type": "string", "maxLength": 12 },
+        "enabledPrivilegeIds": { "type": "array" },
+        "updatedByEmail": { "type": "string", "maxLength": 180 },
+        "updatedAtMs": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetId", "countryCode", "enabledPrivilegeIds", "updatedByEmail", "updatedAtMs", "updatedAt"]
+    },
+    "CountryAdminMessage": {
+      "title": "CountryAdminMessage",
+      "description": "Direct messaging thread between Country Admins and Main Admin.",
+      "type": "object",
+      "properties": {
+        "msgId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "countryCode": { "type": "string", "maxLength": 12 },
+        "senderUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "maxLength": 80 },
+        "senderRole": { "type": "string", "enum": ["MAIN_ADMIN", "COUNTRY_ADMIN"], "maxLength": 24 },
+        "text": { "type": "string", "maxLength": 500 },
+        "createdAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["msgId", "countryCode", "senderUid", "senderName", "senderRole", "text", "createdAtMs", "createdAt"]
+    },
+    "UserPrivacySettings": {
+      "title": "UserPrivacySettings",
+      "description": "Per-user persisted privacy controls and verified age status.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hideLocation": { "type": "boolean" },
+        "hideOnlineStatus": { "type": "boolean" },
+        "hideDeviceModel": { "type": "boolean" },
+        "hideRecentActiveTime": { "type": "boolean" },
+        "hideRealmatchModule": { "type": "boolean" },
+        "hideTestingGameplayInProfile": { "type": "boolean" },
+        "hideMyStreamTime": { "type": "boolean" },
+        "doNotDisturbFromStrangers": { "type": "boolean" },
+        "strangerMessagesCollapse": { "type": "boolean" },
+        "doNotAcceptStrangerPkInvites": { "type": "boolean" },
+        "liveRecording": { "type": "boolean" },
+        "closeProfileScreenshots": { "type": "boolean" },
+        "verifiedAge": { "type": "number" },
+        "age18Confirmed": { "type": "boolean" },
+        "updatedAtMs": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "hideLocation", "hideOnlineStatus", "hideDeviceModel", "hideRecentActiveTime", "hideRealmatchModule", "hideTestingGameplayInProfile", "hideMyStreamTime", "doNotDisturbFromStrangers", "strangerMessagesCollapse", "doNotAcceptStrangerPkInvites", "liveRecording", "closeProfileScreenshots", "age18Confirmed", "updatedAtMs", "updatedAt"]
+    },
+    "UserNotificationPrefs": {
+      "title": "UserNotificationPrefs",
+      "description": "Per-user persisted message and notification preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "directInboxAlerts": { "type": "boolean" },
+        "strangerRequestAlerts": { "type": "boolean" },
+        "soundAndVibration": { "type": "boolean" },
+        "pkAndLiveInviteAlerts": { "type": "boolean" },
+        "jobsAndSystemAlerts": { "type": "boolean" },
+        "updatedAtMs": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "directInboxAlerts", "strangerRequestAlerts", "soundAndVibration", "pkAndLiveInviteAlerts", "jobsAndSystemAlerts", "updatedAtMs", "updatedAt"]
+    },
+    "BlockedAccount": {
+      "title": "BlockedAccount",
+      "description": "Owner-isolated blocked user accounts list.",
+      "type": "object",
+      "properties": {
+        "blockId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "blockedUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "blockedName": { "type": "string", "maxLength": 80 },
+        "blockedPublicId": { "type": "string", "maxLength": 40 },
+        "blockedAvatar": { "type": "string", "maxLength": 500 },
+        "reason": { "type": "string", "maxLength": 180 },
+        "createdAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["blockId", "ownerUid", "blockedUid", "blockedName", "createdAtMs", "createdAt"]
+    },
+    "LegalPolicy": {
+      "title": "LegalPolicy",
+      "description": "Official MEEi Policies & Terms sections editable by Main Admin.",
+      "type": "object",
+      "properties": {
+        "policyId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderIndex": { "type": "number" },
+        "title": { "type": "string", "maxLength": 120 },
+        "summary": { "type": "string", "maxLength": 260 },
+        "body": { "type": "string", "maxLength": 12000 },
+        "version": { "type": "string", "maxLength": 32 },
+        "updatedByEmail": { "type": "string", "maxLength": 180 },
+        "updatedAtMs": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["policyId", "orderIndex", "title", "summary", "body", "version", "updatedByEmail", "updatedAtMs", "updatedAt"]
+    },
+    "GrievanceTicket": {
+      "title": "GrievanceTicket",
+      "description": "Complaints and grievance tickets submitted by users to official MEEi support.",
+      "type": "object",
+      "properties": {
+        "ticketId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerName": { "type": "string", "maxLength": 80 },
+        "ownerEmail": { "type": "string", "maxLength": 180 },
+        "category": { "type": "string", "enum": ["Privacy", "Payment", "Copyright", "Harassment", "Suspension Appeal", "General"], "maxLength": 32 },
+        "subject": { "type": "string", "maxLength": 140 },
+        "details": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["OPEN", "UNDER_REVIEW", "RESOLVED"], "maxLength": 24 },
+        "adminResponse": { "type": "string", "maxLength": 1000 },
+        "createdAtMs": { "type": "number" },
+        "updatedAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ticketId", "ownerUid", "ownerName", "ownerEmail", "category", "subject", "details", "status", "createdAtMs", "updatedAtMs", "createdAt", "updatedAt"]
+    },
+    "JobPosting": {
+      "title": "JobPosting",
+      "description": "MEEi Jobs openings published and managed strictly by Main Admin.",
+      "type": "object",
+      "properties": {
+        "jobId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 120 },
+        "department": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 4000 },
+        "responsibilities": { "type": "string", "maxLength": 4000 },
+        "requiredSkills": { "type": "string", "maxLength": 1500 },
+        "experience": { "type": "string", "maxLength": 160 },
+        "jobType": { "type": "string", "enum": ["Full-time", "Part-time", "Contract", "Internship"], "maxLength": 24 },
+        "workLocation": { "type": "string", "enum": ["Remote", "On-site", "Hybrid"], "maxLength": 24 },
+        "salaryRange": { "type": "string", "maxLength": 120 },
+        "deadlineIso": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["Open", "Closed"], "maxLength": 16 },
+        "published": { "type": "boolean" },
+        "createdByEmail": { "type": "string", "maxLength": 180 },
+        "createdAtMs": { "type": "number" },
+        "updatedAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["jobId", "title", "department", "description", "responsibilities", "requiredSkills", "experience", "jobType", "workLocation", "deadlineIso", "status", "published", "createdByEmail", "createdAtMs", "updatedAtMs", "createdAt", "updatedAt"]
+    },
+    "JobApplication": {
+      "title": "JobApplication",
+      "description": "Private job application owned by applicant and visible only to applicant and Main Admin.",
+      "type": "object",
+      "properties": {
+        "appId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "jobId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "jobTitle": { "type": "string", "maxLength": 120 },
+        "applicantUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "maxLength": 100 },
+        "meeiUsername": { "type": "string", "maxLength": 80 },
+        "meeiPublicId": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 180 },
+        "mobileNumber": { "type": "string", "maxLength": 32 },
+        "country": { "type": "string", "maxLength": 80 },
+        "city": { "type": "string", "maxLength": 80 },
+        "skills": { "type": "string", "maxLength": 1000 },
+        "workExperience": { "type": "string", "maxLength": 1500 },
+        "education": { "type": "string", "maxLength": 500 },
+        "resumeFileName": { "type": "string", "maxLength": 140 },
+        "resumeSizeBytes": { "type": "number" },
+        "portfolioUrl": { "type": "string", "maxLength": 400 },
+        "coverLetter": { "type": "string", "maxLength": 4000 },
+        "status": { "type": "string", "enum": ["Submitted", "Under Review", "Shortlisted", "Interview Scheduled", "Selected", "Rejected", "Withdrawn"], "maxLength": 32 },
+        "adminNotes": { "type": "string", "maxLength": 1000 },
+        "allowResubmission": { "type": "boolean" },
+        "statusHistory": { "type": "array" },
+        "createdAtMs": { "type": "number" },
+        "updatedAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["appId", "jobId", "jobTitle", "applicantUid", "fullName", "meeiUsername", "meeiPublicId", "email", "mobileNumber", "country", "city", "skills", "workExperience", "education", "resumeFileName", "resumeSizeBytes", "coverLetter", "status", "allowResubmission", "statusHistory", "createdAtMs", "updatedAtMs", "createdAt", "updatedAt"]
+    },
+    "PrivateResumeDoc": {
+      "title": "PrivateResumeDoc",
+      "description": "Protected PDF resume binary data readable only by applicant or Main Admin.",
+      "type": "object",
+      "properties": {
+        "applicantUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fileName": { "type": "string", "maxLength": 140 },
+        "mimeType": { "type": "string", "enum": ["application/pdf"], "maxLength": 32 },
+        "sizeBytes": { "type": "number" },
+        "pdfBase64": { "type": "string", "maxLength": 850000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["applicantUid", "fileName", "mimeType", "sizeBytes", "pdfBase64", "updatedAt"]
     }
   },
   "firestore": {
@@ -1831,6 +2085,46 @@
     "/saModerations/{targetId}": {
       "schema": { "$ref": "#/entities/SaModerationRecord" },
       "description": "SA Admin ID bans, unbans, and live host screen warnings."
+    },
+    "/saSvipGrants/{targetId}": {
+      "schema": { "$ref": "#/entities/SaSvipGrant" },
+      "description": "Main Admin direct ON/OFF switches for all 10 SVIP privileges by User ID & Country."
+    },
+    "/countryAdminMessages/{msgId}": {
+      "schema": { "$ref": "#/entities/CountryAdminMessage" },
+      "description": "Direct messaging between Country Admins and Main Admin."
+    },
+    "/userPrivacy/{userId}": {
+      "schema": { "$ref": "#/entities/UserPrivacySettings" },
+      "description": "Owner-isolated privacy controls and age verification record."
+    },
+    "/userNotificationPrefs/{userId}": {
+      "schema": { "$ref": "#/entities/UserNotificationPrefs" },
+      "description": "Owner-isolated message notification toggles."
+    },
+    "/blockedAccounts/{blockId}": {
+      "schema": { "$ref": "#/entities/BlockedAccount" },
+      "description": "Owner-isolated blocked user accounts."
+    },
+    "/legalPolicies/{policyId}": {
+      "schema": { "$ref": "#/entities/LegalPolicy" },
+      "description": "Official MEEi legal policies managed by Main Admin."
+    },
+    "/grievanceTickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/GrievanceTicket" },
+      "description": "User complaints and grievance tickets routed to official support."
+    },
+    "/jobPostings/{jobId}": {
+      "schema": { "$ref": "#/entities/JobPosting" },
+      "description": "Published MEEi Jobs openings managed by Main Admin."
+    },
+    "/jobApplications/{appId}": {
+      "schema": { "$ref": "#/entities/JobApplication" },
+      "description": "Applicant-private MEEi job applications managed by Main Admin."
+    },
+    "/jobApplications/{appId}/privateResume/{docId}": {
+      "schema": { "$ref": "#/entities/PrivateResumeDoc" },
+      "description": "Private PDF resume subcollection readable only by applicant or Main Admin."
     }
   }
 }
